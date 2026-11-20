@@ -305,3 +305,5 @@
     animation-duration: 2.6s;
   }
 }
+/* block variant: in normal flow (tables, panels, modals, chart areas) */
+.pl-block { display: flex; justify-content: center; align-items: center; width: 100%; padding: 20px 0; box-sizing: border-box; }

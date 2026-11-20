@@ -9,6 +9,8 @@ import PageHeader from "./shared/PageHeader";
 import Button3D from "./shared/Button3D";
 import { fmtDate as fmtDateNumeric } from "../utils/dateUtils";
 
+import "../components/Skeleton.css";
+import { useAfterLoader } from "../components/Skeleton";
 const WEEKS = ["week1", "week2", "week3", "week4"];
 const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
@@ -62,6 +64,19 @@ const activeSlots = (sub) => {
   return SLOT_ORDER.filter((s) => seen.has(s));
 };
 
+// Placeholder subscriptions rendered (as stencils) through the real card
+// markup while the list loads, so the skeleton has the page's exact layout.
+const SK_SUBS = [1, 2, 3].map((n) => ({
+  id: `SUB000${n}`,
+  status: "active",
+  startDate: "2026-01-01",
+  planType: "weekly",
+  totalPrice: 3000,
+  slots: {
+    lunch: { week1: { mon: ["Dish name placeholder one"], tue: ["Dish name placeholder two"], wed: ["Dish name placeholder three"], thu: ["Dish name placeholder four"] } },
+  },
+}));
+
 const sortSubs = (list) =>
   [...(list || [])].sort((a, b) => {
     const at = new Date(a.startDate || a.createdAt || 0).getTime();
@@ -73,6 +88,7 @@ const MySubscriptions = ({ currentUser, handleBack, handleHome }) => {
   const navigate = useNavigate();
   const [subs, setSubs] = useState([]);
   const [loading, setLoading] = useState(true);
+  useAfterLoader(loading);
   const [error, setError] = useState(false);
   const [dishById, setDishById] = useState({});
 
@@ -151,13 +167,6 @@ const MySubscriptions = ({ currentUser, handleBack, handleHome }) => {
       />
 
       <div className="pl-body">
-        {loading && (
-          <div className="my-orders-state">
-            <div className="my-orders-state-icon my-orders-state-icon--loading">🥗</div>
-            <h3 className="my-orders-state-title">Loading your subscriptions</h3>
-          </div>
-        )}
-
         {!loading && error && (
           <div className="my-orders-state">
             <div className="my-orders-state-icon my-orders-state-icon--error">⚠️</div>
@@ -177,10 +186,10 @@ const MySubscriptions = ({ currentUser, handleBack, handleHome }) => {
           </div>
         )}
 
-        {!loading && !error && subs.length > 0 && (
-          <div className="my-orders-list-scroll">
+        {(loading || (!error && subs.length > 0)) && (
+          <div className={`my-orders-list-scroll${loading ? " sk-real" : ""}`} aria-busy={loading || undefined}>
             <div className="my-orders-list">
-              {subs.map((sub) => (
+              {(loading ? SK_SUBS : subs).map((sub) => (
                 <button
                   key={sub.id}
                   type="button"

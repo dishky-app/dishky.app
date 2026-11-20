@@ -157,7 +157,7 @@
 }
 
 .sidebar-menu::-webkit-scrollbar-thumb {
-  background: #e8e8e8;
+  background: #d1d5db;
   border-radius: 4px;
 }
 
@@ -417,7 +417,6 @@
 /* 992px and below: sidebar becomes a fixed overlay drawer
    (positioning handled in Common.css .app > .sidebar). A dimmed
    backdrop appears behind it whenever it's expanded. */
-@media (max-width: 992px) {}
 
 @media (max-width: 768px) {
   .sidebar-link {

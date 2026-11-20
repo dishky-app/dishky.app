@@ -79,20 +79,6 @@
 }
 
 /* ---- Tablet / phone visibility helpers --------------------------------- */
-.only-mobile {
-  display: initial;
-}
-.only-desktop {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .only-mobile {
-    display: none;
-  }
-  .only-desktop {
-    display: initial;
-  }
-}
 
 /* ---- Touch-only: kill decorative hover motion --------------------------- */
 @media (hover: none) {

@@ -4,6 +4,7 @@ import api from "../../api";
 import socket from "../../socket";
 import { resolved } from "../../tenant";
 
+import { useAfterLoader } from "../../components/Skeleton";
 /**
  * AttenderBills — "Ordered so far", table-wise.
  *
@@ -19,9 +20,16 @@ const STATUS_LABEL = {
   completed: "Served",
 };
 
+// Placeholder bill rendered (as a stencil) through the real markup while the
+// first load is in flight, so the skeleton has the section's exact layout.
+const SK_BILLS = [{
+  id: "ORD0000", tableNo: "1", userName: "Guest", attenderName: "Attender", subtotal: 500,
+  items: [1, 2].map(() => ({ quantity: 1, dishName: "Dish name placeholder", status: "placed" })),
+}];
+
 const naturalSort = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 
-const AttenderBills = ({ tabs, onAddMore }) => {
+const AttenderBills = ({ tabs, onAddMore, skeleton = false }) => {
   const [bills, setBills] = useState(null); // null = first load
   const [error, setError] = useState("");
   const tablesParam = useMemo(() => [...new Set(tabs.map((t) => String(t.tableNo)))].join(","), [tabs]);
@@ -29,7 +37,7 @@ const AttenderBills = ({ tabs, onAddMore }) => {
   paramRef.current = tablesParam;
 
   const load = useCallback(async () => {
-    if (!resolved.venueId) return;
+    if (skeleton || !resolved.venueId) return;
     try {
       const res = await api.get("/attender-auth/table-orders", {
         params: { venueId: resolved.venueId, tables: paramRef.current },
@@ -40,7 +48,7 @@ const AttenderBills = ({ tabs, onAddMore }) => {
       if (err.response?.status === 401) setError("Your session expired. Sign in again to see ordered dishes.");
       else setError("Couldn't load ordered dishes.");
     }
-  }, []);
+  }, [skeleton]);
 
   useEffect(() => { load(); }, [load, tablesParam]);
 
@@ -55,15 +63,18 @@ const AttenderBills = ({ tabs, onAddMore }) => {
   }, [load]);
 
   // table -> bills
+  const isSk = skeleton || (bills === null && !error); // first load → stencil the real layout
+  useAfterLoader(isSk);
+  const shownBills = isSk ? SK_BILLS : bills;
   const byTable = useMemo(() => {
     const map = new Map();
-    for (const b of bills || []) {
+    for (const b of shownBills || []) {
       const key = String(b.tableNo);
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(b);
     }
     return [...map.entries()].sort((a, b) => naturalSort(a[0], b[0]));
-  }, [bills]);
+  }, [shownBills]);
 
   return (
     <div className="at-auth-card at-bills-card">
@@ -73,13 +84,12 @@ const AttenderBills = ({ tabs, onAddMore }) => {
       </div>
 
       {error && <p className="at-bills-empty">{error}</p>}
-      {!error && bills === null && <p className="at-bills-empty">Loading…</p>}
       {!error && bills !== null && byTable.length === 0 && (
         <p className="at-bills-empty">No dishes ordered yet. Once you place an order it shows here, table by table, until the bill is paid.</p>
       )}
 
       {byTable.map(([table, tableBills]) => (
-        <section key={table} className="at-bill-table">
+        <section key={table} className={`at-bill-table${isSk ? " sk-real" : ""}`} aria-busy={isSk || undefined}>
           <div className="at-bill-table-title">Table {table}</div>
           {tableBills.map((bill) => {
             const named = bill.attenderName && bill.userName && bill.userName !== "Guest";

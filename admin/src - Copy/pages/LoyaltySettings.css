@@ -1,0 +1,17 @@
+/* ═══════════════════════════════════════════════════════
+   LoyaltySettings.css  —  Dishky Admin
+   Depends on Common.css
+═══════════════════════════════════════════════════════ */
+
+.loyalty-settings-desc {
+  font-size: 13px;
+  color: #777;
+  margin: 4px 0 16px;
+  max-width: 640px;
+}
+
+.loyalty-settings-hint {
+  font-size: 11.5px;
+  color: #909499;
+  line-height: 1.4;
+}

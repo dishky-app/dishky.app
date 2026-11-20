@@ -96,7 +96,7 @@ export default function GlobalFormEnhancers() {
         const cropped = await askCrop(f);
         if (cropped) out.push(cropped);
       }
-      if (!out.length) { try { input.value = ""; } catch (_e) { /* ignore */ } return; }
+      if (!out.length) { try { input.value = ""; } catch { /* ignore */ } return; }
       const dt = new DataTransfer(); out.forEach((f) => dt.items.add(f));
       input.files = dt.files; input.__cropDone = true;
       input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -110,7 +110,7 @@ export default function GlobalFormEnhancers() {
       if (next === el.value) return;
       const pos = el.selectionStart, sameLen = next.length === el.value.length;
       setNative(el, next);
-      try { const p = sameLen ? pos : Math.min(pos ?? next.length, next.length); el.setSelectionRange(p, p); } catch (_e) { /* tel/number inputs have no selection */ }
+      try { const p = sameLen ? pos : Math.min(pos ?? next.length, next.length); el.setSelectionRange(p, p); } catch { /* tel/number inputs have no selection */ }
     };
 
     // ── 3. password eye ────────────────────────────────────────────────

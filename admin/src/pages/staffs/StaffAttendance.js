@@ -73,12 +73,11 @@ export default function StaffAttendance({ adminData, setAdminData }) {
   const [editMode, setEditMode] = useState({});
   const [holidays, setHolidays] = useState({});
   const [loadingHolidays, setLoadingHolidays] = useState(true);
-  const [showHolidayModal, setShowHolidayModal] = useState(false);
+  const [, setShowHolidayModal] = useState(false);
   const holidayModal = useAnimatedModal("staffAttendance-holiday");
   const [holidayForm, setHolidayForm] = useState({ date: "", reason: "" });
   const [holidayErrors, setHolidayErrors] = useState({});
   const [savingCells, setSavingCells] = useState({});
-  const [statsOpen, setStatsOpen] = useState(false);
   const [columnEdit, setColumnEdit] = useState({});
   const [attFromDate, setAttFromDate] = useState(firstOfMonth);
   const [attToDate, setAttToDate] = useState(todayISO);
@@ -251,7 +250,7 @@ export default function StaffAttendance({ adminData, setAdminData }) {
     if (!holidayForm.reason.trim()) e.reason = true;
     if (Object.keys(e).length) { setHolidayErrors(e); return; }
     try {
-      const res = await api.post("/holidays", { date: normalizeDate(holidayForm.date), reason: holidayForm.reason });
+      await api.post("/holidays", { date: normalizeDate(holidayForm.date), reason: holidayForm.reason });
       setHolidays(prev => ({ ...prev, [normalizeDate(holidayForm.date)]: holidayForm.reason }));
       holidayModal.close(() => setShowHolidayModal(false)); setHolidayForm({ date: "", reason: "" });
       toast.success("Holiday added");

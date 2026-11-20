@@ -40,7 +40,7 @@ export default function WorkPlan({ adminData, setAdminData }) {
   const { toast } = useToast();
   const items = adminData?.workPlan || [];
 
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const workPlanModal = useAnimatedModal("workPlan-addEdit");
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -106,7 +106,7 @@ export default function WorkPlan({ adminData, setAdminData }) {
     try {
       const res = await api.patch(`/work-plan/${item.id}`, { status: item.status === "done" ? "upcoming" : "done" });
       setAdminData((prev) => ({ ...prev, workPlan: (prev.workPlan || []).map((i) => (i.id === item.id ? res.data : i)) }));
-    } catch (err) {
+    } catch {
       toast.error("Failed to update status");
     }
   };
@@ -117,7 +117,7 @@ export default function WorkPlan({ adminData, setAdminData }) {
       await api.delete(`/work-plan/${deleteTarget.id}`);
       setAdminData((prev) => ({ ...prev, workPlan: (prev.workPlan || []).filter((i) => i.id !== deleteTarget.id) }));
       toast.success("Removed from work plan.");
-    } catch (err) {
+    } catch {
       toast.error("Failed to delete work plan item");
     } finally {
       setDeleteTarget(null);

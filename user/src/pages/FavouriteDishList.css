@@ -5,9 +5,6 @@
 @import "./FoodCategory.css";
 
 /* Override empty state color for dish context */
-.fav-dish-page .empty-favourites {
-  color: var(--text-light);
-}
 
 .food-category-items .btn-3d {
   margin-top: auto;

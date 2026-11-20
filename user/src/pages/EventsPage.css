@@ -309,24 +309,6 @@
   }
 }
 
-@keyframes ep-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes ep-ring-expand {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 /* Card Body */
 .ep-card-body {
   padding: 16px;
@@ -1142,24 +1124,6 @@
   box-shadow: 0 0 0 3px rgba(243, 55, 22, 0.1);
 }
 
-.ep-form-field-guest {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ep-form-field-guest label {
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: var(--text-secondary) !important;
-  pointer-events: none !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  text-transform: uppercase !important;
-}
-
 .ep-guests-row {
   display: flex;
   align-items: center;
@@ -1870,18 +1834,6 @@
 .ep-form-field.error .ep-mat-bar {
   width: 100% !important;
   background: var(--color-red, var(--color-red)) !important;
-}
-
-@keyframes ep-err-in {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* ── Input/Textarea: flat underline ── */

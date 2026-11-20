@@ -4,7 +4,7 @@
  *
  * In a multi-tenant product the money must land in the restaurant's account,
  * never Dishky's, so these are per-restaurant settings, stored encrypted
- * (AES-256-GCM, key from SETTINGS_ENCRYPTION_KEY). Platform-owned ("internal")
+ * (AES-256-GCM, key from SETTINGS_ENCRYPTION_KEY — see core/secretBox.js, which also covers key rotation). Platform-owned ("internal")
  * restaurants such as the original Dishky may fall back to the server's
  * RAZORPAY_* environment variables.
  *
@@ -12,6 +12,7 @@
  * owners for their subscription.
  */
 const crypto = require("crypto");
+const { encrypt, decrypt } = require("../../core/secretBox");
 const mongoose = require("mongoose");
 const Razorpay = require("razorpay");
 const { currentTenantId } = require("../../core/tenancy");
@@ -27,32 +28,6 @@ const schema = new mongoose.Schema(
   { timestamps: true, versionKey: false }
 );
 const PaymentGateway = mongoose.models.PaymentGateway || mongoose.model("PaymentGateway", schema, "paymentGateway");
-
-function encKey() {
-  const raw = process.env.SETTINGS_ENCRYPTION_KEY || "";
-  if (!raw) return null;
-  const buf = /^[0-9a-f]{64}$/i.test(raw) ? Buffer.from(raw, "hex") : crypto.createHash("sha256").update(raw).digest();
-  return buf;
-}
-function encrypt(plain) {
-  const key = encKey();
-  if (!key) throw Object.assign(new Error("SETTINGS_ENCRYPTION_KEY is not configured on the server"), { status: 503 });
-  if (!plain) return "";
-  const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const enc = Buffer.concat([c.update(String(plain), "utf8"), c.final()]);
-  return `v1.${iv.toString("base64")}.${c.getAuthTag().toString("base64")}.${enc.toString("base64")}`;
-}
-function decrypt(blob) {
-  if (!blob) return "";
-  const key = encKey();
-  if (!key) return "";
-  const [v, iv, tag, data] = String(blob).split(".");
-  if (v !== "v1") return "";
-  const d = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64"));
-  d.setAuthTag(Buffer.from(tag, "base64"));
-  return Buffer.concat([d.update(Buffer.from(data, "base64")), d.final()]).toString("utf8");
-}
 
 /** { keyId, keySecret, webhookSecret, source } for the CURRENT tenant, or null. */
 async function getCredentials({ allowEnvFallback }) {
@@ -82,13 +57,32 @@ function clientFor(creds) {
   return clients.get(k);
 }
 
+/** Asks Razorpay to accept these keys (a harmless read). Throws a 400 only when Razorpay explicitly rejects them. */
+async function verifyKeys(keyId, keySecret) {
+  try {
+    await new Razorpay({ key_id: keyId, key_secret: keySecret }).payments.all({ count: 1 });
+  } catch (e) {
+    const status = e && (e.statusCode || e.status);
+    if (status === 401) {
+      throw Object.assign(new Error("Razorpay rejected these keys (authentication failed). Check that the Key ID and Key Secret are from the same Razorpay account and mode (test or live), and that nothing else was pasted in."), { status: 400 });
+    }
+    // network trouble / other Razorpay errors: don't block saving; QR creation will surface any real problem
+  }
+}
+
 async function saveCredentials({ keyId, keySecret, webhookSecret, adminId }) {
   const set = { keyId: String(keyId || "").trim(), updatedBy: adminId || null };
   if (!set.keyId) throw Object.assign(new Error("Key ID is required"), { status: 400 });
+  if (!/^rzp_(test|live)_[A-Za-z0-9]+$/.test(set.keyId)) {
+    throw Object.assign(new Error("That doesn't look like a Razorpay Key ID. It starts with rzp_test_ or rzp_live_ (Razorpay Dashboard → Account & Settings → API Keys)."), { status: 400 });
+  }
   const existing = await PaymentGateway.findOne({ id: "singleton" }).lean();
-  if (keySecret) set.keySecretEnc = encrypt(keySecret);
-  else if (!existing || !existing.keySecretEnc) throw Object.assign(new Error("Key secret is required"), { status: 400 });
-  if (webhookSecret !== undefined && webhookSecret !== "") set.webhookSecretEnc = encrypt(webhookSecret);
+  const secret = String(keySecret || "").trim();
+  if (!secret && (!existing || !existing.keySecretEnc)) throw Object.assign(new Error("Key secret is required"), { status: 400 });
+  await verifyKeys(set.keyId, secret || decrypt(existing.keySecretEnc));
+  if (secret) set.keySecretEnc = encrypt(secret);
+  const hook = String(webhookSecret || "").trim();
+  if (hook) set.webhookSecretEnc = encrypt(hook);
   await PaymentGateway.findOneAndUpdate({ id: "singleton" }, { $set: set }, { upsert: true });
 }
 

@@ -13,6 +13,8 @@ import ConfirmDialog from "./shared/ConfirmDialog";
 import FormBtnRowPortal from "./shared/FormBtnRowPortal";
 import { fmtDate as fmtDateNumeric } from "../utils/dateUtils";
 
+import "../components/Skeleton.css";
+import { useAfterLoader } from "../components/Skeleton";
 function fmtDateTime(dateStr) {
   if (!dateStr) return "";
   const d = new Date(dateStr);
@@ -65,12 +67,31 @@ function flattenSlots(slots, planType) {
   return rows;
 }
 
+// Placeholder subscription rendered (as a stencil) through the real details
+// markup while the plan loads, so the skeleton has the page's exact layout.
+const SK_SUB = {
+  id: "SUB0000",
+  status: "active",
+  startDate: "2026-01-01",
+  planType: "weekly",
+  totalPrice: 3000,
+  customerName: "Customer name",
+  customerPhone: "9999999999",
+  addrDoorNo: "Door no", addrStreet: "Street name", addrArea: "Area", addrCity: "City", addrPincode: "000000",
+  slots: {
+    lunch: { week1: { mon: ["Dish name placeholder one"], tue: ["Dish name placeholder two"], wed: ["Dish name placeholder three"] } },
+    dinner: { week1: { mon: ["Dish name placeholder four"], tue: ["Dish name placeholder five"] } },
+  },
+};
+
 const SubscriptionDetailsPage = ({ currentUser, handleBack, handleHome }) => {
   const { subscriptionId } = useParams();
   const navigate = useNavigate();
 
-  const [sub, setSub] = useState(null);
+  const [loadedSub, setSub] = useState(null);
   const [loading, setLoading] = useState(true);
+  useAfterLoader(loading);
+  const sub = loading ? SK_SUB : loadedSub;
   const [error, setError] = useState(false);
   const [dishById, setDishById] = useState({});
   const [busy, setBusy] = useState(false);
@@ -179,20 +200,6 @@ const SubscriptionDetailsPage = ({ currentUser, handleBack, handleHome }) => {
   };
   const activeConfirm = confirmAction ? CONFIRM_CONFIG[confirmAction] : null;
 
-  if (loading) {
-    return (
-      <div className="no-padding">
-        <PageHeader title="Subscription" wrapperClassName="food-header" titleClassName="food-list-title" onBack={goBack} onHome={handleHome} />
-        <div className="pl-body food-list my-order-details-page">
-          <div className="my-orders-state">
-            <div className="my-orders-state-icon my-orders-state-icon--loading">🥗</div>
-            <h3 className="my-orders-state-title">Loading subscription</h3>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (error || !sub) {
     return (
       <div className="no-padding">
@@ -235,7 +242,7 @@ const SubscriptionDetailsPage = ({ currentUser, handleBack, handleHome }) => {
       />
 
       <div className="pl-body food-list my-order-details-page">
-        <div className="food-category mod-scroll" style={{ padding: "0px" }}>
+        <div className={`food-category mod-scroll${loading ? " sk-real" : ""}`} style={{ padding: "0px" }} aria-busy={loading || undefined}>
 
           <div className="mod-hero">
             <div className="mod-hero-top">
@@ -377,7 +384,7 @@ const SubscriptionDetailsPage = ({ currentUser, handleBack, handleHome }) => {
 
           {status !== "cancelled" && (
             <FormBtnRowPortal>
-              <div className="sub-details-actions">
+              <div className={`sub-details-actions${loading ? " sk-real" : ""}`}>
                 <Button3D
                   className="btn-3d red"
                   disabled={busy}

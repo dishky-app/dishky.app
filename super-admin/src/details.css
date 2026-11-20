@@ -351,12 +351,6 @@
   color: #555;
 }
 
-.dish-switch-btn.is-active {
-  background: #eef1f5;
-  color: #111;
-  box-shadow: inset 3px 3px 6px #d8dbe0, inset -3px -3px 6px #ffffff;
-}
-
 .dish-switch-dot {
   width: 8px;
   height: 8px;
@@ -367,24 +361,12 @@
   transition: background-color 0.2s ease;
 }
 
-.dish-switch-btn.is-active .dish-switch-dot.veg {
-  background: #27ae60;
-  box-shadow: 1px 1px 3px rgba(39, 174, 96, 0.5);
-}
-
-.dish-switch-btn.is-active .dish-switch-dot.non-veg {
-  background: #e74c3c;
-  box-shadow: 1px 1px 3px rgba(231, 76, 60, 0.5);
-}
-
 .dish-switch-btn:focus-visible {
   outline: 2px solid var(--color-blue, #2563eb);
   outline-offset: 2px;
 }
 
 /* status words coloured through the section title (admin DishDetails) */
-.section-title .status-yes { color: #1a7a38; }
-.section-title .status-no { color: #6b7280; }
 
 /* ── Confirm dialog (animated) ────────────────────────── */
 .confirm-overlay {

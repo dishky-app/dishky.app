@@ -30,12 +30,6 @@
   line-height: 1.5;
 }
 
-.profile-error {
-  color: #e63946;
-  font-size: 13px;
-  margin: 4px 0 0;
-}
-
 /* ── Read-only profile card ─────────────────────────────── */
 .profile-card {
   display: flex;

@@ -63,6 +63,7 @@
  */
 
 import React, { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import "./PageLoader.css";
 
 /* ==========================================================================
@@ -771,7 +772,25 @@ function VegetableCutterScene() {
   );
 }
 
-export default function PageLoader({ label = "Loading…", inline = false, fill = false }) {
+export default function PageLoader({ label = "Loading…", inline = false, fill = false, block = false, page = false }) {
+  // page: for loaders nested inside a table/panel — renders the full-page loader into the page container
+  // (.page) so it covers the whole content area, exactly like a page-level `<PageLoader fill />`.
+  if (page) {
+    const host = typeof document !== "undefined" ? document.querySelector(".page") : null;
+    const el = <PageLoader fill label={label} />;
+    return host ? createPortal(el, host) : el;
+  }
+  // block: the same carrot-cutting scene, but in normal flow — for tables, panels, modals and chart areas.
+  if (block) {
+    return (
+      <div className="pl-block" role="status" aria-label={label}>
+        <div className="loader-card">
+          <VegetableCutterScene />
+          <p className="pl-label">{label}<span className="pl-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>
+        </div>
+      </div>
+    );
+  }
   if (inline) {
     return (
       <div className="pl-inline" role="status" aria-label={label}>

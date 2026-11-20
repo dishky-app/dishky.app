@@ -1,92 +1,54 @@
 /**
- * SupplierMemos.js — memos raised against one supplier, shown on the supplier details page.
- * Each memo is a normal Memo Management record (type "Supplier Issue", linked by supplierId), so it has the full
- * memo workflow and timeline; here the timeline is shown inline and the title opens the memo itself.
+ * SupplierMemos.js — the memos raised against one supplier, shown on the supplier details page.
+ * Memos live in the Supplier Memos module (/purchase/memos): this panel lists the supplier's memos with their status, claim and
+ * settlement, opens any of them in the module, and starts a new memo for this supplier there.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../../api";
+import { useAuth } from "../../context/AuthContext";
 import { useVenue } from "../../context/VenueContext";
-import { useToast } from "../../useToast";
-import { Btn, Field, Modal, Select, dateTime, errText } from "../pi-shared/InvUi";
-import { PRIORITIES, memoStatusClass, memoPriorityClass } from "../MemoShared";
-import "../Memos.css";
-
-function Timeline({ entries }) {
-  return (
-    <div className="memo-timeline">
-      {(entries || []).map((ev) => (
-        <div key={ev.id} className="memo-timeline-item">
-          <div className="memo-timeline-dot" />
-          <div><span className="memo-timeline-action">{ev.action}</span><span className="memo-timeline-time">{dateTime(ev.createdAt)}</span></div>
-          {ev.userName && <div className="memo-timeline-by">By {ev.userName}{ev.userRoleTitle ? ` (${ev.userRoleTitle})` : ""}</div>}
-          {(ev.notes || ev.story) && <div className="memo-timeline-notes">{ev.notes || ev.story}</div>}
-        </div>
-      ))}
-    </div>
-  );
-}
+import { StatusBadge } from "../pi-shared/PurchUi";
+import { Btn, dateShort, money } from "../pi-shared/InvUi";
+import { MemoPriority, memoTypeLabel } from "./SupplierMemoDesk";
 
 export default function SupplierMemos({ supplier }) {
+  const { hasModulePermission } = useAuth();
   const { venueParam, venueId } = useVenue();
-  const { toast } = useToast();
   const [memos, setMemos] = useState(null); // null = loading, false = not available to this user
-  const [open, setOpen] = useState({});
-  const [form, setForm] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const canWrite = hasModulePermission("purchaseMemos", "write");
 
   const load = useCallback(async () => {
-    try { setMemos((await api.get("/memos", { params: { ...venueParam(), supplierId: supplier.id } })).data); }
+    try { setMemos((await api.get("/receiving/memos", { params: { ...venueParam(), supplierId: supplier.id, limit: 50 } })).data.data); }
     catch { setMemos(false); } // no access to memos (or the plan has none)
   }, [supplier.id, venueParam]);
   useEffect(() => { load(); }, [load, venueId]);
 
-  const save = async (ev) => {
-    ev.preventDefault();
-    if (!form.title.trim()) { setForm({ ...form, err: "A title is required" }); return; }
-    setBusy(true);
-    try {
-      await api.post("/memos", {
-        memoType: "Supplier Issue", department: "Purchase", title: form.title.trim(), description: form.description.trim(), priority: form.priority,
-        supplierId: supplier.id, incidentDate: new Date().toISOString().slice(0, 10),
-      }, { params: { ...venueParam() } });
-      toast.success("Memo added to the supplier's timeline");
-      setForm(null); load();
-    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
-  };
-
   if (memos === false) return null;
+  const openCount = (memos || []).filter((m) => ["open", "under_review", "awaiting_supplier"].includes(m.status)).length;
   return (
     <div className="horizontal-form-group">
       <div className="section">
-        <div className="section-title"><span>Memos</span></div>
-        <div style={{ padding: "0 0 10px" }}><Btn type="button" kind="primary" sm onClick={() => setForm({ title: "", description: "", priority: "Normal", err: "" })}>+ Add memo</Btn></div>
-        {memos === null ? <div className="inv-muted">Loading…</div> : memos.length === 0 ? <div className="inv-empty">No memos about this supplier yet.</div> : memos.map((m) => (
-          <div key={m.id} className="inv-card" style={{ marginBottom: 10 }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <Link to={`/memos/${m.id}`} className="clickable">{m.id}</Link>
-              <b>{m.title}</b>
-              <span className={memoStatusClass(m.status)}>{m.status}</span>
-              <span className={memoPriorityClass(m.priority)}>{m.priority}</span>
-              <span className="inv-muted">{dateTime(m.createdAt)} · {m.createdByName}</span>
-              <Btn type="button" kind="plain" sm onClick={() => setOpen({ ...open, [m.id]: !open[m.id] })}>{open[m.id] ? "Hide timeline" : "Timeline"}</Btn>
-            </div>
-            {m.description && <div className="inv-muted" style={{ marginTop: 6 }}>{m.description}</div>}
-            {open[m.id] && <Timeline entries={m.timeline} />}
-          </div>
-        ))}
+        <div className="section-title"><span>Memos{memos && memos.length ? ` (${openCount} open of ${memos.length})` : ""}</span></div>
+        {canWrite && <div style={{ padding: "0 0 10px" }}><Btn type="button" kind="primary" sm onClick={() => navigate(`/purchase/memos?new=${supplier.id}`)}>+ Add memo</Btn></div>}
+        {memos === null ? <div className="inv-muted">Loading…</div> : memos.length === 0 ? <div className="inv-empty">No memos about this supplier yet.</div> : (
+          <div className="inv-tablewrap"><table className="inv-table">
+            <thead><tr><th>Memo</th><th>Type</th><th>Subject</th><th className="inv-num">Claimed</th><th className="inv-num">Settled</th><th>Priority</th><th>Status</th></tr></thead>
+            <tbody>{memos.map((m) => (
+              <tr key={m.id}>
+                <td><Link to={`/purchase/memos?open=${m.id}`} className="clickable">{m.memoNo}</Link><div className="inv-muted">{dateShort(m.createdAt)}</div></td>
+                <td>{memoTypeLabel(m.memoType)}</td>
+                <td title={m.subject}>{m.subject}{m.overdue && <div style={{ color: "#dc2626", fontSize: 12 }}>Overdue since {dateShort(m.dueDate)}</div>}</td>
+                <td className="inv-num">{m.claimAmount ? money(m.claimAmount) : "—"}</td>
+                <td className="inv-num">{["resolved", "closed"].includes(m.status) ? money(m.settledAmount) : "—"}</td>
+                <td><MemoPriority priority={m.priority} /></td>
+                <td><StatusBadge status={m.status} /></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        )}
       </div>
-      {form && (
-        <Modal title={`New memo — ${supplier.name}`} onClose={() => setForm(null)}
-          footer={<><Btn type="button" kind="plain" onClick={() => setForm(null)}>Cancel</Btn><Btn type="submit" form="sup-memo-form" kind="primary" disabled={busy}>Save memo</Btn></>}>
-          <form id="sup-memo-form" onSubmit={save}>
-            <Field label="Title" required error={form.err}><input className="inv-input" maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, err: "" })} /></Field>
-            <Field label="What happened?" full><textarea className="inv-textarea" maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
-            <Field label="Priority"><Select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>{PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}</Select></Field>
-            <div className="inv-hint">The memo opens in Memo Management with its full timeline; later updates appear here too.</div>
-          </form>
-        </Modal>
-      )}
     </div>
   );
 }

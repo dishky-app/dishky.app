@@ -60,7 +60,7 @@ export default function KitchenAssign({ adminData, setAdminData }) {
 
   const [newTask, setNewTask] = useState("");
   const [section, setSection] = useState("mise");
-  const [showTaskModal, setShowTaskModal] = useState(false);
+  const [, setShowTaskModal] = useState(false);
   const taskModal = useAnimatedModal("kitchenAssign-addTask");
   const [taskErrors, setTaskErrors] = useState({});
   const [assignSearch, setAssignSearch] = useState("");
@@ -133,7 +133,7 @@ export default function KitchenAssign({ adminData, setAdminData }) {
       setNewTask("");
       setTaskErrors({});
       toast.success("Task added");
-    } catch (err) {
+    } catch {
       toast.error("Failed to add task. Please try again.");
     }
   };
@@ -150,7 +150,7 @@ export default function KitchenAssign({ adminData, setAdminData }) {
     try {
       await api.put("/tasks/1", updated);
       setAdminData(prev => ({ ...prev, tasks: updated }));
-    } catch (err) {
+    } catch {
       toast.error("Failed to delete task. Please try again.");
     }
   };
@@ -186,7 +186,7 @@ export default function KitchenAssign({ adminData, setAdminData }) {
         kitchenAssign: updatedAssign,
         kitchenMise: updatedMise
       }));
-    } catch (err) {
+    } catch {
       toast.error("Failed to save assignment. Please try again.");
     }
   };

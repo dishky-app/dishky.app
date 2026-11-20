@@ -137,7 +137,7 @@ const Events = ({ adminData, setAdminData, filters, patchFilters }) => {
   const setEvtDatePreset = (v) => patchFilters({ evtDatePreset: v });
 
 
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const formModal = useAnimatedModal("events-createEdit");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -520,7 +520,7 @@ const Events = ({ adminData, setAdminData, filters, patchFilters }) => {
         eventBookings: p.eventBookings.map((b) => (b.id === bookingId ? updated : b)),
       }));
       if (viewBooking?.id === bookingId) setViewBooking(updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to update booking status.");
     }
   };

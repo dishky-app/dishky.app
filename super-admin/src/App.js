@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth.js";
 import Sidebar from "./components/layout/Sidebar.js";
 import Topbar from "./components/layout/Topbar.js";
 import PageLoader from "./components/PageLoader.js";
 import Login from "./pages/Login.js";
+import NotFound from "./pages/NotFound.js";
 import Overview from "./pages/Overview.js";
 import Restaurants from "./pages/Restaurants.js";
 import RestaurantDetail from "./pages/RestaurantDetail.js";
@@ -40,7 +41,7 @@ function Shell() {
             <Route path="/staff/:id" element={<StaffDetail />} />
             <Route path="/roles" element={<Roles />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
       </div>

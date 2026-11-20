@@ -231,29 +231,6 @@
 }
 
 /* Small circular 3D button — cart-row remove, sheet close */
-.combo-compact-btn {
-  display: block;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-.combo-compact-btn .shadow,
-.combo-compact-btn .edge {
-  border-radius: 50%;
-}
-
-.combo-compact-btn .front {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 /* ── Group pills (subcategory switch) — uses the shared .chip ─ */
 .combo-size-row {
@@ -280,24 +257,6 @@
    inline in the topbar next to the phase label, so they read as a
    compact step indicator rather than a full pill row. Plain progress
    indicator, not a button, so no hover/tap affordance. ── */
-.combo-topbar-section-pills {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  overflow: auto;
-  scrollbar-width: none;
-}
-
-.combo-topbar-section-pills::-webkit-scrollbar {
-  display: none;
-}
-
-.combo-topbar-section-pills .combo-section-pill {
-  padding: 6px 14px;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
 
 .combo-section-pill {
   cursor: default;
@@ -606,19 +565,6 @@
   opacity: 0.7;
 }
 
-.combo-cart-row-icon {
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--bg-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-}
-
 .combo-cart-row-text {
   display: flex;
   flex-direction: column;
@@ -669,23 +615,6 @@
   padding: 14px 4px 0;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text-primary);
-}
-
-.combo-qty-ctrl {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: var(--bg-secondary, rgba(0, 0, 0, 0.03));
-}
-
-.combo-qty-val {
-  min-width: 18px;
-  text-align: center;
-  font-size: 15px;
-  font-weight: 800;
   color: var(--text-primary);
 }
 
@@ -920,12 +849,6 @@
   .combo-topbar {
     flex-wrap: wrap;
     row-gap: 8px;
-  }
-
-  .combo-topbar-section-pills {
-    order: 3;
-    flex-basis: 100%;
-    justify-content: flex-start;
   }
 }
 

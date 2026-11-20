@@ -59,22 +59,12 @@
   line-height: var(--lh-body);
 }
 
-.text-small {
-  font-size: var(--fs-small);
-  line-height: 1.5;
-}
-
 /* Paragraphs: comfortable measure + no orphaned last word */
 p {
   text-wrap: pretty;
 }
 
 /* Accent used inline inside headings: upright Sora, no italic */
-.accent-serif {
-  font-family: "Sora", system-ui, sans-serif;
-  font-style: normal;
-  font-weight: 500;
-}
 
 /* Desktop-only line breaks.
    Headings carry authored "\n" / <br/> for the wide, cinematic composition.

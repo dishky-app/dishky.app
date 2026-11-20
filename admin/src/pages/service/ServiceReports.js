@@ -6,7 +6,6 @@
 import React, { useMemo, useState } from "react";
 
 import { exportMultiSheet } from "../../utils/excelUtils";
-import api from "../../api";
 import { DateRangeGroup } from "../../components/FilterBar";
 import { todayStr } from "../../utils/dateRangeUtils";
 
@@ -225,7 +224,6 @@ const ServiceReports = ({ adminData = {} }) => {
   const takeAwayOrders = filteredOrders.filter(o => o.mode?.toLowerCase() !== "dine in").length;
   const miseReady = miseData.filter(m => m.verified).length;
   const eventTotal = (reservations.length) + (celebrations.length) + (preBookings.length) + (cateringOrders.length);
-  const avgGroom = groomData.length ? Math.round(groomData.reduce((s, g) => s + g.score, 0) / groomData.length) : 0;
 
   /* attendance summary */
   const totalPresent = attData.reduce((s, x) => s + x.present, 0);

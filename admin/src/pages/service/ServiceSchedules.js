@@ -28,7 +28,6 @@ import { sortArray } from "../../App";
 
 import "./ServiceSchedules.css";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const fmt = (d) => {
   const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), day = String(d.getDate()).padStart(2, "0");
@@ -81,7 +80,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
   const location = useLocation();
   const { toast } = useToast();
 
-  const [openDropdown, setOpenDropdown] = useState(null);
+  const [, setOpenDropdown] = useState(null);
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [statusFilter, setStatusFilter] = useState(location.state?.status || "");
   const [searchText, setSearchText] = useState("");
@@ -90,7 +89,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
   const [activePreset, setActivePreset] = useState("Today");
-  const [show, setShow] = useState(false);
+  const [, setShow] = useState(false);
   const scheduleModal = useAnimatedModal("serviceSchedules-add");
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
@@ -141,7 +140,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
       setFormErrors({});
       scheduleModal.close(() => setShow(false));
       toast.success("Schedule added successfully.");
-    } catch (err) {
+    } catch {
       toast.error("Failed to add schedule. Please try again.");
     }
   };
@@ -150,7 +149,6 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
 
   const moveExpiredSchedules = async () => {
     const expired = list.filter(item => item.date < today);
-    const upcoming = list.filter(item => item.date >= today);
     if (!expired.length) return;
 
     const activity = adminData?.serviceActivity || [];
@@ -160,7 +158,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
       try {
         await api.delete(`/serviceSchedules/${item.id}`);
         deletedIds.push(item.id);
-      } catch (err) {
+      } catch {
         toast.error(`Failed to delete schedule ${item.id}.`);
         deletedIds.push(item.id);
       }
@@ -169,7 +167,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
     for (const item of expired) {
       try {
         await api.post("/serviceActivity", item);
-      } catch (err) {
+      } catch {
         toast.error("Failed to archive schedule.");
       }
     }
@@ -191,13 +189,13 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
     // Update schedule status in-place (keep in schedules for today)
     try {
       await api.put(`/serviceSchedules/${item.id}`, updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to update schedule status.");
     }
     // Also copy to activity log
     try {
       await api.post("/serviceActivity", updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to write to activity log.");
     }
     setAdminData(prev => ({

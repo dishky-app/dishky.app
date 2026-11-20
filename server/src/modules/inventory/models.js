@@ -47,6 +47,7 @@ const supplierSchema = new Schema(
     code: { type: String, unique: true, required: true, trim: true, uppercase: true },
     name: { type: String, required: true, trim: true, maxlength: 200 },
     type: { type: String, enum: SUPPLIER_TYPES, default: "wholesaler" },
+    typeOther: { type: String, default: "", trim: true, maxlength: 60 }, // what "other" means, only kept while type is "other"
     contactPerson: { type: String, default: "", trim: true, maxlength: 120 },
     phone: { type: String, default: "", trim: true, maxlength: 20 },
     whatsapp: { type: String, default: "", trim: true, maxlength: 20 },
@@ -59,6 +60,8 @@ const supplierSchema = new Schema(
     gstin: { type: String, default: "", trim: true, uppercase: true, maxlength: 15 },
     pan: { type: String, default: "", trim: true, uppercase: true, maxlength: 10 },
     categories: { type: [String], default: [] }, // inventory category ids supplied
+    // extra taxes the supplier charges besides GST, e.g. { name: "Cess", pct: 1 }
+    otherTaxes: { type: [new Schema({ name: { type: String, trim: true, maxlength: 60 }, pct: { type: Number, min: 0, max: 100 } }, { _id: false })], default: [] },
     paymentTerms: { type: String, default: "", maxlength: 200 },
     creditLimitPaise: { type: Number, default: 0, min: 0 }, // the credit "fund limit": most the supplier may be owed at any time
     creditEnabled: { type: Boolean, default: false }, // purchases on credit are only allowed when this is on
@@ -78,6 +81,11 @@ const supplierSchema = new Schema(
       upi: { type: String, default: "" },
       accountNumberEnc: { type: String, default: "" },
       accountLast4: { type: String, default: "" },
+      // Passbook / cancelled-cheque copy (image or PDF) as a base64 data URL. Like the account number it is
+      // never in list/detail responses; GET /suppliers/:id/bank returns it.
+      passbookName: { type: String, default: "" },
+      passbookType: { type: String, default: "" },
+      passbookData: { type: String, default: "" },
     },
     notes: { type: String, default: "", maxlength: 2000 },
     status: { type: String, enum: SUPPLIER_STATUS, default: "active" },

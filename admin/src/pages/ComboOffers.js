@@ -152,7 +152,7 @@ const ComboOffers = () => {
   const [loading, setLoading] = useState(true);
 
   /* ── offer modal state ── */
-  const [modalOpen, setModalOpen] = useState(false);
+  const [, setModalOpen] = useState(false);
   const offerModal = useAnimatedModal("comboOffers-addEdit");
   const [editOffer, setEditOffer] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -169,7 +169,7 @@ const ComboOffers = () => {
   const { toast } = useToast();
 
   /* ── category-mapping modal state ── */
-  const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [, setMapModalOpen] = useState(false);
   const mapModal = useAnimatedModal("comboOffers-categoryMap");
   const [mapDraft, setMapDraft] = useState([]);
   const [mapSaving, setMapSaving] = useState(false);

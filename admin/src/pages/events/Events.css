@@ -176,19 +176,6 @@
   color: #6b7280;
 }
 
-.ae-spec-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background: linear-gradient(135deg, #7c3aed, #a855f7);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.02em;
-}
-
 .ae-event-card-body {
   padding: 16px;
   flex: 1;
@@ -604,371 +591,29 @@
 }
 
 /* Section label */
-.ae-section-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #111;
-  margin-bottom: 10px;
-  display: block;
-}
 
 /* Category Grid */
 /* ── Category Grid ── dark card + glowing radio style ─ */
-.ae-category-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.ae-cat-btn {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  background-color: #f0fdf4;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1.5px solid #f0f0f0;
-  cursor: pointer;
-  text-align: left;
-  overflow: hidden;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
-}
 
 /* shimmer sweep on hover */
-.ae-cat-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  transition: transform 0.42s ease;
-  pointer-events: none;
-  border-radius: inherit;
-}
-
-.ae-cat-btn:hover::before {
-  transform: translateX(100%);
-}
-
-.ae-cat-btn::after {
-  display: none;
-}
-
-.ae-cat-btn:hover {
-  border-color: var(--color-blue);
-}
 
 /* ── active / selected state ─────────────────────── */
-.ae-cat-btn.active {
-  background-color: var(--text-secondary);
-  color: var(--color-blue);
-  border-color: #222;
-}
 
 /* ── Glowing Radio Button (design #6) ──────────────── */
-.ae-cat-radio {
-  -webkit-appearance: none;
-  display: block;
-  flex-shrink: 0;
-  margin: 0;
-  width: 20px !important;
-  height: 20px;
-  border-radius: 999px !important;
-  border: none !important;
-  cursor: pointer;
-  vertical-align: middle;
-  box-shadow: hsla(0, 0%, 100%, .15) 0 1px 1px, inset hsla(0, 0%, 0%, .8) 0 0 0 1px;
-  background-color: #333;
-  background-image: -webkit-radial-gradient(hsla(200, 100%, 90%, 1) 0%, hsla(200, 100%, 70%, 1) 15%, hsla(200, 100%, 60%, .3) 28%, hsla(200, 100%, 30%, 0) 70%);
-  background-repeat: no-repeat;
-  -webkit-transition:
-    background-position 0.15s cubic-bezier(0.8, 0, 1, 1),
-    -webkit-transform 0.25s cubic-bezier(0.8, 0, 1, 1);
-  transition:
-    background-position 0.15s cubic-bezier(0.8, 0, 1, 1),
-    transform 0.25s cubic-bezier(0.8, 0, 1, 1);
-  outline: none;
-  pointer-events: none;
-
-  /* default: dot above (unchecked — ball exits upward) */
-  background-position: 0 20px;
-}
-
-.ae-cat-radio:checked {
-  background-position: 0 0;
-  border-color: #ffffff;
-  -webkit-transition:
-    background-position 0.2s 0.15s cubic-bezier(0, 0, 0.2, 1),
-    -webkit-transform 0.25s cubic-bezier(0, 0, 0.2, 1);
-  transition:
-    background-position 0.2s 0.15s cubic-bezier(0, 0, 0.2, 1),
-    transform 0.25s cubic-bezier(0, 0, 0.2, 1);
-}
 
 /* sibling radios after a checked one exit downward */
-.ae-cat-radio:checked~.ae-cat-radio,
-.ae-cat-radio:checked~.ae-cat-radio {
-  background-position: 0 -20px;
-}
 
 /* scale on active press (triggered via .ae-cat-btn:active) */
-.ae-cat-btn:active .ae-cat-radio {
-  -webkit-transform: scale(1.4);
-  transform: scale(1.4);
-  -webkit-transition: -webkit-transform 0.1s cubic-bezier(0, 0, 0.2, 1);
-  transition: transform 0.1s cubic-bezier(0, 0, 0.2, 1);
-}
 
 /* ── Text block ─────────────────────────────────────── */
-.ae-cat-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-
-.ae-cat-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-blue);
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  transition: color 0.2s;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ae-cat-btn.active .ae-cat-label {}
-
-.ae-cat-fee {
-  font-size: 11px;
-  font-weight: 500;
-  color: #94a3b8;
-  letter-spacing: 0.02em;
-  transition: color 0.2s;
-}
-
-.ae-cat-btn.active .ae-cat-fee {
-  color: #818cf8;
-}
 
 /* Packages Grid */
-.ae-packages-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.ae-package-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 12px;
-  border-radius: 12px;
-  border: 2px solid var(--color-offwhite);
-  background: #fff;
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.2s;
-}
-
-.ae-package-card:hover {
-  border-color: #aaa;
-}
-
-.ae-package-card.active {
-  border-color: var(--color-blue);
-  background: var(--color-paleblue);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-.ae-pkg-label {
-  font-size: 13px;
-  font-weight: 700;
-  color: #111;
-}
-
-.ae-pkg-desc {
-  font-size: 11px;
-  color: #888;
-  line-height: 1.4;
-}
-
-.ae-pkg-price {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-blue);
-  margin-top: 4px;
-}
 
 /* Add-ons List */
-.ae-addons-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.ae-addon-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1.5px solid var(--color-offwhite);
-  background: #fff;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.ae-addon-row:hover {
-  border-color: #ccc;
-  background: #f0fdf4;
-}
-
-.ae-addon-row.checked {
-  border-color: var(--color-blue);
-  background: var(--color-paleblue);
-}
-
-.ae-addon-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.ae-addon-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #111;
-}
-
-.ae-addon-price {
-  font-size: 11px;
-  color: #666;
-  margin-top: 2px;
-}
-
-.ae-addon-check {
-  width: 18px !important;
-  height: 18px;
-  cursor: pointer;
-  accent-color: var(--color-blue);
-  flex-shrink: 0;
-  margin-left: auto;
-}
-
-.event-package-body-div1,
-.event-package-body-div2 {
-  width: 100%;
-  overflow-y: auto;
-}
 
 /* Live Summary */
-.ae-live-summary {
-  width: 100%;
-  max-width: 100%;
-  background: #f0fdf4;
-  border-radius: 14px;
-  padding: 16px;
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 1px solid #cecece;
-  overflow-y: auto;
-}
-
-.ae-live-summary-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: #111;
-}
-
-.ae-live-summary-row.addon {
-  color: #222;
-  font-size: 12px;
-  padding-left: 8px;
-}
-
-.ae-live-summary-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  background: var(--color-paleblue);
-  border-radius: 10px;
-  margin-top: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-blue);
-  flex-shrink: 0;
-}
-
-.ae-live-summary-total span:last-child {
-  color: var(--color-blue);
-  font-size: 16px;
-}
 
 /* Spec Summary Card */
-.ae-spec-summary-card {
-  background: #f0fdf4;
-  border-radius: 14px;
-  padding: 18px;
-  border: 1px solid var(--color-offwhite);
-}
-
-.ae-spec-summary-card h4 {
-  font-size: 14px;
-  font-weight: 700;
-  color: #111;
-  margin: 0 0 14px;
-}
-
-.ae-spec-summary-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.ae-spec-summary-grid>div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ae-spec-summary-grid span {
-  font-size: 11px;
-  color: #888;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.ae-spec-summary-grid strong {
-  font-size: 13px;
-  font-weight: 600;
-  color: #111;
-}
-
-.ae-spec-summary-total {
-  display: flex;
-  justify-content: space-between;
-  font-size: 16px;
-  font-weight: 700;
-  color: #111;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-offwhite);
-}
-
-.ae-spec-summary-total span:last-child {
-  color: var(--color-blue);
-}
 
 /* ── Booking Detail Modal ───────────────────────── */
 .ae-booking-detail-modal {
@@ -1118,11 +763,6 @@
     grid-template-columns: 1fr;
   }
 
-  .ae-packages-grid,
-  .ae-category-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .ae-header-actions {
     width: 100%;
     justify-content: space-between;
@@ -1135,11 +775,6 @@
 }
 
 @media (max-width: 578px) {
-
-  .ae-packages-grid,
-  .ae-category-grid {
-    grid-template-columns: 1fr;
-  }
 
   .ae-header-actions {
     width: 100%;
@@ -1557,13 +1192,11 @@
 ══════════════════════════════════════════════════════ */
 
 /* Override form-group inside event modals */
-.ae-event-form-body .form-group,
-.ae-spec-form-body .form-group {
+.ae-event-form-body .form-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}.ae-event-form-body .form-group>label,
-.ae-spec-form-body .form-group>label {
+}.ae-event-form-body .form-group>label {
   font-size: 12px;
   font-weight: 700;
   color: #555;
@@ -1573,11 +1206,7 @@
 .ae-event-form-body .form-group input[type="text"],
 .ae-event-form-body .form-group input[type="number"],
 .ae-event-form-body .form-group input[type="email"],
-.ae-event-form-body .form-group select,
-.ae-spec-form-body .form-group input[type="text"],
-.ae-spec-form-body .form-group input[type="number"],
-.ae-spec-form-body .form-group input[type="email"],
-.ae-spec-form-body .form-group select {
+.ae-event-form-body .form-group select {
   height: 32px;
   border: none;
   border-bottom: 2px solid var(--color-offwhite);
@@ -1593,25 +1222,21 @@
   transition: border-color 0.25s ease;
   width: 100%;
 }.ae-event-form-body .form-group input:focus,
-.ae-event-form-body .form-group select:focus,
-.ae-spec-form-body .form-group input:focus,
-.ae-spec-form-body .form-group select:focus {
+.ae-event-form-body .form-group select:focus {
   border-bottom-color: #111;
   background: transparent;
   box-shadow: none;
 }
 
 /* select: keep native arrow, remove box */
-.ae-event-form-body .form-group select,
-.ae-spec-form-body .form-group select {
+.ae-event-form-body .form-group select {
   -webkit-appearance: auto;
   appearance: auto;
   background: transparent;
 }
 
 /* Textareas */
-.ae-event-form-body .form-group textarea,
-.ae-spec-form-body .form-group textarea {
+.ae-event-form-body .form-group textarea {
   border: none;
   border-bottom: 2px solid var(--color-offwhite);
   border-radius: 0;
@@ -1628,8 +1253,7 @@
   width: 100%;
 }
 
-.ae-event-form-body .form-group textarea:focus,
-.ae-spec-form-body .form-group textarea:focus {
+.ae-event-form-body .form-group textarea:focus {
   border-bottom-color: #111;
 }
 
@@ -1652,32 +1276,17 @@
 }
 
 /* Section card grouping inside modal body */
-.ae-event-form-body .form-group,
-.ae-spec-form-body .form-group {
+.ae-event-form-body .form-group {
   padding: 2px 0 8px;
 }
 
-.ae-event-form-body .form-group:last-child,
-.ae-spec-form-body .form-group:last-child {
+.ae-event-form-body .form-group:last-child {
   border-bottom: none;
 }
 
 /* ae-form-row already grid, keep it */
 .ae-form-row .form-group {
   border-bottom: none !important;
-}
-
-.evt-modal-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  background: #fff;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-  box-sizing: border-box;
-  margin-top: auto;
 }
 
 /* ══════════════════════════════════════════════════════
@@ -2165,18 +1774,10 @@
    Covers grid classes not addressed by the earlier
    768/578 responsive blocks in this file.
 ═══════════════════════════════════════════ */
-@media (max-width: 1080px) {
-
-  .ae-category-grid,
-  .ae-packages-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
 @media (max-width: 992px) {
 
   .ae-form-row,
-  .ae-spec-summary-grid,
   .ae-addr-grid,
   .ae-dishes-split {
     grid-template-columns: 1fr 1fr;
@@ -2186,7 +1787,6 @@
 @media (max-width: 768px) {
 
   .ae-form-row,
-  .ae-spec-summary-grid,
   .ae-addr-grid,
   .ae-dishes-split {
     grid-template-columns: 1fr;
@@ -2206,14 +1806,6 @@
   .ebutton {
     min-width: 100%;
     justify-content: flex-start;
-  }
-}
-
-@media (max-width: 480px) {
-
-  .ae-category-grid,
-  .ae-packages-grid {
-    grid-template-columns: 1fr;
   }
 }
 /* ── Attendee breakdown (ae-att-) ───────────────────────────────────────── */

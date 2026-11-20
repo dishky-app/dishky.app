@@ -20,17 +20,6 @@
   border: none;
 }
 
-.isl-loader {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 0;
-  width: 100%;
-  color: #888;
-  font-size: 13px;
-}
-
 .isl-spinner {
   width: 16px;
   height: 16px;

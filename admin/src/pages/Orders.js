@@ -37,7 +37,6 @@ import { printBill as sendBillToPrinter, printKot as sendKotToPrinter } from "..
 import "./Orders.css";
 import "./ModalCSS.css";
 import "../Common.css";
-import PageLoader from "../components/PageLoader";
 
 const SEVEN_MIN = 7 * 60 * 1000;
 const ONE_MIN = 60 * 1000;
@@ -63,7 +62,7 @@ const DATE_STORAGE_KEY = "orders_date_filter";
  * Rounding rule: standard "round half up to the nearest rupee" via
  * Math.round(), applied ONCE, to the final GST-inclusive total — never
  * to the subtotal or the individual GST components, which stay as
- * exact paise (2 decimal places) so CGST/SGST always sum to exactly
+ * exact 2-decimal amounts so CGST/SGST always sum to exactly
  * half the tax each and the breakdown shown to the customer adds up.
  *
  * @param {number} subTotal - sum of active (non-cancelled) item prices, already in rupees
@@ -232,13 +231,13 @@ const UpiQrSection = React.memo(({ orderId, billNo, amount, onPaid }) => {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const hasFiredOnPaidRef = useRef(false); // onPaid must fire exactly once per order
-  const lastCreatedRef = useRef(null); // { orderId, billNo, amountPaise } for the last record actually created
+  const lastCreatedRef = useRef(null); // { orderId, billNo, rounded amount } for the last record actually created
 
-  // Round to paise once so downstream float noise (e.g. a parent
+  // Round to 2 decimals once so downstream float noise (e.g. a parent
   // re-render recomputing totals via slightly different summation
   // order) can't be mistaken for a real amount change and trigger a
   // spurious re-create of the QR.
-  const amountPaise = Math.round(Number(amount) * 100);
+  const roundedAmount = Math.round(Number(amount) * 100) / 100;
 
   // Create the Razorpay QR for this bill amount. Guarded against both
   // (a) unchanged (orderId, billNo, amount) not re-creating a record,
@@ -247,9 +246,9 @@ const UpiQrSection = React.memo(({ orderId, billNo, amount, onPaid }) => {
   // in-flight request is never duplicated even if the effect re-fires
   // several times in a row.
   useEffect(() => {
-    if (!(amountPaise > 0)) return undefined;
+    if (!(roundedAmount > 0)) return undefined;
 
-    const requestKey = `${orderId}|${billNo ?? ""}|${amountPaise}`;
+    const requestKey = `${orderId}|${billNo ?? ""}|${roundedAmount}`;
     if (lastCreatedRef.current === requestKey) return undefined;
     lastCreatedRef.current = requestKey;
 
@@ -262,7 +261,7 @@ const UpiQrSection = React.memo(({ orderId, billNo, amount, onPaid }) => {
         const res = await api.post("/payments/orders", {
           orderId,
           billNo: billNo ?? null,
-          amount: amountPaise / 100,
+          amount: roundedAmount,
         });
         if (!cancelled) setPayment(res.data);
       } catch (err) {
@@ -278,7 +277,7 @@ const UpiQrSection = React.memo(({ orderId, billNo, amount, onPaid }) => {
 
     createPaymentRecord();
     return () => { cancelled = true; };
-  }, [orderId, billNo, amountPaise]);
+  }, [orderId, billNo, roundedAmount]);
 
   // Poll for status while PENDING — a safety net alongside the
   // webhook, in case webhook delivery to this server is ever delayed.
@@ -292,7 +291,7 @@ const UpiQrSection = React.memo(({ orderId, billNo, amount, onPaid }) => {
       try {
         const res = await api.get(`/payments/orders/${payment.id}`);
         if (!cancelled) setPayment(res.data);
-      } catch (err) {
+      } catch {
         // A transient poll failure isn't worth surfacing to the
         // cashier — the webhook path is still the real source of
         // truth, and the next poll (or a page refresh) will recover.
@@ -2089,7 +2088,7 @@ const Orders = ({ adminData, setAdminData }) => {
     // (e.g. "150.3333...") is not a payable UPI amount and doesn't match
     // how every other total on this page rounds. Note N people at a
     // rounded per-head amount can sum to slightly more/less than the
-    // bill's own rounded total (a few paise to a rupee either way,
+    // bill's own rounded total (a small fraction of a rupee either way,
     // depending on N) — an unavoidable consequence of splitting a
     // rounded whole-rupee total evenly; kept simple/predictable rather
     // than distributing the remainder unevenly across guests.

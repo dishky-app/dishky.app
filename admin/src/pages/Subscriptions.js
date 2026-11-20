@@ -64,7 +64,7 @@ const Subscriptions = ({ adminData, setAdminData }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("subscriptions"); // "subscriptions" | "members"
   const { containerRef: pageTabPillsRef, thumbStyle: pageTabThumbStyle } = useTabLiquid(activeTab);
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const subscriptionModal = useAnimatedModal("subscriptions-add");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [formErrors, setFormErrors] = useState({});

@@ -46,7 +46,7 @@ const BankAccount = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [saved, setSaved] = useState(null); // masked record as last saved/loaded
-  const [isEditing, setIsEditing] = useState(false);
+  const [, setIsEditing] = useState(false);
   const editModal = useAnimatedModal("bankAccount-edit");
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});

@@ -63,7 +63,7 @@ async function sendTemplate({ phone, templateName, variables }) {
     let detail = "";
     try {
       detail = await response.text();
-    } catch (_) { /* ignore */ }
+    } catch { /* ignore */ }
     throw new Error(`AiSensy send failed (${response.status})${detail ? `: ${detail}` : ""}`);
   }
 

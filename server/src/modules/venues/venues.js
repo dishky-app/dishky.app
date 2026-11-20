@@ -35,6 +35,10 @@ const venueSchema = new mongoose.Schema(
     address: { type: String, required: true, trim: true }, // branch address
     area: { type: String, required: true, trim: true }, // generalized location / branch area
     status: { type: String, enum: ["active", "inactive"], default: "active" },
+    // Usual trading hours, "HH:mm" 24-hour ("" = not set). The Daily Opening / Daily Closing forms start from these
+    // (staff can still change the time on the form). Closing may be earlier than opening for a venue that trades past midnight.
+    openTime: { type: String, default: "" },
+    closeTime: { type: String, default: "" },
     // Shared secret for this venue's print-bridge (server.js printer:register).
     printerToken: { type: String, select: false },
     isMainBranch: { type: Boolean, default: false }, // exactly one venue may be true at a time — see PATCH /venues/:id/set-main
@@ -44,6 +48,15 @@ const venueSchema = new mongoose.Schema(
 );
 
 const Venue = mongoose.model("Venue", venueSchema, "venues");
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** "" (clear) or a valid HH:mm; anything else is a 400. Returns { value } or { error }. */
+function checkTime(v, label) {
+  if (v === undefined) return { skip: true };
+  if (v === null || v === "") return { value: "" };
+  if (typeof v !== "string" || !TIME_RE.test(v)) return { error: `${label} must be a time like 09:30` };
+  return { value: v };
+}
 
 function newVenueId() {
   return `venue_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
@@ -125,6 +138,9 @@ function buildRouter({ requireAuth, requireRole, logAudit }) {
       if (typeof name !== "string" || typeof address !== "string" || typeof area !== "string") {
         return res.status(400).json({ error: "name, address, and area must be strings" });
       }
+      const ot = checkTime(req.body.openTime, "Opening time");
+      const ct = checkTime(req.body.closeTime, "Closing time");
+      if (ot.error || ct.error) return res.status(400).json({ error: ot.error || ct.error });
       await assertWithinLimit("venues");
       const slug = await uniqueVenueSlug(req.body.slug || name, { explicit: !!req.body.slug });
       if (slug.error) return res.status(400).json({ error: slug.error });
@@ -134,6 +150,8 @@ function buildRouter({ requireAuth, requireRole, logAudit }) {
         slug: slug.value,
         address,
         area,
+        openTime: ot.value || "",
+        closeTime: ct.value || "",
         createdBy: req.admin.id,
       });
       const result = safeVenue(venue);
@@ -222,7 +240,12 @@ function buildRouter({ requireAuth, requireRole, logAudit }) {
       if (area !== undefined && (typeof area !== "string" || !area.trim())) {
         return res.status(400).json({ error: "area must be a non-empty string" });
       }
+      const ot = checkTime(req.body.openTime, "Opening time");
+      const ct = checkTime(req.body.closeTime, "Closing time");
+      if (ot.error || ct.error) return res.status(400).json({ error: ot.error || ct.error });
       const update = {};
+      if (!ot.skip) update.openTime = ot.value;
+      if (!ct.skip) update.closeTime = ct.value;
       if (name !== undefined) update.name = name;
       if (address !== undefined) update.address = address;
       if (area !== undefined) update.area = area;

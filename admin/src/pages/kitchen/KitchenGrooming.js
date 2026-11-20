@@ -70,7 +70,7 @@ export default function KitchenGrooming({ adminData, setAdminData }) {
   const [selected, setSelected] = useState(null);
   const detailModal = useAnimatedModal("kitchenGrooming-detail");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [showMemo, setShowMemo] = useState(false);
+  const [, setShowMemo] = useState(false);
   const memoModal = useAnimatedModal("kitchenGrooming-memo");
   const [memo, setMemo] = useState({ staffId: "", text: "" });
   const [memoErrors, setMemoErrors] = useState({});
@@ -175,7 +175,7 @@ export default function KitchenGrooming({ adminData, setAdminData }) {
     setAdminData(prev => ({ ...prev, grooming: updated }));
     try {
       await api.put("/grooming", updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to save grooming check. Please try again.");
       setAdminData(prev => ({ ...prev, grooming: prevData }));
     } finally {
@@ -201,7 +201,7 @@ export default function KitchenGrooming({ adminData, setAdminData }) {
     try {
       await api.put("/grooming", updated);
       setAdminData(prev => ({ ...prev, grooming: updated }));
-    } catch (err) { toast.error("Failed to save memo. Please try again."); }
+    } catch { toast.error("Failed to save memo. Please try again."); }
     memoModal.close(() => setShowMemo(false)); setMemo({ staffId: "", text: "" }); setMemoErrors({});
   };
 

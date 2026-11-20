@@ -197,7 +197,7 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   }, []);
 
   /* ── Table preference management ── */
-  const [showPrefModal, setShowPrefModal] = useState(false);
+  const [, setShowPrefModal] = useState(false);
   const prefModal = useAnimatedModal("reservations-tablePrefs");
   const cancelPopup = usePopupAnimation({
     duration: MODAL_ANIM_EXIT_DURATION,
@@ -239,7 +239,7 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   }, []);
 
   /* ── Create modal ── */
-  const [showCreate, setShowCreate] = useState(false);
+  const [, setShowCreate] = useState(false);
   const createModal = useAnimatedModal("reservations-create");
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formErrors, setFormErrors] = useState({});
@@ -249,7 +249,6 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
 
   /* ── Table pref image upload inside create form ── */
   const [tablePrefImageFile, setTablePrefImageFile] = useState(null);
-  const createImgRef = useRef(null);
 
   const data = adminData?.reservations || [];
   const tables = (adminData?.tables?.[0]?.list || []).map(Number).sort((a, b) => a - b);
@@ -331,7 +330,6 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
     useInfiniteScroll(sortedData.length, 30);
 
 
-  const today = todayStr();
   const pendingCount = filteredData.filter(r => (r.status || "pending") === "pending").length;
   const confirmedCount = filteredData.filter(r => r.status === "confirmed").length;
   const completedCount = filteredData.filter(r => r.status === "completed").length;
@@ -537,15 +535,6 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
       prefModal.close(() => setShowPrefModal(false));
     } catch { toast.error("Failed to save preferences"); }
     finally { setPrefSaving(false); }
-  };
-
-  const handleCreateTablePrefImage = async (file) => {
-    if (!file) return;
-    try {
-      const dataURL = await readFileAsDataURL(file);
-      setTablePrefImageFile(dataURL);
-      toast.success("Image ready to upload with reservation");
-    } catch { toast.error("Failed to read image"); }
   };
 
   const isDefaultFilter = !filterDate && filterFromDate === todayStr() && filterToDate === todayStr()

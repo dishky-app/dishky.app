@@ -127,22 +127,6 @@
     height: 24px;
   }
 
-  .phone-icon-svg {
-    display: flex;
-    align-items: center;
-    color: #374151;
-  }
-
-  .notif-dot {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 8px;
-    height: 8px;
-    background: #e53935;
-    border-radius: 50%;
-  }
-
   /* Profile Button */
   .profile-btn {
     display: flex;
@@ -331,21 +315,6 @@
     height: 1px;
     background: #e6e6e6;
     margin: 12px 0;
-  }
-
-  .logout-btn {
-    width: 100%;
-    padding: 10px;
-    background: #e53935;
-    border: none;
-    color: #fff;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .logout-btn:hover {
-    background: #d32f2f;
   }
 
   /* ─────────────────────────────────────────
@@ -862,11 +831,6 @@
     color: #fff;
   }
 
-  .phone-list__badge--sm {
-    padding: 2px 6px;
-    font-size: 12px;
-  }
-
   .phone-list__timer {
     font-size: 11px;
     font-weight: 600;
@@ -912,35 +876,6 @@
   .phone-list__actions>* {
     flex: 1 1 0;
     width: 0;
-  }
-
-  .phone-action-btn {
-    flex: 1;
-    padding: 6px 0;
-    border: none;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-
-  .phone-action-btn--call {
-    background: #d1fae5;
-    color: #065f46;
-  }
-
-  .phone-action-btn--call:hover {
-    background: #a7f3d0;
-  }
-
-  .phone-action-btn--view {
-    background: #e5e7eb;
-    color: #374151;
-  }
-
-  .phone-action-btn--view:hover {
-    background: #d1d5db;
   }
 
   /* Compact list */
@@ -1250,5 +1185,4 @@
   font-size: 13px;
   background: #fff;
   cursor: pointer;
-  min-height: unset;
-}
+  }

@@ -8,8 +8,6 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const mongoose = require("mongoose");
-const cors = require("cors");
-const bcrypt = require("bcrypt");
 const cookieParser = require("cookie-parser");
 const crypto = require("crypto");
 const {
@@ -17,9 +15,6 @@ const {
   todoRouter,
   requireAuth: requireAdminAuth,
   requireRole: requireAdminRole,
-  requireMinRank: requireAdminMinRank,
-  requireCanManageStaff: requireAdminCanManageStaff,
-  Admin,
   ensureAdminsHaveStaffRecords,
   ensureAdminRoleGroupsMatchTitle,
 } = require("./src/modules/auth/auth");
@@ -33,6 +28,8 @@ const documentsModule = require("./src/modules/documents/documents");
 const memosModule = require("./src/modules/memos/memos");
 const trialDishesModule = require("./src/modules/trialDishes/trialDishes");
 const closingModule = require("./src/modules/closing/closing");
+const openingModule = require("./src/modules/opening/opening");
+const wasteModule = require("./src/modules/waste/waste");
 const { isThumbnailableDocument, generateFirstPageThumbnail } = require("./src/services/fileThumbnail");
 const { validateOptionalDataUrlFile, asPlainString, payloadShapeGuard, safeErrorMessage } = require("./src/core/validation");
 const { buildLimiter } = require("./src/core/rateLimitStore");
@@ -46,7 +43,7 @@ const { getModel } = require("./src/core/genericModel");
 const platformModule = require("./src/modules/platform");
 const subscriptionsSvc = require("./src/modules/platform/subscriptions");
 const { tenantMiddleware } = require("./src/modules/platform/tenantResolver");
-const { assertWithinLimit, requireModule, sendLimitError } = require("./src/modules/platform/limits");
+const { requireModule, sendLimitError } = require("./src/modules/platform/limits");
 const slugsLib = require("./src/modules/platform/slugs");
 const { currentTenantId, runInTenant, runAsPlatform } = tenancy;
 const ingredientBridge = require("./src/modules/inventory/ingredientBridge");
@@ -909,7 +906,7 @@ async function generateOrderId() {
         { $inc: { seq: 1 } },
         { returnDocument: "after" }
       ).lean();
-    } catch (err) {
+    } catch {
       // Extremely unlikely duplicate-key race on first seed; just retry once.
       counterDoc = await Counter.findOneAndUpdate(
         { id: "order_id_counter" },
@@ -2793,6 +2790,14 @@ app.use(
 app.use(
   "/closing",
   closingModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole, logAudit, emitChange })
+);
+app.use(
+  "/waste",
+  wasteModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole, logAudit, emitChange })
+);
+app.use(
+  "/opening",
+  openingModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole, logAudit, emitChange })
 );
 app.use(
   "/attenders",

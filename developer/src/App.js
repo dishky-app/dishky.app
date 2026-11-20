@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth.js";
 import { ticketApi } from "./api.js";
 import Sidebar from "./components/layout/Sidebar.js";
@@ -7,6 +7,7 @@ import Topbar from "./components/layout/Topbar.js";
 import PageLoader from "./components/PageLoader.js";
 import { TicketApiProvider } from "./tickets/ui.js";
 import Login from "./pages/Login.js";
+import NotFound from "./pages/NotFound.js";
 import ForgotPassword from "./pages/ForgotPassword.js";
 import ResetPassword from "./pages/ResetPassword.js";
 import Dashboard from "./pages/Dashboard.js";
@@ -30,7 +31,7 @@ function Shell() {
               <Route path="/tickets" element={<Tickets />} />
               <Route path="/tickets/:id" element={<TicketPage />} />
               <Route path="/account" element={<Account />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
         </div>

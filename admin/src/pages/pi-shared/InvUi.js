@@ -7,7 +7,9 @@
  * + `.mat` floating-label fields and the `.status` pills. Only layout bits that have no global equivalent
  * live in inventory.css (prefix `inv-`).
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import PageLoader from "../../components/PageLoader";
+import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../api";
 import { useVenue } from "../../context/VenueContext";
@@ -28,8 +30,10 @@ import "./inventory.css";
 export const money = (n) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(n) || 0);
 export const qty = (n) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 3 }).format(Number(n) || 0);
-export const dateShort = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—");
-export const dateTime = (d) => (d ? new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
+const _p2 = (n) => String(n).padStart(2, "0");
+const _dmy = (d) => `${_p2(d.getDate())}-${_p2(d.getMonth() + 1)}-${d.getFullYear()}`;
+export const dateShort = (d) => { if (!d) return "—"; const x = new Date(d); return isNaN(x.getTime()) ? "—" : _dmy(x); };
+export const dateTime = (d) => { if (!d) return "—"; const x = new Date(d); if (isNaN(x.getTime())) return "—"; const h = x.getHours(); return `${_dmy(x)}, ${_p2(h % 12 || 12)}:${_p2(x.getMinutes())} ${h >= 12 ? "PM" : "AM"}`; };
 
 export const errText = (e, fallback = "Something went wrong") =>
   e?.response?.data?.error || e?.message || fallback;
@@ -156,9 +160,44 @@ export function SearchBox({ value, onChange, placeholder = " Search…", ...rest
   return <input className="search-input" placeholder={placeholder} value={value} onChange={onChange} {...rest} />;
 }
 
+/** A <td> that shows a custom hover tooltip (rows = [[label, value], ...]) drawn in <body>, so the table never clips it. */
+function TipCell({ rows, className, onClick, children }) {
+  const hostRef = useRef(null);
+  const tipRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [style, setStyle] = useState({ left: 0, top: 0, visibility: "hidden" });
+  useLayoutEffect(() => {
+    if (!open || !hostRef.current || !tipRef.current) return;
+    const h = hostRef.current.getBoundingClientRect();
+    const t = tipRef.current.getBoundingClientRect();
+    const left = Math.max(8, Math.min(h.left, window.innerWidth - t.width - 8));
+    let top = h.bottom + 6;
+    if (top + t.height > window.innerHeight - 8) top = Math.max(8, h.top - t.height - 6);
+    setStyle({ left, top, visibility: "visible" });
+  }, [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => setOpen(false);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => { window.removeEventListener("scroll", close, true); window.removeEventListener("resize", close); };
+  }, [open]);
+  return (
+    <td ref={hostRef} className={className} onClick={onClick}
+      onMouseEnter={() => { setStyle({ left: 0, top: 0, visibility: "hidden" }); setOpen(true); }} onMouseLeave={() => setOpen(false)}>
+      {children}
+      {open && createPortal(
+        <div ref={tipRef} className="inv-tip" role="tooltip" style={style}>
+          {rows.map(([k, v]) => <div className="inv-tip-row" key={k}><span>{k}</span><b>{v}</b></div>)}
+        </div>, document.body)}
+    </td>
+  );
+}
+
 /**
  * Generic table in the panel's table style (`more` = an infinite list from usePagedList).
- * columns = [{ key, label, render?, num?, sortValue?, sort?: false }]
+ * columns = [{ key, label, render?, num?, sortValue?, sort?: false, tip?: (row) => [[label, value], ...] | null }]
+ *  - `tip`: hovering that cell shows a small custom tooltip (not bootstrap) with those rows; return null/[] for no tooltip.
  *  - Sortable headers behave exactly like the Dishes page (▲ / ▼, click to toggle). A column sorts on r[key], or on
  *    sortValue(r); columns with no data of their own (buttons, computed cells) are left unsortable.
  *  - `detail="purchase/orders"`: clicking any cell opens /purchase/orders/<row id>, like clicking a dish name opens
@@ -217,7 +256,7 @@ export function DataTable({ columns, rows, loading, error, empty = "Nothing here
         </thead>
         <tbody>
           {loading && rows.length === 0
-            ? <EmptyRow colSpan={span} message="Loading…" />
+            ? <tr><td colSpan={span}><PageLoader page label="Loading…" /></td></tr>
             : rows.length === 0
               ? <EmptyRow colSpan={span} message={empty} />
               : sorted.map((r, i) => (
@@ -225,8 +264,13 @@ export function DataTable({ columns, rows, loading, error, empty = "Nothing here
                   {columns.map((c, ci) => {
                     const content = c.render ? c.render(r) : r[c.key] ?? "—";
                     const link = detail && r.id && ci === 0;
+                    const cls = `${c.num ? "inv-num" : ""}${detail && r.id ? " inv-rowlink" : ""}`.trim();
+                    const tipRows = c.tip ? c.tip(r) : null;
+                    if (tipRows && tipRows.length) {
+                      return <TipCell key={c.key} rows={tipRows} className={cls} onClick={detail ? (e) => go(e, r) : undefined}>{link ? <span className="clickable">{content}</span> : content}</TipCell>;
+                    }
                     return (
-                      <td key={c.key} className={`${c.num ? "inv-num" : ""}${detail && r.id ? " inv-rowlink" : ""}`.trim()} onClick={detail ? (e) => go(e, r) : undefined}>
+                      <td key={c.key} className={cls} onClick={detail ? (e) => go(e, r) : undefined}>
                         {link ? <span className="clickable">{content}</span> : content}
                       </td>
                     );
@@ -355,7 +399,7 @@ export function Badge({ tone = "grey", children }) {
 /* ── dialogs ─────────────────────────────────────────────────── */
 const modalStack = [];
 /** `.modal-overlay` + `.admin-modal` dialog with the panel's enter / exit animation. Nestable. */
-export function Modal({ title, onClose, children, footer, wide }) {
+export function Modal({ title, onClose, children, footer, wide, inline = false }) {
   const [closing, setClosing] = useState(false);
   const idRef = useRef(Symbol("modal"));
   const closeRef = useRef(null);
@@ -373,6 +417,19 @@ export function Modal({ title, onClose, children, footer, wide }) {
     return () => { document.removeEventListener("keydown", onKey); const i = modalStack.indexOf(id); if (i >= 0) modalStack.splice(i, 1); };
   }, [close]);
   const anim = closing ? "modal-anim-out" : "modal-anim-in";
+  // inline: the same form laid out as a page section (used by the details pages' Edit mode) instead of a popup
+  if (inline) {
+    return (
+      <div className="details-container">
+        <div className="details-header">
+          <button type="button" className="back-btn" aria-label="Back" onClick={onClose} />
+          <h2>{title}</h2>
+          {footer && <div className="inv-inline-actions">{footer}</div>}
+        </div>
+        <div className="details-body"><div className="section inv-inline-form">{children}</div></div>
+      </div>
+    );
+  }
   return (
     <div className={`modal-overlay ${anim}`}>
       <div className={`admin-modal ${anim}`} role="dialog" aria-modal="true" aria-label={title} style={wide ? { width: "min(940px, 96vw)" } : undefined}>

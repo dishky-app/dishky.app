@@ -53,7 +53,6 @@
  */
 
 const mongoose = require("mongoose");
-const Razorpay = require("razorpay");
 const { validateWebhookSignature } = require("razorpay/dist/utils/razorpay-utils");
 const { BankAccount } = require("./bankAccount");
 const { asPlainString, safeErrorMessage } = require("../../core/validation");
@@ -66,7 +65,8 @@ const { asPlainString, safeErrorMessage } = require("../../core/validation");
 // restaurants may fall back to the server's RAZORPAY_* env vars.
 const gateway = require("./gatewayCredentials");
 const { restaurantBySlug } = require("../platform/tenantResolver");
-const { runInTenant, currentTenantId } = require("../../core/tenancy");
+const { runInTenant } = require("../../core/tenancy");
+const { buildLimiter } = require("../../core/rateLimitStore");
 
 async function getRazorpayClient(req) {
   const internal = !!(req && req.tenant && req.tenant.restaurant && req.tenant.restaurant.internal);
@@ -171,7 +171,7 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     try {
       const order = await getModel("orders").findOne({ id: orderId }).select("venueId").lean();
       return order ? order.venueId || null : null;
-    } catch (_) {
+    } catch {
       return null;
     }
   }
@@ -280,7 +280,7 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
         let link;
         try {
           link = await razorpay.paymentLink.create({ ...linkPayload, upi_link: true });
-        } catch (upiLinkErr) {
+        } catch {
           link = await razorpay.paymentLink.create(linkPayload);
         }
         source = "link";
@@ -308,6 +308,13 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     } catch (err) {
       console.error("POST /payments/orders", err?.error || err);
       const rzpMessage = err?.error?.description;
+      if ((err?.statusCode || err?.status) === 401) {
+        // Razorpay itself refused the saved keys — a settings problem, not a server fault.
+        return res.status(502).json({
+          error: "Razorpay rejected the saved API keys (authentication failed). A Super Admin should re-enter the Key ID and Key Secret under Bank Accounts → Online payments.",
+          code: "PAYMENT_GATEWAY_AUTH_FAILED",
+        });
+      }
       res.status(500).json({ error: rzpMessage || safeErrorMessage(err) });
     }
   });
@@ -360,9 +367,26 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     }
   });
 
-  router.put("/gateway", requireAuth, superAdminOnly, async (req, res) => {
+  // Changing the payment keys can redirect every customer payment, so it is rate-limited and needs the
+  // signed-in Super Admin's password again (a stolen/unattended session alone can't swap the keys).
+  const gatewaySaveLimiter = buildLimiter("gateway-save", {
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Too many attempts. Please try again later." },
+  });
+
+  router.put("/gateway", requireAuth, superAdminOnly, gatewaySaveLimiter, async (req, res) => {
     try {
-      const { keyId, keySecret, webhookSecret } = req.body || {};
+      const { keyId, keySecret, webhookSecret, currentPassword } = req.body || {};
+      const bcrypt = require("bcrypt");
+      const { Admin } = require("../auth/auth");
+      const me = await Admin.findOne({ id: req.admin.id });
+      // 403 (not 401) on purpose: a 401 would make the admin app treat this as an expired session and log out.
+      if (!currentPassword || !me || !(await bcrypt.compare(String(currentPassword), me.password))) {
+        return res.status(403).json({ error: "Your password is incorrect" });
+      }
       await gateway.saveCredentials({ keyId, keySecret, webhookSecret, adminId: req.admin.id });
       logAudit && logAudit(req, { action: "update", resource: "paymentGateway", targetId: "gateway", after: { keyId } });
       res.json(await gateway.describe());

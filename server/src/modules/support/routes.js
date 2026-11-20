@@ -11,7 +11,6 @@
  * (currentTenantId()), reporter identity from req.admin — never from the body.
  */
 const express = require("express");
-const mongoose = require("mongoose");
 const C = require("./constants");
 const M = require("./models");
 const svc = require("./service");

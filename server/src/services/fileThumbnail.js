@@ -49,7 +49,6 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const crypto = require("crypto");
 
 const THUMBNAIL_WIDTH = 480; // px — "larger" per the explicit request; still small enough to store as a compact JPEG data URL
 const THUMBNAIL_JPEG_QUALITY = 0.72;

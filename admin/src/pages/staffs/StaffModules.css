@@ -288,9 +288,6 @@
     border: 1px solid var(--border);
 }
 
-@media(max-width:768px) {
-}
-
 /* ══════════════════════════════════════════════════
    TRAINING & CAREER CARDS  (st-card / sc-card)
    Uiverse-inspired: clipped banner + bottom ribbon
@@ -409,7 +406,6 @@
     place-items: center;
     height: 50px;
     background-color: #393e7f;
-    position: relative;
     width: 110%;
     left: -5%;
     top: 10px;
@@ -592,14 +588,6 @@
 /* ═══════════════════════════════════════════
    RESPONSIVE ADDENDUM — 1080 / 992 / 578 / 480
 ═══════════════════════════════════════════ */
-@media (max-width: 992px) {
-}
-
-@media (max-width: 578px) {
-}
-
-@media (max-width: 480px) {
-}
 
 /* ═══════════════════════════════════════════
    SALARY HISTORY MODAL (StaffSalary.js)

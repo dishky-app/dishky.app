@@ -123,6 +123,13 @@ const RETURN_FLOW = {
   dispatched: ["credited"],
   credited: [], cancelled: [],
 };
+const MEMO_FLOW = {
+  open: ["under_review", "awaiting_supplier", "resolved", "cancelled"],
+  under_review: ["open", "awaiting_supplier", "resolved", "cancelled"],
+  awaiting_supplier: ["open", "under_review", "resolved", "cancelled"],
+  resolved: ["closed", "open"],
+  closed: [], cancelled: [],
+};
 const GRN_FLOW = { draft: ["posting", "cancelled"], posting: ["posted"], posted: [], cancelled: [] };
 
 /** PO status implied by its line quantities (only for statuses that can receive goods). */
@@ -138,5 +145,5 @@ const statusesThatCanMoveTo = (flow, to) => Object.keys(flow).filter((s) => flow
 
 module.exports = {
   pctOf, toBp, calcLine, calcTotals, taxSplit, costPerBaseMicro, reorderSuggestion,
-  PR_FLOW, RFQ_FLOW, PO_FLOW, RETURN_FLOW, GRN_FLOW, derivePoStatus, canMove, statusesThatCanMoveTo,
+  PR_FLOW, RFQ_FLOW, PO_FLOW, RETURN_FLOW, MEMO_FLOW, GRN_FLOW, derivePoStatus, canMove, statusesThatCanMoveTo,
 };

@@ -67,7 +67,10 @@ const sameText = (a, b) => String(a || "").trim().toLowerCase() === String(b || 
 export default function useAttender() {
   const [state, setState] = useState(readState);
   const [plainBag, setPlainBag] = useState([]);
-  const { attender, tabs, activeTabId, bags } = state;
+  const { tabs, activeTabId, bags } = state;
+  // An attender session only drives the app on the venue link. A customer QR
+  // link (…/<table>/…) always behaves as a customer: its table is the URL's.
+  const attender = state.attender && !tenant.table ? state.attender : null;
 
   const activeTab = useMemo(() => tabs.find((t) => t.id === activeTabId) || null, [tabs, activeTabId]);
 

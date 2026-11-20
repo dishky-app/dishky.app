@@ -24,22 +24,8 @@ main > div > :first-child:not(.flex):not(.grid):not(.hf-self) > * {
 }
 
 /* Explicit opt-in for hero blocks that are not the first child of the page. */
-.hf-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-  min-width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
-}
-.hf-hero > * { flex-shrink: 0; }
 
 /* Content that fills the lower part of a short hero. */
-.hf-foot {
-  margin-top: clamp(28px, 6vh, 72px);
-}
 
 /* Stat tiles */
 .hf-stats {
@@ -114,6 +100,3 @@ main > div > :first-child:not(.flex):not(.grid):not(.hf-self) > * {
 }
 
 /* Short landscape phones: don't force a full screen of padding on top of content. */
-@media (max-height: 520px) and (orientation: landscape) {
-  .hf-foot { margin-top: 20px; }
-}

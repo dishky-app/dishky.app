@@ -67,7 +67,7 @@ export default function ServiceGrooming({ adminData, setAdminData }) {
   const [selected, setSelected] = useState(null);
   const detailModal = useAnimatedModal("serviceGrooming-detail");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [showMemo, setShowMemo] = useState(false);
+  const [, setShowMemo] = useState(false);
   const memoModal = useAnimatedModal("serviceGrooming-memo");
   const [memo, setMemo] = useState({ staffId: "", text: "" });
   const [memoErrors, setMemoErrors] = useState({});
@@ -167,7 +167,7 @@ export default function ServiceGrooming({ adminData, setAdminData }) {
     setAdminData(prev => ({ ...prev, serviceGrooming: updated }));
     try {
       await api.put("/serviceGrooming", updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to save grooming check. Please try again.");
       setAdminData(prev => ({ ...prev, serviceGrooming: prevData }));
     } finally {
@@ -192,7 +192,7 @@ export default function ServiceGrooming({ adminData, setAdminData }) {
     try {
       await api.put("/serviceGrooming", updated);
       setAdminData(prev => ({ ...prev, serviceGrooming: updated }));
-    } catch (err) { toast.error("Failed to save memo. Please try again."); }
+    } catch { toast.error("Failed to save memo. Please try again."); }
     memoModal.close(() => setShowMemo(false)); setMemo({ staffId: "", text: "" }); setMemoErrors({});
   };
 

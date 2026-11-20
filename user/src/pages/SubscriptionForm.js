@@ -16,7 +16,7 @@ import ModalTransition from "./shared/ModalTransition";
 import "./shared/ModalTransition.css";
 import { createPortal } from "react-dom";
 import { useIsBelowWidth } from "./shared/useIsBelowWidth";
-import PageLoader from "../components/PageLoader";
+import { DishGridStencil, useAfterLoader } from "../components/Skeleton";
 
 // Meal slots — kept in sync with the dish "Slot" field (Dishes.js, admin
 // panel) and the admin Subscriptions builder's SLOT_OPTIONS.
@@ -75,9 +75,13 @@ function flattenScheduledCells(slots, planType) {
    than one dish, but they're added one at a time from here — the tap
    flow itself is what makes multi-dish easy to follow).
 ══════════════════════════════════ */
+// Placeholder category tabs rendered (as stencils) while dishes load.
+const SK_CATS = [1, 2, 3, 4].map((n) => ({ id: `sk${n}`, name: "Category" }));
+
 const DishPickerPopup = ({ slotValue, slotLabel, onClose, onPick }) => {
   const [menuData, setMenuData] = useState(null);
   const [loading, setLoading] = useState(true);
+  useAfterLoader(loading);
   const [activeCat, setActiveCat] = useState(null);
   const [search, setSearch] = useState("");
 
@@ -150,12 +154,12 @@ const DishPickerPopup = ({ slotValue, slotLabel, onClose, onPick }) => {
             </div>
           </div>
 
-          {!loading && categories.length > 0 && (
-            <div className="dish-popup-cats">
+          {(loading || categories.length > 0) && (
+            <div className={`dish-popup-cats${loading ? " sk-real" : ""}`}>
               <Button3D className={`sort-btn${!activeCat ? " active" : ""}`} onClick={() => setActiveCat(null)}>
                 All
               </Button3D>
-              {categories.map(c => (
+              {(loading ? SK_CATS : categories).map(c => (
                 <Button3D key={c.id}
                   className={`sort-btn${activeCat === c.id ? " active" : ""}`}
                   onClick={() => setActiveCat(activeCat === c.id ? null : c.id)}>
@@ -167,7 +171,7 @@ const DishPickerPopup = ({ slotValue, slotLabel, onClose, onPick }) => {
 
           <div className="dish-popup-dish-body">
             {loading ? (
-              <PageLoader inline label="Loading dishes" />
+              <DishGridStencil />
             ) : filteredDishes.length === 0 ? (
               <div className="dish-popup-empty">
                 {dishes.length === 0

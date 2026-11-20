@@ -27,8 +27,9 @@ import { EmptyRow, allowTextInput, sortArray } from "../App";
 import "./Offers.css"; // reuses the shared admin list/modal styling
 import "./Venues.css"; // main-branch badge
 import VenueConnect from "./VenueConnect";
+import { CustomTimePicker } from "../components/CustomTimePicker";
 
-const EMPTY_VENUE = { name: "", address: "", area: "", slug: "" };
+const EMPTY_VENUE = { name: "", address: "", area: "", slug: "", openTime: "", closeTime: "" };
 
 const Venues = () => {
   const { toast } = useToast();
@@ -50,7 +51,7 @@ const Venues = () => {
     );
   };
 
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const venueModal = useAnimatedModal("venues-addEdit");
   const [editingId, setEditingId] = useState(null); // null = creating
   const [form, setForm] = useState(EMPTY_VENUE);
@@ -116,7 +117,7 @@ const Venues = () => {
 
   const openEditModal = (venue) => {
     setEditingId(venue.id);
-    setForm({ name: venue.name, address: venue.address, area: venue.area, slug: venue.slug || "" });
+    setForm({ name: venue.name, address: venue.address, area: venue.area, slug: venue.slug || "", openTime: venue.openTime || "", closeTime: venue.closeTime || "" });
     setFormErrors({});
     setShowModal(true);
     venueModal.open();
@@ -159,7 +160,7 @@ const Venues = () => {
       const res = await api.patch(`/venues/${venue.id}`, { status: nextStatus });
       setVenues((prev) => prev.map((v) => (v.id === venue.id ? res.data : v)));
       toast.success(`Venue marked ${nextStatus}.`);
-    } catch (err) {
+    } catch {
       toast.error("Failed to update venue status");
     }
   };
@@ -469,6 +470,16 @@ const Venues = () => {
                   </label>
                   <span className={`mat-bar${formErrors.area ? " mat-bar-error" : ""}`} />
                 </div>
+              </div>
+
+              <div className="venue-hours">
+                <div className="admin-form-group">
+                  <CustomTimePicker label="Opens" value={form.openTime} onChange={(v) => setForm((f) => ({ ...f, openTime: v }))} />
+                </div>
+                <div className="admin-form-group">
+                  <CustomTimePicker label="Closes" value={form.closeTime} onChange={(v) => setForm((f) => ({ ...f, closeTime: v }))} />
+                </div>
+                <p className="venue-hours-hint">Usual trading hours. The Daily Opening and Daily Closing forms start from these times; staff can still change them there.{(form.openTime || form.closeTime) && <button type="button" className="venue-hours-clear" onClick={() => setForm((f) => ({ ...f, openTime: "", closeTime: "" }))}>Clear times</button>}</p>
               </div>
 
               <VenueConnect

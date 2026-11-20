@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import CollapseChevron from "./components/CollapseChevron.js";
 import CollapseSection from "./components/CollapseSection.js";
-import Button3D from "./components/Button3D.js";
 import { useToast } from "./useToast.js";
 import { PLAN_LABEL, STATUS_LABEL, STATUS_TONE, daysLabel } from "./format.js";
 

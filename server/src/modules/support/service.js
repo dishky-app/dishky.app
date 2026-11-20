@@ -4,7 +4,6 @@
  * through performAction(), which calls workflow.evaluate() and then persists the
  * result, the history entry, notifications and real-time events together.
  */
-const crypto = require("crypto");
 const M = require("./models");
 const C = require("./constants");
 const W = require("./workflow");

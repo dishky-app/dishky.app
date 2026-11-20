@@ -121,11 +121,6 @@
 }
 
 /* Improve sublink inside floating */
-.sidebar-floating-menu .sidebar-sublink {
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-}
 
 /* ── Nav Container ───────────────────────── */
 .sidebar-nav {
@@ -266,30 +261,10 @@
 }
 
 /* ── Chevron ─────────────────────────────── */
-.sidebar-chevron {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  color: #bbb;
-  flex-shrink: 0;
-  transition: color 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sidebar-link:hover .sidebar-chevron {
-  color: #888;
-}
 
 /* ── Group ───────────────────────────────── */
-.sidebar-group {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
 
 /* ── Submenu ─────────────────────────────── */
-.sidebar-submenu {
-  overflow: hidden;
-}
 
 .sidebar-submenu-inner {
   display: flex;
@@ -300,40 +275,6 @@
   border-left: 2px solid #f0f0f0;
   margin-left: 27px;
   margin-top: 2px;
-}
-
-.sidebar-sublink {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  text-decoration: none;
-  color: #888;
-  font-size: 13px;
-  font-weight: 400;
-  transition: background 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    font-weight 0.24s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
-  overflow: hidden;
-  position: relative;
-}
-
-.sidebar-sublink:hover {
-  background: #f5f5f5;
-  color: #333;
-}
-
-.sublink-active {
-  background: #f0f0f0;
-  color: #111;
-  font-weight: 600;
-}
-
-.sublink-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ── Footer ──────────────────────────────── */
@@ -417,7 +358,6 @@
 /* 992px and below: sidebar becomes a fixed overlay drawer
    (positioning handled in Common.css .app > .sidebar). A dimmed
    backdrop appears behind it whenever it's expanded. */
-@media (max-width: 992px) {}
 
 @media (max-width: 768px) {
   .sidebar-link {
@@ -463,24 +403,8 @@
   .sidebar-menu {
     padding: 8px 6px;
   }
-
-  .sidebar-sublink {
-    font-size: 12.5px;
-  }
 }
 .sidebar-footer-inner { justify-content: space-between; }
-.sidebar-upgrade {
-  flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 700;
-  color: #fff;
-  background: #16a34a;
-  padding: 5px 10px;
-  border-radius: 999px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.sidebar-upgrade:hover { background: #15803d; }
 
 /* product tag next to the logo (Console / Developer) */
 .brand-logo-wrap { gap: 6px; }

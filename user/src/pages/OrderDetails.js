@@ -8,6 +8,8 @@ import "./OrderDetails.css";
 import PageHeader from "./shared/PageHeader";
 import { fmtDate as fmtDateNumeric } from "../utils/dateUtils";
 
+import "../components/Skeleton.css";
+import { useAfterLoader } from "../components/Skeleton";
 /** Format "YYYY-MM-DD" / ISO → "Mon, 31-07-2026" */
 function fmtDate(dateStr) {
   if (!dateStr) return "";
@@ -40,6 +42,19 @@ function dishCount(order) {
   return (order?.items || []).reduce((sum, item) => sum + (item.quantity ?? item.qty ?? 1), 0);
 }
 
+// Placeholder order rendered (as a stencil) through the real details markup
+// while the order loads, so the skeleton has the page's exact layout.
+const SK_ORDER = {
+  id: "ORD0000",
+  status: "pending",
+  date: "2026-01-01",
+  createdAt: "2026-01-01T10:00:00",
+  mode: "Dine In",
+  tableNo: "1",
+  totalAmount: 999,
+  items: [1, 2, 3].map((n) => ({ dishName: "Dish name placeholder", quantity: 1, totalPrice: 333 })),
+};
+
 const pageVariant = {
   hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
@@ -55,13 +70,16 @@ const itemRise = {
   show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } },
 };
 
-const OrderDetails = ({ handleBack, handleHome }) => {
+const OrderDetails = ({ handleBack, handleHome, skeleton = false }) => {
   const { orderId } = useParams();
-  const [order, setOrder] = useState(null);
+  const [loadedOrder, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
+  useAfterLoader(loading);
   const [error, setError] = useState(false);
+  const order = loading ? SK_ORDER : loadedOrder;
 
   useEffect(() => {
+    if (skeleton) return; // full-screen route stencil: render only, no fetch
     let cancelled = false;
     setLoading(true);
     setError(false);
@@ -109,12 +127,6 @@ const OrderDetails = ({ handleBack, handleHome }) => {
 
       <div className="pl-body food-list order-details-page">
       <div className="food-category" style={{ padding: "0px" }}>
-        {loading && (
-          <div className="my-orders-state">
-            <div className="my-orders-state-icon my-orders-state-icon--loading">🧾</div>
-            <h3 className="my-orders-state-title">Loading order</h3>
-          </div>
-        )}
 
         {!loading && error && (
           <div className="my-orders-state">
@@ -124,9 +136,10 @@ const OrderDetails = ({ handleBack, handleHome }) => {
           </div>
         )}
 
-        {!loading && !error && order && (
+        {(loading || (!error && order)) && (
           <motion.div
-            className="od-scroll"
+            className={`od-scroll${loading ? " sk-real" : ""}`}
+            aria-busy={loading || undefined}
             variants={pageVariant}
             initial="hidden"
             animate="show"

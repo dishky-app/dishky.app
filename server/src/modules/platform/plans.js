@@ -21,7 +21,7 @@ const GROWTH_MODULES = [
   ...CORE_MODULES,
   "ingredients", "combo", "combo_offers", "comboSectionConfig",
   "suppliers", "inventoryItems", "inventoryStock", "stockLedger",
-  "purchaseRequests", "purchaseApprovals", "purchaseRfq", "purchaseOrders", "purchaseSettings", "purchaseReceiving", "purchaseReturns", "purchaseInvoices", "purchasePayments", "purchaseReports", "inventoryAlerts", "stockAudits", "purchaseWhatsapp", "supplierScorecards",
+  "purchaseRequests", "purchaseApprovals", "purchaseRfq", "purchaseOrders", "purchaseSettings", "purchaseReceiving", "purchaseReturns", "purchaseMemos", "purchaseInvoices", "purchasePayments", "purchaseReports", "inventoryAlerts", "stockAudits", "purchaseWhatsapp", "supplierScorecards",
   "staff", "staffArchive", "careers", "holidays", "recipes", "callHistory",
   "reservations", "celebrations", "preBookings", "cateringOrders", "events", "eventBookings",
   "kitchenActivity", "kitchenSchedules", "kitchenAssign", "kitchenMise", "mise", "grooming",

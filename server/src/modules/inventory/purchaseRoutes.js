@@ -13,7 +13,7 @@
  * received/outstanding quantities, approval authority and maker-checker separation.
  */
 const express = require("express");
-const { asPlainString, safeErrorMessage } = require("../../core/validation");
+const { safeErrorMessage } = require("../../core/validation");
 const M = require("./models");
 const PM = require("./purchaseModels");
 const C = require("./purchaseCalc");

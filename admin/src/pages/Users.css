@@ -8,15 +8,6 @@
 }
 
 /* Subscription "Member" badge in the users table */
-.user-member-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 700;
-  background: #eaf6ee;
-  color: #27ae60;
-}
 
 /* Loyalty tier badge — colour keyed to the tier, matching the
    bronze/silver/gold/VIP progression used on the Guest Management page. */

@@ -13,7 +13,7 @@
  * scope comes from the global Mongoose plugin.
  */
 const express = require("express");
-const { asPlainString, safeErrorMessage } = require("../../core/validation");
+const { asPlainString, safeErrorMessage, validateOptionalDataUrlFile } = require("../../core/validation");
 const M = require("./models");
 const A = require("./automationModels");
 const P = require("./precision");
@@ -75,7 +75,7 @@ function buildRouter({ requireAuth, requirePerm, scopeFilter, scopeVenueForCreat
     return {
       ...rest,
       creditLimit: P.fromPaise(s.creditLimitPaise), minOrderValue: P.fromPaise(s.minOrderValuePaise),
-      bank: bank ? { accountName: bank.accountName, bankName: bank.bankName, branch: bank.branch, ifsc: bank.ifsc, accountType: bank.accountType, upi: bank.upi, accountLast4: bank.accountLast4 || "", hasAccountNumber: !!bank.accountNumberEnc } : undefined,
+      bank: bank ? { accountName: bank.accountName, bankName: bank.bankName, branch: bank.branch, ifsc: bank.ifsc, accountType: bank.accountType, upi: bank.upi, accountLast4: bank.accountLast4 || "", hasAccountNumber: !!bank.accountNumberEnc, hasPassbook: !!bank.passbookData, passbookName: bank.passbookName || "" } : undefined,
     };
   };
   const outBalance = (b, item, loc, now = Date.now()) => {
@@ -171,6 +171,12 @@ function buildRouter({ requireAuth, requirePerm, scopeFilter, scopeVenueForCreat
       if (b[f] !== undefined) out[f] = str(b[f], f === "notes" || f.endsWith("Address") ? 2000 : 200);
     }
     if (b.type !== undefined) out.type = b.type;
+    if (b.type !== undefined || b.typeOther !== undefined) {
+      // the free-text type is only meaningful (and only kept) while the type is "other"
+      const t = b.type !== undefined ? b.type : existing && existing.type;
+      out.typeOther = t === "other" ? str(b.typeOther, 60) : "";
+      if (t === "other" && !out.typeOther) throw Object.assign(new Error("Say what kind of supplier this is"), { name: "InventoryError", code: "BAD_TYPE_OTHER" });
+    }
     if (b.gstin !== undefined) {
       out.gstin = str(b.gstin, 15).toUpperCase();
       if (out.gstin && !GSTIN.test(out.gstin)) throw Object.assign(new Error("GSTIN is not in a valid format"), { name: "InventoryError", code: "BAD_GSTIN" });
@@ -181,6 +187,16 @@ function buildRouter({ requireAuth, requirePerm, scopeFilter, scopeVenueForCreat
     }
     if (b.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.email || str(b.email))) throw Object.assign(new Error("Email is not valid"), { name: "InventoryError", code: "BAD_EMAIL" });
     if (Array.isArray(b.categories)) out.categories = b.categories.map((c) => str(c, 60)).filter(Boolean).slice(0, 100);
+    if (b.otherTaxes !== undefined) {
+      const list = Array.isArray(b.otherTaxes) ? b.otherTaxes : [];
+      if (list.length > 20) throw Object.assign(new Error("At most 20 other taxes"), { name: "InventoryError", code: "BAD_TAX" });
+      out.otherTaxes = list.filter((t) => t && (str(t.name, 60) || t.pct !== "" && t.pct != null)).map((t) => {
+        const name = str(t.name, 60), pct = Number(t.pct);
+        if (!name) throw Object.assign(new Error("Every other tax needs a name"), { name: "InventoryError", code: "BAD_TAX" });
+        if (!Number.isFinite(pct) || pct < 0 || pct > 100) throw Object.assign(new Error(`Tax % for ${name} must be between 0 and 100`), { name: "InventoryError", code: "BAD_TAX" });
+        return { name, pct: Math.round(pct * 100) / 100 };
+      });
+    }
     if (b.leadTimeDays !== undefined) out.leadTimeDays = Number(b.leadTimeDays);
     if (b.creditLimit !== undefined) out.creditLimitPaise = P.toPaise(b.creditLimit, "credit limit");
     if (b.creditEnabled !== undefined) out.creditEnabled = !!b.creditEnabled;
@@ -201,11 +217,20 @@ function buildRouter({ requireAuth, requirePerm, scopeFilter, scopeVenueForCreat
         if (ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) throw Object.assign(new Error("IFSC must look like SBIN0001234"), { name: "InventoryError", code: "BAD_IFSC" });
         out["bank.ifsc"] = ifsc;
       }
+      if (b.bank.passbook === null) {
+        out["bank.passbookName"] = ""; out["bank.passbookType"] = ""; out["bank.passbookData"] = "";
+      } else if (b.bank.passbook && typeof b.bank.passbook === "object") {
+        const chk = validateOptionalDataUrlFile(b.bank.passbook.data);
+        if (!chk.ok || !chk.mimeType) throw Object.assign(new Error(chk.error || "Passbook file is missing"), { name: "InventoryError", code: "BAD_PASSBOOK" });
+        out["bank.passbookName"] = str(b.bank.passbook.name, 150);
+        out["bank.passbookType"] = chk.mimeType;
+        out["bank.passbookData"] = b.bank.passbook.data;
+      }
       if (b.bank.accountNumber) {
         const n = str(b.bank.accountNumber, 30).replace(/[\s-]/g, "");
         if (!/^\d{9,18}$/.test(n)) throw Object.assign(new Error("Account number must be 9 to 18 digits"), { name: "InventoryError", code: "BAD_ACCOUNT" });
         try { out["bank.accountNumberEnc"] = encrypt(n); }
-        catch (e) { throw Object.assign(new Error("Bank details cannot be saved: encryption key is not configured on the server"), { name: "InventoryError", status: 503, code: "NO_ENC_KEY" }); }
+        catch { throw Object.assign(new Error("Bank details cannot be saved: encryption key is not configured on the server"), { name: "InventoryError", status: 503, code: "NO_ENC_KEY" }); }
         out["bank.accountLast4"] = n.slice(-4);
       }
     }
@@ -244,7 +269,7 @@ function buildRouter({ requireAuth, requirePerm, scopeFilter, scopeVenueForCreat
   router.patch("/suppliers/:id", requirePerm("suppliers", "write"), wrap(async (req, res) => {
     const before = await M.Supplier.findOne({ id: req.params.id }).lean();
     if (!before) return res.status(404).json({ error: "Not found" });
-    const set = supplierFields(req.body);
+    const set = supplierFields(req.body, before);
     if (!Object.keys(set).length) return res.status(400).json({ error: "Nothing to update" });
     const s = await M.Supplier.findOneAndUpdate({ id: req.params.id }, { $set: set }, { returnDocument: "after", runValidators: true }).lean();
     logAudit(req, { action: "update", resource: "suppliers", targetId: s.id, before: outSupplier(before), after: outSupplier(s) });
@@ -260,7 +285,8 @@ function buildRouter({ requireAuth, requirePerm, scopeFilter, scopeVenueForCreat
       catch { return res.status(500).json({ error: "Stored account number could not be decrypted (check SETTINGS_ENCRYPTION_KEY)", code: "DECRYPT_FAILED" }); }
     }
     logAudit(req, { action: "update", resource: "suppliers", targetId: s.id, after: { viewedBankDetails: true } });
-    res.json({ accountNumber });
+    const passbook = s.bank && s.bank.passbookData ? { name: s.bank.passbookName || "passbook", type: s.bank.passbookType || "", data: s.bank.passbookData } : null;
+    res.json({ accountNumber, passbook });
   }));
   router.post("/suppliers/:id/status", requirePerm("suppliers", "write"), wrap(async (req, res) => {
     const status = req.body.status;

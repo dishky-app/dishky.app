@@ -81,6 +81,7 @@ body {
 
 * {
   scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent; /* thin, light-grey scrollbars everywhere */
   scroll-behavior: smooth;
 
   font-family: "Inter", sans-serif;
@@ -199,6 +200,10 @@ label {
 .filter-bar {
   flex-shrink: 0;
   margin-bottom: 14px;
+}
+
+.filter-bar .dishes-dropdown-wrapper {
+  height: 40px !important;
 }
 
 .filter-bar .mat-select {
@@ -832,7 +837,6 @@ th.sorted .sort-arrow {
   padding: 10px 22px;
   border-radius: 10px;
   font-size: 13px;
-  font-family: inherit;
   font-weight: 700;
   will-change: transform;
   transform: translateY(-4px);
@@ -1049,7 +1053,6 @@ th.sorted .sort-arrow {
 
 .dishes-status-dropdown {
   width: 100% !important;
-  height: 40px !important;
   box-sizing: border-box;
   background: #f9fafb;
   border: 1px solid #d1d5db;
@@ -1162,14 +1165,14 @@ th.sorted .sort-arrow {
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 0 !important;
+  border-radius: 6px !important;
   box-shadow: none !important;
   border: none !important;
-  background-color: #f0f0f0 !important;
+  background-color: #d1d5db !important;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #d9d9d9 !important;
+  background-color: #b8bec8 !important;
 }
 
 ::-webkit-scrollbar-corner {
@@ -1177,29 +1180,6 @@ th.sorted .sort-arrow {
 }
 
 /* Named table wrappers — slightly wider thumb for readability */
-.ingredient-table-wrapper::-webkit-scrollbar {
-  width: 8px;
-}
-
-.ingredient-table-wrapper::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-.ingredient-table-wrapper::-webkit-scrollbar-thumb {
-  background-color: #9ca3af;
-}
-
-.ingredient-table-wrapper::-webkit-scrollbar-thumb:hover {
-  background-color: #6b7280;
-}
-
-.ingredient-table-wrapper::-webkit-scrollbar-button {
-  display: none !important;
-}
-
-.ingredient-table-wrapper {
-  scrollbar-color: #9ca3af #f1f1f1;
-}
 
 .table-wrapper table th:not(.icon-width),
 .table-wrapper table td:not(.icon-width),
@@ -1338,4 +1318,47 @@ th.sorted .sort-arrow {
   .header-btn-container {
     flex-direction: column;
   }
+}
+/* ── Dropdowns: no visible scrollbar (still scrollable by wheel / touch / keys) ──
+   Applies to every dropdown, popup option list and suggestion list in the admin panel. */
+.cdd-popup, .cdd-options, .dropdown-menu, .phone-dropdown, .profile-dropdown, .notification-dropdown, .notification-list, .sidebar-floating-menu, .chat-more-dropdown, .chat-action-dropdown, .chat-action-dropdown-options, .sgroom-search-dropdown, .kgroom-search-dropdown, .att-search-dropdown, .cancel-reason-options, .memo-order-picker-list, .act-dish-picker, [class*="dropdown"], [class*="-suggest"] {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+}
+.cdd-popup::-webkit-scrollbar, .cdd-options::-webkit-scrollbar, .dropdown-menu::-webkit-scrollbar, .phone-dropdown::-webkit-scrollbar, .profile-dropdown::-webkit-scrollbar, .notification-dropdown::-webkit-scrollbar, .notification-list::-webkit-scrollbar, .sidebar-floating-menu::-webkit-scrollbar, .chat-more-dropdown::-webkit-scrollbar, .chat-action-dropdown::-webkit-scrollbar, .chat-action-dropdown-options::-webkit-scrollbar, .sgroom-search-dropdown::-webkit-scrollbar, .kgroom-search-dropdown::-webkit-scrollbar, .att-search-dropdown::-webkit-scrollbar, .cancel-reason-options::-webkit-scrollbar, .memo-order-picker-list::-webkit-scrollbar, .act-dish-picker::-webkit-scrollbar, [class*="dropdown"]::-webkit-scrollbar, [class*="-suggest"]::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none;
+}
+
+/* ═══════════════════════════════════════════
+   SMOOTH MOTION — inputs, forms, tables, tabs
+   Everything here uses :where() (zero specificity), so any component that already sets its own transition keeps it;
+   these only fill the gaps so hover / focus / state changes ease instead of snapping.
+═══════════════════════════════════════════ */
+:where(input, select, textarea) {
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease;
+}
+
+:where(button, a, summary) {
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease, transform .15s ease;
+}
+
+:where(tbody tr, tbody td, thead th) {
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* tables, filter bars, forms and dashboard tabs fade in when they appear (opacity only, so nothing is clipped or re-stacked afterwards) */
+:where(.table-wrapper, .data-table-wrapper, .filter-bar, .admin-form-group, .dashboard-scroll, .horizontal-form-group, .inv-tablewrap) {
+  animation: ui-fade-in .28s ease backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.table-wrapper, .data-table-wrapper, .filter-bar, .admin-form-group, .dashboard-scroll, .horizontal-form-group, .inv-tablewrap) { animation: none; }
+  :where(input, select, textarea, button, a, summary, tbody tr, tbody td, thead th) { transition-duration: .01ms; }
 }

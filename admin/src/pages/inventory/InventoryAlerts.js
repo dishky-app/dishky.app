@@ -73,7 +73,7 @@ export default function InventoryAlerts() {
           </Toolbar>
           <div className="inv-kpis">
             {SECTIONS.slice(0, 6).map(([k, label, tone]) => (
-              <div key={k} className="inv-card inv-kpi"><span>{label}</span><b style={{ color: (data.counts || {})[k] ? (tone === "red" ? "#dc2626" : "#b45309") : undefined }}>{(data.counts || {})[k] ?? 0}</b></div>
+              <div key={k} className="inv-card inv-kpi"><span title={label}>{label}</span><b style={{ color: (data.counts || {})[k] ? (tone === "red" ? "#dc2626" : "#b45309") : undefined }}>{(data.counts || {})[k] ?? 0}</b></div>
             ))}
           </div>
           <DataTable columns={mk(active)} rows={activeRows} rowKey={(r, i) => r.id || `${r.itemId}-${r.batchNo || ""}-${i}`} empty={SECTIONS.every(([k]) => !(data[k] || []).length) ? "Nothing needs attention right now." : "No alerts of this type."} />

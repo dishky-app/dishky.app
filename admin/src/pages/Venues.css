@@ -17,3 +17,10 @@
   color: #06a97c;
   vertical-align: middle;
 }
+
+/* opening / closing time of the branch (the Daily Opening and Daily Closing forms start from these) */
+.venue-hours { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 4px; margin-bottom: 10px; }
+.venue-hours .admin-form-group { margin: 0; min-width: 0; }
+.venue-hours-hint { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12px; color: #6b7280; }
+.venue-hours-clear { margin-left: 8px; padding: 0; border: 0; background: none; color: #2563eb; font-size: 12px; font-weight: 600; cursor: pointer; }
+@media (max-width: 480px) { .venue-hours { grid-template-columns: 1fr; } }

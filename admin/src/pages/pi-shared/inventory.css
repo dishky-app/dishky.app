@@ -9,8 +9,6 @@
 .inv-muted { color: #6b7280; font-size: 13px; }
 .inv-strong { font-weight: 600; }
 .inv-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.inv-link { border: 0; background: none; padding: 0; color: var(--color-blue, #2563eb); font-weight: 600; cursor: pointer; font-size: inherit; }
-.inv-link:hover { text-decoration: underline; }
 .inv-hint { font-size: 12px; color: #6b7280; }
 .inv-urgent { color: #dc2626; font-weight: 700; }
 .inv-status-grey { background: #e5e7eb; color: #374151; }
@@ -21,11 +19,10 @@
 
 /* white content panel (summary boxes, KPI tiles, sections inside a page) — same look as .details-container */
 .inv-card { background: #fff; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06); box-sizing: border-box; }
-.inv-panel-pad { padding: 16px; }
 .inv-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .inv-kpi { padding: 14px 16px; }
 .inv-kpi b { display: block; font-size: 22px; margin-top: 4px; font-variant-numeric: tabular-nums; }
-.inv-kpi span { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; }
+.inv-kpi span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; }
 
 /* page body: stack of blocks under the header / filter bar */
 .inv-stack { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
@@ -33,7 +30,6 @@
 .inv-stack > .filter-bar, .inv-stack > .inv-kpis, .inv-stack > .inv-muted { flex: none; }
 
 /* tabs reuse the filter pills; this only spaces them */
-.inv-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* small 3-D buttons */
 .inv-sm .front { padding: 5px 12px !important; font-size: 12px; }
@@ -50,6 +46,8 @@
 
 /* tables inside dialogs (line editors, comparisons, count sheets) */
 .inv-tablewrap { overflow-x: auto; width: 100%; }
+/* fixed-layout record tables: long unbroken values (ids, references, emails) wrap inside their cell instead of running under the next column */
+.inv-tablewrap .data-table td, .inv-tablewrap .data-table th { overflow-wrap: anywhere; }
 .inv-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
 .inv-table th { background: #f5f5f5; font-size: 12px; padding: 8px; text-align: left; white-space: nowrap; color: #374151; }
 .inv-table td { padding: 8px; border-bottom: 1px solid #ddd; font-size: 13px; vertical-align: middle; }
@@ -59,7 +57,7 @@
 .inv-best { background: #ecfdf5; }
 
 /* compact inputs inside table cells (quantity, price, reason) — the underline style of .mat-input */
-.inv-cell, .inv-table input:not([type="checkbox"]):not([type="radio"]), .inv-page .table-wrapper td input:not([type="checkbox"]):not([type="radio"]) {
+.inv-table input:not([type="checkbox"]):not([type="radio"]), .inv-page .table-wrapper td input:not([type="checkbox"]):not([type="radio"]) {
   box-sizing: border-box; border: none !important; border-bottom: 1px solid #d1d5db !important; border-radius: 0 !important; background: transparent;
   padding: 6px 4px !important; font-size: 14px; min-width: 0; width: 100%; outline: none;
 }
@@ -97,7 +95,6 @@
 .details-container.inv-form { flex: none; overflow: visible; max-width: 960px; }
 .details-container.inv-form .inv-grid { gap: 8px 24px; }
 .inv-formfoot { margin-top: 8px; }
-.inv-formstatus { margin-top: 6px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .inv-preview { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 .inv-logcard { overflow: hidden; }
 
@@ -129,8 +126,6 @@
 .inv-note.inv-card { margin: 0; }
 
 /* ── details pages ── */
-.inv-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
-.inv-detail-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 @media print { .inv-head-actions, .header-collapse-col { display: none !important; } }
 
 /* ── clickable rows (details pages) ── */
@@ -141,3 +136,30 @@
 .inv-settings { width: 100%; flex: none; }
 .inv-settings > .details-container.inv-form { max-width: 960px; }
 .inv-settings .inv-grid { margin-bottom: 8px; }
+
+/* ── hover tooltip for table cells (custom, not bootstrap) — see TipCell in InvUi.js ── */
+.inv-tip { position: fixed; z-index: 4000; min-width: 210px; max-width: 320px; padding: 10px 12px; background: #fff; color: #111827; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); font-size: 13px; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+.inv-tip-row { display: flex; justify-content: space-between; gap: 16px; }
+.inv-tip-row span { color: #6b7280; }
+.inv-tip-row b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── passbook picker preview (supplier form) ── */
+.inv-file-preview { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.inv-file-preview img { max-height: 90px; max-width: 160px; border-radius: 8px; border: 1px solid #e5e7eb; object-fit: cover; }
+.inv-file-chip { padding: 6px 10px; border-radius: 8px; background: #f3f4f6; font-size: 13px; color: #374151; }
+
+/* ── supplier details: yearly summary tiles + payment QR ── */
+.inv-kpi small { display: block; margin-top: 2px; font-size: 12px; color: #6b7280; }
+.inv-qr { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; padding-bottom: 10px; }
+.inv-qr-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px; line-height: 0; }
+.inv-qr-side { display: flex; flex-direction: column; gap: 10px; min-width: 240px; flex: 1; max-width: 420px; }
+.inv-qr-fields { display: grid; gap: 8px; }
+.inv-qr-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6b7280; }
+.inv-qr-fields input { width: 100%; box-sizing: border-box; }
+.inv-acct { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+/* details-page edit mode + proof files + other taxes */
+.inv-inline-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.inv-inline-form { padding: 16px; }
+.inv-proof-item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.inv-tax-row { margin-bottom: 8px; flex-wrap: wrap; }

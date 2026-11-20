@@ -56,19 +56,13 @@
 
 .admin-modal.modal-anim-in,
 .modal-overlay.modal-anim-in > form,
-.modal-overlay.modal-anim-in > div.admin-modal,
-.qr-modal.modal-anim-in,
-.event-modal.modal-anim-in,
-.ingredient-modal.modal-anim-in {
+.modal-overlay.modal-anim-in > div.admin-modal {
     animation: modalCardIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .admin-modal.modal-anim-out,
 .modal-overlay.modal-anim-out > form,
-.modal-overlay.modal-anim-out > div.admin-modal,
-.qr-modal.modal-anim-out,
-.event-modal.modal-anim-out,
-.ingredient-modal.modal-anim-out {
+.modal-overlay.modal-anim-out > div.admin-modal {
     animation: modalCardOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
 }
 
@@ -81,12 +75,6 @@
     .ingredient-modal-overlay.modal-anim-out,
     .admin-modal.modal-anim-in,
     .admin-modal.modal-anim-out,
-    .qr-modal.modal-anim-in,
-    .qr-modal.modal-anim-out,
-    .event-modal.modal-anim-in,
-    .event-modal.modal-anim-out,
-    .ingredient-modal.modal-anim-in,
-    .ingredient-modal.modal-anim-out,
     .modal-overlay.modal-anim-in > form,
     .modal-overlay.modal-anim-out > form,
     .modal-overlay.modal-anim-in > div.admin-modal,
@@ -298,12 +286,6 @@
 }
 
 /* mat-area container */
-.tk-form .mat-area,
-.admin-modal-body .mat-area {
-  position: relative;
-  width: 100%;
-  padding-top: 20px;
-}
 
 /* Floating label — idle state */
 .tk-form .mat-label,
@@ -430,9 +412,6 @@ label.mat-label-error {
 }
 
 /* Textarea variant */
-.mat-area .mat-input.mat-error {
-  border-bottom-color: #ef4444 !important;
-}
 
 /* Dropdown (mat-select) error */
 .mat-select-error .mat-select,

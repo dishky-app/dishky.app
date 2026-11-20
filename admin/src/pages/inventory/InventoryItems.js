@@ -20,7 +20,7 @@ function ItemForm({ item, units, suppliers, categories, onClose, onSaved }) {
   const { toast } = useToast();
   const editing = !!item;
   const [f, setF] = useState(() => (item
-    ? { ...EMPTY, ...item, categoryId: item.categoryId || "", preferredSupplierId: item.preferredSupplierId || "", gstRate: item.gstRate ?? "",
+    ? { ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).filter((k) => item[k] !== undefined).map((k) => [k, item[k]])), categoryId: item.categoryId || "", preferredSupplierId: item.preferredSupplierId || "", gstRate: item.gstRate ?? "",
         minStock: item.minStock || "", reorderPoint: item.reorderPoint || "", safetyStock: item.safetyStock || "", maxStock: item.maxStock || "", reorderQty: item.reorderQty || "" }
     : EMPTY));
   const [errors, setErrors] = useState({});
@@ -52,7 +52,7 @@ function ItemForm({ item, units, suppliers, categories, onClose, onSaved }) {
     setBusy(true);
     try {
       const body = { ...f, conversions: f.conversions.map((c) => ({ unit: c.unit.trim(), factor: Number(c.factor) })) };
-      for (const k of ["id", "createdAt", "updatedAt", "createdBy", "costingMethod", "minStockMilli", "reorderPointMilli", "safetyStockMilli", "maxStockMilli", "reorderQtyMilli"]) delete body[k];
+      for (const k of ["id", "createdAt", "updatedAt", "createdBy", "costingMethod"]) delete body[k];
       if (!body.sku) delete body.sku;
       if (editing) delete body.sku;
       const { data } = editing ? await api.patch(`/inventory/items/${item.id}`, body) : await api.post("/inventory/items", body);

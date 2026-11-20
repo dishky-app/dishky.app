@@ -88,7 +88,7 @@ export function SupportDetail() {
       const url = URL.createObjectURL(res.data);
       const a = document.createElement("a"); a.href = url; a.download = att.name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch (e) { toast.error("Could not download the file"); }
+    } catch { toast.error("Could not download the file"); }
   };
 
   const submitAttach = async () => {

@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import api from "../../api";
 import { resolved } from "../../tenant";
-import PageLoader from "../../components/PageLoader";
+import { SkeletonRoute } from "../../components/RouteSkeleton";
+import { suppressEnterAnimations } from "../../components/Skeleton";
 import { useToast } from "../../components/Usetoast";
 import MatField from "../shared/MatField";
 import Button3D from "../shared/Button3D";
@@ -115,6 +116,7 @@ const AttenderAuth = ({ attenderCtl, onAuthed, handleNavigate }) => {
     try {
       setLoading(true);
       const res = await api.post("/attender-auth/login", { mobile, password });
+      suppressEnterAnimations(1200); // loader → page: no entrance animation
       onAuthed(res.data.attender);
     } catch (err) {
       handleError(err, "Couldn't sign in. Please try again.");
@@ -176,7 +178,8 @@ const AttenderAuth = ({ attenderCtl, onAuthed, handleNavigate }) => {
 
   return (
     <div className="welcome-page at-auth-page">
-      {loading && <PageLoader label="Please wait" />}
+      {/* sign-in lands on the attender tables page — stencil that page */}
+      {loading && view === "login" && <SkeletonRoute path="/attender/tables" label="Please wait" />}
 
       <div className="welcome-waves" aria-hidden="true">
         <div className="welcome-wave" />

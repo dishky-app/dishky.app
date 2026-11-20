@@ -25,11 +25,7 @@
 .dashboard-kpis { flex-wrap: wrap; }
 .dashboard-kpis > .kpi-card { flex: 1 1 200px; width: auto; }
 .sa-cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.sa-narrow { max-width: 480px; flex: none; }
-.sa-pager { padding-top: 10px; flex-shrink: 0; align-items: center; flex-wrap: wrap; gap: 10px; }
-.sa-pager .header-btn-container { gap: 14px; }
 .sa-inline { margin: 2px 0; }
-.sa-stack { display: flex; flex-direction: column; gap: 14px; }
 .table-wrapper table th.sa-right, .table-wrapper table td.sa-right { text-align: right; }
 .table-wrapper.sa-inset { flex: none; max-height: 360px; }
 .header-btn-container .status { margin-left: 4px; }
@@ -44,20 +40,14 @@
 .sa-bars-track { height: 10px; background: var(--color-offwhite); border-radius: 99px; overflow: hidden; }
 .sa-bars-track > span { display: block; height: 100%; background: var(--color-blue); border-radius: 99px; }
 .sa-bars-n { font-variant-numeric: tabular-nums; text-align: right; }
-.sa-wide { min-width: 64px; }
 
 /* detail field list */
-.sa-fields { margin: 0; display: grid; gap: 10px; }
-.sa-field { display: grid; grid-template-columns: 140px 1fr; gap: 10px; font-size: 14px; }
-.sa-field dt { color: #888; }
-.sa-field dd { margin: 0; overflow-wrap: anywhere; }
 code { background: #f3f4f6; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
 
 @media (max-width: 900px) {
   .sa-cols-2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 578px) {
-  .sa-field { grid-template-columns: 1fr; gap: 2px; }
   .inner-page { overflow-y: auto; }
   .inner-page > .details-body { overflow: visible; flex: none; }
 }
@@ -67,9 +57,6 @@ a.clickable { text-decoration: none; }
 .inner-page > .details-body { padding: 10px 8px 12px; }
 .sa-bars li { grid-template-columns: 110px 1fr 40px; }
 .sa-bars li:has(.sa-wide) { grid-template-columns: 110px 1fr auto; }
-@media (max-width: 578px) {
-  .sa-pager .header-btn-container { flex-direction: row; }
-}
 
 /* ── Account page (ac-) ─────────────────────────────────────────────────── */
 .ac-grid { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 16px; align-items: stretch; width: 100%; box-sizing: border-box; padding: 2px; }

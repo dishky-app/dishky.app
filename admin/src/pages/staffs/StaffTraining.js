@@ -42,7 +42,7 @@ export default function StaffTraining({ adminData, setAdminData }) {
 
   const [trainings, setTrainings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const addTrainingModal = useAnimatedModal("staffTraining-add");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [selected, setSelected] = useState(null);

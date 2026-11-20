@@ -59,9 +59,9 @@ export default function PurchaseReports() {
         <ExportBtn rows={rows} columns={cols} name={`purchase_report_${tab}`} sheet="Report" />
         <Btn type="button" kind="plain" onClick={download} disabled={!rows.length}>Download CSV</Btn>
       </PageHead>
-      <Tabs tabs={TABS} value={tab} onChange={(k) => { setTab(k); setData(null); }} />
       <div className="inv-stack inv-stack-report">
         <Toolbar>
+          <Tabs inline tabs={TABS} value={tab} onChange={(k) => { setTab(k); setData(null); }} />
           {tab !== "payables-aging" && <><DateInput label="From" value={from} max={to} onChange={(e) => { const v = e.target.value; setFrom(v); if (v && to && v > to) setTo(v); }} /><DateInput label="To" value={to} min={from} max={localToday()} onChange={(e) => setTo(e.target.value)} /></>}
           {tab === "purchase-summary" && <>
             <Select label="Based on" value={basis} onChange={(e) => setBasis(e.target.value)}><option value="received">Goods received</option><option value="invoiced">Approved invoices</option></Select>

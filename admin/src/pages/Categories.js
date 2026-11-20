@@ -38,10 +38,10 @@ const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConf
   // ── Effects
 
   React.useEffect(() => { adminDataRef.current = adminData; }, [adminData]);
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const addCategoryModal = useAnimatedModal("categories-add");
   const [imagePreview, setImagePreview] = useState("")
-  const [showEditModal, setShowEditModal] = useState(false);
+  const [, setShowEditModal] = useState(false);
   const editCategoryModal = useAnimatedModal("categories-edit");
   const [editCategoryId, setEditCategoryId] = useState(null);
   const [editName, setEditName] = useState("");
@@ -52,7 +52,6 @@ const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConf
     sizes: [],
     subCategories: []
   });
-  const [newSubCategory, setNewSubCategory] = useState("");
   const [showSubCategoryForm, setShowSubCategoryForm] = useState(false);
   const [newSubCategoryData, setNewSubCategoryData] = useState({
     name: "",
@@ -69,9 +68,8 @@ const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConf
   const [editFormErrors, setEditFormErrors] = useState({});
   const [openCategory, setOpenCategory] = useState(null);
   const [editingSizeIndex, setEditingSizeIndex] = useState(null);
-  const [editingSubIndex, setEditingSubIndex] = useState(null);
+  const [editingSubIndex] = useState(null);
   const [editSizes, setEditSizes] = useState([]);
-  const [showSubEditModal, setShowSubEditModal] = useState(false)
   const [editingSubCategory, setEditingSubCategory] = useState(null)
   const [isEditingSubCategory, setIsEditingSubCategory] = useState(false);
   const [editingParentCategoryId, setEditingParentCategoryId] = useState(null);
@@ -450,23 +448,6 @@ const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConf
 
   };
 
-  const getMostAndLeastSelling = (dishes = []) => {
-    if (dishes.length === 0) return { most: "—", least: "—" };
-
-    let most = dishes[0];
-    let least = dishes[0];
-
-    dishes.forEach((dish) => {
-      if (dish.basePrice > most.basePrice) most = dish;
-      if (dish.basePrice < least.basePrice) least = dish;
-    });
-
-    return {
-      most: most.name,
-      least: least.name
-    };
-  };
-
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -551,7 +532,6 @@ const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConf
               <EmptyRow colSpan={5} message="No categories available" />
             ) : (
               sortedCategories.slice(0, displayLimit).map((category) => {
-                const stats = getMostAndLeastSelling(category.dishes);
 
                 return (
                   <React.Fragment key={category.id}>

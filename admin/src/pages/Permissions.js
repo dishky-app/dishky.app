@@ -36,7 +36,7 @@ const MODULE_TABS = [
   { key: "kms", label: "KMS", keys: ["kitchenActivity", "kitchenSchedules", "kitchenAssign", "kitchenMise", "mise", "grooming", "recipes"] },
   { key: "sms", label: "SMS", keys: ["serviceActivity", "serviceSchedules", "serviceAssign", "serviceMise", "serviceGrooming", "tables", "tablePreferences"] },
   { key: "security", label: "Security", keys: ["permissions", "auditLogs"] },
-  { key: "purchase", label: "Purchase", keys: ["ingredients", "suppliers", "purchaseRequests", "purchaseApprovals", "purchaseRfq", "purchaseOrders", "purchaseSettings", "purchaseReceiving", "purchaseReturns", "purchaseInvoices", "purchasePayments", "purchaseReports", "purchaseWhatsapp", "supplierScorecards"] },
+  { key: "purchase", label: "Purchase", keys: ["ingredients", "suppliers", "purchaseRequests", "purchaseApprovals", "purchaseRfq", "purchaseOrders", "purchaseSettings", "purchaseReceiving", "purchaseReturns", "purchaseMemos", "purchaseInvoices", "purchasePayments", "purchaseReports", "purchaseWhatsapp", "supplierScorecards"] },
   { key: "inventory", label: "Inventory", keys: ["inventoryItems", "inventoryStock", "stockLedger", "inventoryAlerts", "stockAudits"] },
   { key: "menu", label: "Menu", keys: ["categories", "combo", "combo_offers", "comboSectionConfig", "favourites", "offers"] },
   { key: "orders", label: "Orders and Booking", keys: ["orders", "payments", "reservations", "events", "eventBookings", "cateringOrders", "preBookings", "celebrations"] },
@@ -156,7 +156,7 @@ const Permissions = () => {
       setRows(res.data.rows || []);
       setDirty({});
       toast.success("Permission matrix reset to defaults.");
-    } catch (err) {
+    } catch {
       toast.error("Failed to reset permissions");
     }
   };
@@ -428,7 +428,7 @@ const RolesPanel = () => {
   const { isSuperAdmin } = useAuth();
   const [entries, setEntries] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const roleModal = useAnimatedModal("rolesPanel-addEdit");
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ title: "", responsibilities: "" });

@@ -15,7 +15,7 @@ import ModalTransition from "./shared/ModalTransition";
 import "./shared/ModalTransition.css";
 import { createPortal } from "react-dom";
 import { useIsBelowWidth } from "./shared/useIsBelowWidth";
-import PageLoader from "../components/PageLoader";
+import { DishGridStencil, useAfterLoader } from "../components/Skeleton";
 import { handleImgFallback } from "../App";
 import { toTitleCase } from "../utils/nameCase";
 
@@ -54,9 +54,13 @@ const calcExtrasTotal = (form) => {
 /* ══════════════════════════════════
    Add Dish Popup
 ══════════════════════════════════ */
+// Placeholder category tabs rendered (as stencils) while dishes load.
+const SK_CATS = [1, 2, 3, 4].map((n) => ({ id: `sk${n}`, name: "Category" }));
+
 const AddDishPopup = ({ onClose, onAdd, existingIds, guests }) => {
   const [menuData, setMenuData] = useState(null);
   const [loading, setLoading] = useState(true);
+  useAfterLoader(loading);
   const [activeCat, setActiveCat] = useState(null);
   const [vegFilter, setVegFilter] = useState("all"); // "all" | "veg" | "nonveg"
   const [search, setSearch] = useState("");
@@ -145,14 +149,14 @@ const AddDishPopup = ({ onClose, onAdd, existingIds, guests }) => {
           </div>
 
           {/* Category tabs */}
-          {!loading && (
-            <div className="dish-popup-cats">
+          {(
+            <div className={`dish-popup-cats${loading ? " sk-real" : ""}`}>
               <Button3D
                 className={`sort-btn${!activeCat ? " active" : ""}`}
                 onClick={() => setActiveCat(null)}>
                 All
               </Button3D>
-              {categories.map(c => (
+              {(loading ? SK_CATS : categories).map(c => (
                 <Button3D
                   key={c.id}
                   className={`sort-btn${activeCat === c.id ? " active" : ""}`}
@@ -177,7 +181,7 @@ const AddDishPopup = ({ onClose, onAdd, existingIds, guests }) => {
           {/* Dish grid */}
           <div className="dish-popup-dish-body">
             {loading ? (
-              <PageLoader inline label="Loading dishes" />
+              <DishGridStencil withTotal />
             ) : filteredDishes.length === 0 ? (
               <div className="dish-popup-empty">
                 {allDishes.length === 0

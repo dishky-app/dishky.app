@@ -54,7 +54,7 @@ const Ingredients = ({ adminData, setAdminData, onAdd, onUpdate, onDelete, toCam
 
   const { toast } = useToast();
 
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const ingredientFormModal = useAnimatedModal("ingredients-addEdit");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);

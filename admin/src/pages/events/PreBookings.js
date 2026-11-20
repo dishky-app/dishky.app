@@ -74,7 +74,6 @@ const EMPTY_FORM = {
   source: "Phone",
   status: "pending",
 };
-const SOURCE_OPTIONS = ["Phone", "WhatsApp", "In Person", "User App"];
 
 /* ── Dish Picker for admin pre-booking (all dishes, no qty, price × guests) ── */
 const PreDishPicker = ({ menuData, selectedItems, setSelectedItems, guests }) => {
@@ -587,7 +586,6 @@ const AddPreBookingModal = ({ onClose, onSaved, toast }) => {
 ══════════════════════════════════════════════ */
 const PreBookings = ({ adminData, setAdminData, filters, patchFilters, onResetFilters }) => {
   // ── State & Setup
-  const { venueParam } = useVenue();
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const { fromDate: filterFromDate, toDate: filterToDate, preset: filterDatePreset, slots: filterSlots, statuses: filterStatuses, search } = filters;
 
@@ -638,7 +636,6 @@ const PreBookings = ({ adminData, setAdminData, filters, patchFilters, onResetFi
     return d;
   }, [data, filterFromDate, filterToDate, filterSlots, filterStatuses, search]);
 
-  const today = todayStr();
   const pendingCount = filteredData.filter(r => (r.status || "pending") === "pending").length;
   const confirmedCount = filteredData.filter(r => r.status === "confirmed").length;
   const completedCount = filteredData.filter(r => r.status === "completed").length;

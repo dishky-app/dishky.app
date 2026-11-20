@@ -17,12 +17,6 @@
     box-sizing: border-box;
 }
 
-@keyframes ts-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
 /* ── Header ── */
 .ts-header {
     display: flex;
@@ -51,20 +45,6 @@
     gap: 10px;
     align-items: center;
     flex-wrap: wrap;
-}
-
-@keyframes ts-pulse {
-
-    0%,
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    50% {
-        opacity: 0.5;
-        transform: scale(0.85);
-    }
 }
 
 /* ── Section ── */

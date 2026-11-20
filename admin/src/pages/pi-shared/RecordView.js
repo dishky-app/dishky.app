@@ -5,7 +5,8 @@
  * and inventory/InventoryRecordDetails.js (items, audits). Each passes its own `cfg` and may add module-specific
  * sections (`extras`) and header buttons (`headerActions`).
  * Everything shown comes straight from the server's detail endpoint, so nothing is recalculated here.
- * Edits and workflow actions (approve, send, post …) stay on the list pages.
+ * Edit: when the caller passes an `editor`, the Edit button swaps this page for that editor in place (no trip to the list
+ * page's popup). Workflow actions (approve, send, post …) stay on the list pages.
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -19,7 +20,7 @@ import { StatusBadge, statusLabel } from "./PurchUi";
 import "../IngredientDetails.css";
 
 
-const HIDDEN = new Set(["id", "_id", "__v", "venueId", "restaurantId", "itemId", "supplierId", "locationId", "categoryId", "poId", "grnId", "createdBy", "updatedBy"]);
+const HIDDEN = new Set(["id", "_id", "__v", "venueId", "restaurantId", "itemId", "supplierId", "locationId", "categoryId", "poId", "grnId", "createdBy", "updatedBy", "by", "hasAccountNumber", "hasPassbook", "passbookName", "accountLast4", "proofs"]);
 const MONEY = /(total|amount|price|cost|value|payable|paid|outstanding|pending|freight|charges|tax|taxable|credit|limit|minorder)/i;
 const NOT_MONEY = /(pct|rate|date|no$|count|days|qty|quantity|number|status|terms)/i;
 // Quantity fields get the record's own unit (a line's `unit`, or an item's `baseUnit`) so stock values never show as bare numbers.
@@ -37,10 +38,23 @@ function fmt(k, v, unit) {
   if (typeof v === "string") return /status|type|reason|method|source|action/i.test(k) ? statusLabel(v) : v;
   return undefined;
 }
+// The server also sends internal scaled-integer copies of quantities and money (…Milli, …Paise, …Micro). They are never shown:
+// the plain decimal fields are. A scaled unit price with no plain twin is shown as a plain "Unit Price" (÷ 1,000,000).
+const SCALED = /^(.+?)(Milli|Paise|Micro)$/;
+const plain = (o) => {
+  const out = {};
+  Object.entries(o).forEach(([k, v]) => {
+    const m = SCALED.exec(k);
+    if (!m) { out[k] = v; return; }
+    if (m[2] === "Micro" && typeof v === "number" && !(m[1] in o)) out[m[1]] = v / 1000000;
+  });
+  return out;
+};
 const unitOf = (o) => (typeof o.unit === "string" && o.unit) || (typeof o.baseUnit === "string" && o.baseUnit) || "";
-const scalars = (obj) => Object.entries(obj).filter(([k]) => !HIDDEN.has(k)).map(([k, v]) => [label(k), fmt(k, v, unitOf(obj))]).filter(([, v]) => v !== undefined);
+const scalars = (obj) => Object.entries(plain(obj)).filter(([k]) => !HIDDEN.has(k)).map(([k, v]) => [label(k), fmt(k, v, unitOf(obj))]).filter(([, v]) => v !== undefined);
 
-function LinesTable({ rows }) {
+function LinesTable({ rows: rawRows }) {
+  const rows = rawRows.map((r) => plain(r));
   const keys = [];
   rows.forEach((r) => Object.keys(r).forEach((k) => { if (!HIDDEN.has(k) && !keys.includes(k) && fmt(k, r[k], unitOf(r)) !== undefined) keys.push(k); }));
   const cols = keys.slice(0, 10);
@@ -65,12 +79,14 @@ function KeyTable({ title, rows }) {
   );
 }
 
-export default function RecordView({ kind, cfg, extras, headerActions, hideManage = false }) {
+/** `nestedExtra(doc)` may return { "Bank": [[label, value], ...] } — rows appended to that nested table (or a new one). */
+export default function RecordView({ kind, cfg, extras, headerActions, nestedExtra, hideManage = false, editor, canEdit = true }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { venueParam, venueId } = useVenue();
   const [doc, setDoc] = useState(null);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
@@ -88,10 +104,17 @@ export default function RecordView({ kind, cfg, extras, headerActions, hideManag
     );
   }
   if (!doc) return <PageLoader fill label={`Loading ${cfg.title.toLowerCase()}…`} />;
+  if (editing && editor) return editor({ doc, onClose: () => setEditing(false), onSaved: () => { setEditing(false); load(); } });
 
   const arrays = Object.entries(doc).filter(([k, v]) => Array.isArray(v) && v.length && typeof v[0] === "object" && !/history|timeline/i.test(k) && !HIDDEN.has(k));
   const nested = Object.entries(doc).filter(([k, v]) => v && typeof v === "object" && !Array.isArray(v) && !HIDDEN.has(k) && !isoLike(v)).map(([k, v]) => [label(k), scalars(v)]).filter(([, r]) => r.length);
+  Object.entries(nestedExtra ? nestedExtra(doc) || {} : {}).forEach(([title, rows]) => {
+    if (!rows.length) return;
+    const at = nested.findIndex((n) => n[0] === title);
+    if (at >= 0) nested[at] = [title, [...nested[at][1], ...rows]]; else nested.push([title, rows]);
+  });
   const history = doc.history || doc.timeline;
+  const allowEdit = typeof canEdit === "function" ? canEdit(doc) : canEdit;
   const manage = kind === "suppliers" || kind === "items" ? "Edit" : "Manage";
   const pairs = [[["Details", scalars(doc)], ...nested.slice(0, 1)], ...nested.slice(1).reduce((acc, n, i) => { if (i % 2 === 0) acc.push([n]); else acc[acc.length - 1].push(n); return acc; }, [])];
 
@@ -102,7 +125,7 @@ export default function RecordView({ kind, cfg, extras, headerActions, hideManag
         <h2>{`${cfg.title} ${doc[cfg.no] || doc.name || ""}`.trim()}</h2>
         {doc.status && <StatusBadge status={doc.status} />}
         {headerActions ? headerActions(doc, load) : null}
-        {!hideManage && <Button3D variant="cancel" onClick={() => navigate(`${cfg.list}?open=${id}`)}><img src={editIcon} alt="" />{manage}</Button3D>}
+        {!hideManage && (editor ? (allowEdit && <Button3D variant="cancel" onClick={() => setEditing(true)}><img src={editIcon} alt="" />Edit</Button3D>) : <Button3D variant="cancel" onClick={() => navigate(`${cfg.list}?open=${id}`)}><img src={editIcon} alt="" />{manage}</Button3D>)}
       </div>
 
       <div className="details-body">

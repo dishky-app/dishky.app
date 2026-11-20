@@ -6,7 +6,6 @@ import trash from "../assets/icons/trash.png";
 import mild from "../assets/icons/mild.png";
 import hot from "../assets/icons/hot.png";
 import extreme from "../assets/icons/extreme.png";
-import notesIcon from "../assets/icons/notes.png";
 import { flyToBag } from "../components/flyToBag";
 import { useScrollHeader } from "./shared/useScrollHeader";
 import HomeButton from "./shared/HomeButton";

@@ -107,7 +107,7 @@
   padding: 8px;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  scrollbar-color: #d1d5db transparent;
 }
 
 .chat-staff-list::-webkit-scrollbar {
@@ -115,12 +115,12 @@
 }
 
 .chat-staff-list::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
+  background: #d1d5db;
   border-radius: 6px;
 }
 
 .chat-staff-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
+  background: #b8bec8;
 }
 
 .chat-staff-item {
@@ -526,7 +526,6 @@
 
 .chat-more-dropdown .dishes-status-dropdown {
   width: 37px !important;
-  height: 37px !important;
   min-width: 0;
   padding: 0;
   border-radius: 50%;
@@ -678,7 +677,7 @@
   gap: 11px;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  scrollbar-color: #d1d5db transparent;
 }
 
 .chat-messages::-webkit-scrollbar {
@@ -686,12 +685,12 @@
 }
 
 .chat-messages::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
+  background: #d1d5db;
   border-radius: 6px;
 }
 
 .chat-messages::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
+  background: #b8bec8;
 }
 
 /* ── Date divider between message groups ── */

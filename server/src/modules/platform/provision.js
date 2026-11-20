@@ -9,7 +9,7 @@
  */
 const crypto = require("crypto");
 const mongoose = require("mongoose");
-const { Restaurant, Subscription, Owner } = require("./models");
+const { Restaurant, Subscription } = require("./models");
 const slugs = require("./slugs");
 const subs = require("./subscriptions");
 const { runInTenant, runAsPlatform } = require("../../core/tenancy");

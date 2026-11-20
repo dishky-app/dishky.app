@@ -71,7 +71,7 @@ const Documents = ({ sortConfig, handleSort }) => {
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("");
 
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const docFormModal = useAnimatedModal("documents-add");
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});

@@ -77,7 +77,7 @@ export default function CancelReasonModal({
     try {
       await onConfirm(trimmed);
       resetAndClose();
-    } catch (err) {
+    } catch {
       // Leave the modal open with the reason intact so the admin can
       // retry — the caller is responsible for surfacing its own error
       // toast, same as every other action in this app.

@@ -90,7 +90,7 @@ const Memos = ({ adminData, sortConfig, handleSort }) => {
     return accounts.map((a) => ({ value: a.id, label: `${a.name} — ${a.roleTitle || ""}`.trim() }));
   }, [adminData]);
 
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const memoFormModal = useAnimatedModal("memos-add");
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});

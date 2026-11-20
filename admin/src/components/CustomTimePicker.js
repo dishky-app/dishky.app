@@ -49,6 +49,7 @@ const toXY = (angle, r) => ({
 //   minTime    – optional "HH:MM" – values before this are disabled (inclusive floor, e.g. a paired "From" time)
 //   maxTime    – optional "HH:MM" – values after this are disabled (inclusive ceiling, e.g. a paired "To" time)
 //   disabled   – boolean
+//   hasError   – boolean – outlines the trigger in red (a required value is missing)
 //   isToday    – boolean – disables past hours/minutes vs current wall clock
 //   placeholder – string shown when no time selected
 // ─────────────────────────────────────────────────────────────────────────────
@@ -61,6 +62,7 @@ export const CustomTimePicker = ({
   minTime,
   maxTime,
   disabled = false,
+  hasError = false,
   isToday = false,
   placeholder,
 }) => {
@@ -232,7 +234,7 @@ export const CustomTimePicker = ({
       {/* ── Trigger ── */}
       <button
         type="button"
-        className={`ctp-trigger${disabled ? " ctp-disabled" : ""}`}
+        className={`ctp-trigger${disabled ? " ctp-disabled" : ""}${hasError ? " ctp-error" : ""}`}
         onClick={() => { if (!disabled) togglePopup(); }}
       >
         <div className="ctp-trigger-main">

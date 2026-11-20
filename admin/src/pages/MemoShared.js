@@ -125,15 +125,14 @@ export const CustomMultiDropdown = ({ options = [], value = [], onChange, label,
 
   return (
     <div className={wrapperCls}>
-      {label && <label className="mat-label">{label}</label>}
-
       <div className="dishes-dropdown-wrapper">
         <button
           type="button"
-          className="dishes-status-dropdown"
+          className={`dishes-status-dropdown${displayLabel ? "" : " dishes-placeholder"}`}
           onClick={(e) => { e.stopPropagation(); popup.toggle(); }}
+          aria-label={label || undefined}
         >
-          {displayLabel || placeholder}
+          <span className="dishes-dd-text">{displayLabel || (label ? `Select ${String(label).replace(/^select\s+/i, "").toLowerCase()}` : placeholder)}</span>
         </button>
 
         {open && createPortal(
@@ -167,7 +166,6 @@ export const CustomMultiDropdown = ({ options = [], value = [], onChange, label,
         )}
       </div>
 
-      <span className="mat-bar" />
     </div>
   );
 };

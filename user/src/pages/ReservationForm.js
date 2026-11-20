@@ -16,6 +16,7 @@ import { useIsBelowWidth } from "./shared/useIsBelowWidth";
 import { handleImgFallback } from "../App";
 import { toTitleCase } from "../utils/nameCase";
 
+import { useAfterLoader } from "../components/Skeleton";
 const pad = (n) => String(n).padStart(2, "0");
 
 const SLOT_GROUPS = [
@@ -108,6 +109,7 @@ const ReservationForm = ({ handleBack, handleHome, foodData }) => {
   /* ── Dynamic table preferences from /tablePreferences ── */
   const [tablePrefs, setTablePrefs] = useState(FALLBACK_TABLE_PREFS);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
+  useAfterLoader(!prefsLoaded);
 
   useEffect(() => {
     let cancelled = false;
@@ -386,10 +388,7 @@ const ReservationForm = ({ handleBack, handleHome, foodData }) => {
               {/* Seating Preference */}
               <div className="rf-section rf-section--seating">
                 <div className="section-title">Seating Preference</div>
-                {!prefsLoaded && (
-                  <div style={{ padding: "12px 0", color: "#aaa", fontSize: 13 }}>Loading options</div>
-                )}
-                <div className="rf-table-pref-grid">
+                <div className={`rf-table-pref-grid${prefsLoaded ? "" : " sk-real"}`} aria-busy={!prefsLoaded || undefined}>
                   {tablePrefs.map(p => (
                     <button type="button" key={p.label}
                       className={`rf-table-pref-card${form.tablePref === p.label ? " active" : ""}`}

@@ -378,6 +378,71 @@ function buildFinanceRouter({ requireAuth, requirePerm, hasPermission, scopeFilt
     });
   }));
 
+  /* Buying summary for ONE supplier over a date range (default: 1 January of this year → today).
+     Shown on the supplier details page. Orders = placed purchase orders; "received" is the value of goods booked in by
+     posted receipts; expenditure is what was actually paid (completed payments). */
+  router.get("/suppliers/:supplierId/summary", requirePerm("suppliers", "read"), wrap(async (req, res) => {
+    const sid = str(req.params.supplierId, 80);
+    if (!(await M.Supplier.exists({ id: sid }))) throw bad("Supplier not found", "NOT_FOUND", 404);
+    const sc = scopeFilter(req);
+    const now = new Date();
+    const from = date(req.query.from, "from") || new Date(now.getFullYear(), 0, 1);
+    const to = new Date(date(req.query.to, "to") || now); to.setHours(23, 59, 59, 999);
+    if (from > to) throw bad("The start date is after the end date");
+    const PLACED = ["sent", "partially_received", "received", "closed"];
+    const inRange = (f) => ({ $gte: from, $lte: to });
+    const [pos, cancelled, grns, returns, invoices, payments, firstPo, lastPo] = await Promise.all([
+      PM.PurchaseOrder.find({ ...sc, supplierId: sid, status: { $in: PLACED }, orderDate: inRange() }).limit(20000).lean(),
+      PM.PurchaseOrder.countDocuments({ ...sc, supplierId: sid, status: "cancelled", orderDate: inRange() }),
+      RM.Grn.find({ ...sc, supplierId: sid, status: "posted", receivedDate: inRange() }).limit(20000).lean(),
+      RM.SupplierReturn.find({ ...sc, supplierId: sid, status: { $in: ["dispatched", "credited"] }, dispatchedAt: inRange() }).lean(),
+      FM.SupplierInvoice.find({ ...sc, supplierId: sid, status: "approved", invoiceDate: inRange() }).limit(20000).lean(),
+      FM.SupplierPayment.find({ ...sc, supplierId: sid, status: "completed", paymentDate: inRange() }).limit(20000).lean(),
+      PM.PurchaseOrder.findOne({ ...sc, supplierId: sid, status: { $in: PLACED } }).sort({ orderDate: 1 }).select("orderDate").lean(),
+      PM.PurchaseOrder.findOne({ ...sc, supplierId: sid, status: { $in: PLACED } }).sort({ orderDate: -1 }).select("orderDate").lean(),
+    ]);
+    const poTotal = (o) => (o.totals && o.totals.grandTotalPaise) || 0;
+    const orderValue = pos.reduce((n, o) => n + poTotal(o), 0);
+    const items = new Map();
+    let lines = 0;
+    const months = new Map();
+    for (let d = new Date(from.getFullYear(), from.getMonth(), 1); d <= to; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      months.set(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, { month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, orders: 0, value: 0 });
+    }
+    for (const o of pos) {
+      const k = new Date(o.orderDate); const mk = `${k.getFullYear()}-${String(k.getMonth() + 1).padStart(2, "0")}`;
+      const m = months.get(mk); if (m) { m.orders += 1; m.value += poTotal(o); }
+      for (const l of o.lines || []) {
+        lines += 1;
+        const it = items.get(l.itemId) || { itemId: l.itemId, name: l.itemName, unit: l.unit, qtyMilli: 0, valuePaise: 0, orders: 0 };
+        it.qtyMilli += l.qtyMilli || 0; it.valuePaise += l.totalPaise || 0; it.orders += 1; items.set(l.itemId, it);
+      }
+    }
+    const receivedValue = grns.reduce((n, g) => n + g.lines.reduce((m, l) => m + P.valuePaise((l.acceptedMilli || 0) + (l.quarantinedMilli || 0), l.unitCostMicro || 0), 0), 0);
+    const timed = grns.filter((g) => g.onTime !== null && g.onTime !== undefined);
+    const returnsValue = returns.reduce((n, r) => n + (r.totalPaise || 0), 0);
+    const paid = payments.reduce((n, p) => n + p.amountPaise, 0);
+    const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
+    res.json({
+      supplierId: sid, from, to,
+      orders: {
+        count: pos.length, open: pos.filter((o) => ["sent", "partially_received"].includes(o.status)).length, cancelled,
+        value: rupees(orderValue), average: rupees(pos.length ? orderValue / pos.length : 0), largest: rupees(pos.reduce((n, o) => Math.max(n, poTotal(o)), 0)),
+        creditValue: rupees(pos.filter((o) => o.purchaseMode === "credit").reduce((n, o) => n + poTotal(o), 0)),
+        cashValue: rupees(pos.filter((o) => o.purchaseMode !== "credit").reduce((n, o) => n + poTotal(o), 0)),
+        lastOrderDate: pos.reduce((d, o) => (!d || o.orderDate > d ? o.orderDate : d), null),
+      },
+      items: { distinct: items.size, lines, top: [...items.values()].sort((a, b) => b.valuePaise - a.valuePaise).slice(0, 5).map((i) => ({ itemId: i.itemId, name: i.name, unit: i.unit, qty: P.fromMilli(i.qtyMilli), value: rupees(i.valuePaise), orders: i.orders })) },
+      receipts: { count: grns.length, value: rupees(receivedValue), onTimePct: pct(timed.filter((g) => g.onTime).length, timed.length) },
+      returns: { count: returns.length, value: rupees(returnsValue), ratePct: pct(returnsValue, receivedValue) },
+      invoices: { count: invoices.length, value: rupees(invoices.reduce((n, i) => n + ((i.totals && i.totals.grandTotalPaise) || 0), 0)) },
+      payments: { count: payments.length, paid: rupees(paid) },
+      expenditure: rupees(paid), netPurchases: rupees(receivedValue - returnsValue),
+      firstOrderDate: firstPo ? firstPo.orderDate : null, lastOrderDateEver: lastPo ? lastPo.orderDate : null,
+      monthly: [...months.values()].map((m) => ({ month: m.month, orders: m.orders, value: rupees(m.value) })),
+    });
+  }));
+
   /* ═════════════ PAYMENTS ═════════════ */
   // What can still be paid on an invoice, counting every other live payment (completed or pending).
   async function payableNow(inv, excludePaymentId) {

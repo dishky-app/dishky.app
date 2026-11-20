@@ -126,7 +126,7 @@ async function resolveAttender(req) {
       .updateOne({ sessionId }, { $set: { expiresAt: new Date(Date.now() + SESSION_TTL_MS) } })
       .catch(() => { });
     return publicAttender(attender);
-  } catch (_err) {
+  } catch {
     return null;
   }
 }
@@ -392,7 +392,7 @@ const adminView = (a, full = false) => ({
 function buildAdminRouter({ requireAuth, requireRole, logAudit }) {
   const router = express.Router();
   const gate = [requireAuth, requireRole("Super Admin", "Manager")];
-  const audit = (req, id, action, extra) => { try { logAudit && logAudit(req, { action, resource: "attenders", targetId: id, after: extra }); } catch (_e) { /* best effort */ } };
+  const audit = (req, id, action, extra) => { try { logAudit && logAudit(req, { action, resource: "attenders", targetId: id, after: extra }); } catch { /* best effort */ } };
   const fail = (res, err) => { console.error("attenders admin", err.message); res.status(500).json({ error: safeErrorMessage(err) }); };
 
   function readBody(b, { creating }) {

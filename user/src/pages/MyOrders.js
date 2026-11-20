@@ -6,6 +6,8 @@ import "./MyOrders.css";
 import PageHeader from "./shared/PageHeader";
 import { fmtDate as fmtDateNumeric, fmtTime as fmtTimeOfDay } from "../utils/dateUtils";
 
+import "../components/Skeleton.css";
+import { useAfterLoader } from "../components/Skeleton";
 /** Format "YYYY-MM-DD" -> "Mon, 31-07-2026" */
 function fmtDate(dateStr) {
   if (!dateStr) return "";
@@ -52,6 +54,16 @@ function dishCount(order) {
 
 export { STATUS_LABELS, STATUS_ICONS, dishCount };
 
+// Placeholder orders rendered (as stencils) through the real card markup
+// while /orders/mine loads, so the skeleton has the page's exact layout.
+const SK_ORDERS = [1, 2, 3, 4].map((n) => ({
+  id: `ORD000${n}`,
+  status: "pending",
+  date: "2026-01-01",
+  totalAmount: 999,
+  items: [{ quantity: 2 }],
+}));
+
 const sortOrders = (list) =>
   [...(list || [])].sort((a, b) => {
     const at = new Date(a.createdAt || a.date || 0).getTime();
@@ -67,11 +79,12 @@ const sortOrders = (list) =>
 // app already had. Now it renders instantly from `initialOrders` and
 // only hits the network as a silent background refresh, never blocking
 // the UI.
-const MyOrders = ({ currentUser, initialOrders, handleBack, handleHome }) => {
+const MyOrders = ({ currentUser, initialOrders, handleBack, handleHome, skeleton = false }) => {
   const navigate = useNavigate();
   const hasInitial = Array.isArray(initialOrders);
   const [orders, setOrders] = useState(() => sortOrders(initialOrders));
-  const [loading, setLoading] = useState(!hasInitial);
+  const [loading, setLoading] = useState(!hasInitial || skeleton);
+  useAfterLoader(loading);
   const [error, setError] = useState(false);
 
   // Keep in sync if the parent's global orders update (e.g. via socket).
@@ -81,6 +94,7 @@ const MyOrders = ({ currentUser, initialOrders, handleBack, handleHome }) => {
   }, [initialOrders]);
 
   useEffect(() => {
+    if (skeleton) return; // full-screen route stencil: render only, no fetch
     if (!currentUser || currentUser.id === "guest") {
       setLoading(false);
       return;
@@ -132,13 +146,6 @@ const MyOrders = ({ currentUser, initialOrders, handleBack, handleHome }) => {
       />
 
       <div className="pl-body">
-        {loading && (
-          <div className="my-orders-state">
-            <div className="my-orders-state-icon my-orders-state-icon--loading">🧾</div>
-            <h3 className="my-orders-state-title">Loading your orders</h3>
-          </div>
-        )}
-
         {!loading && error && (
           <div className="my-orders-state">
             <div className="my-orders-state-icon my-orders-state-icon--error">⚠️</div>
@@ -155,10 +162,10 @@ const MyOrders = ({ currentUser, initialOrders, handleBack, handleHome }) => {
           </div>
         )}
 
-        {!loading && !error && orders.length > 0 && (
-          <div className="my-orders-list-scroll">
+        {(loading || (!error && orders.length > 0)) && (
+          <div className={`my-orders-list-scroll${loading ? " sk-real" : ""}`} aria-busy={loading || undefined}>
             <div className="my-orders-list">
-              {orders.map((order) => (
+              {(loading ? SK_ORDERS : orders).map((order) => (
                 <button
                   key={order.id}
                   type="button"

@@ -164,27 +164,9 @@
   font-size: 12px;
 }
 
-@keyframes ucatBounce {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-
-  70% {
-    transform: scale(1.12);
-  }
-
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 /* ══════════════════════════════════════
    RESPONSIVE
 ══════════════════════════════════════ */
-@media (max-width: 1024px) {
-}
 
 @media (max-width: 768px) {
   .ucat-form-grid {
@@ -371,8 +353,3 @@
    originally scoped to .ucat-submit-btn, a class no longer rendered by
    the component - kept here verbatim rather than removed, since .loading
    itself is still live. */
-.ucat-submit-btn.loading {
-  opacity: 0.7;
-  cursor: not-allowed;
-  transform: none;
-}

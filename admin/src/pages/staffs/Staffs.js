@@ -115,7 +115,7 @@ export default function Staffs({
   const { roleTitles: jobRoles } = useRoleTitles(); // HR "Role" field options — from Roles and Responsibilities
   const [pageTab, setPageTab] = useState("records"); // "records" | "accounts"
   const { containerRef: pageTabPillsRef, thumbStyle: pageTabThumbStyle } = useTabLiquid(pageTab);
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const staffModal = useAnimatedModal("staffs-addEdit");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);

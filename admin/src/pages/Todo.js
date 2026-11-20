@@ -11,6 +11,7 @@
  * meta line, status chip). No data model or backend behavior changed.
  */
 import { useEffect, useState, useCallback, useMemo } from "react";
+import PageLoader from "../components/PageLoader";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
 import Button3D from "../components/Button3D";
@@ -38,7 +39,7 @@ const Todo = () => {
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const todoModal = useAnimatedModal("todo-add");
   const [form, setForm] = useState(EMPTY_FORM);
   const patchForm = (patch) => setForm((p) => ({ ...p, ...patch }));
@@ -204,7 +205,7 @@ const Todo = () => {
           </div>
 
           {isLoading ? (
-            <p className="todo-empty">Loading...</p>
+            <PageLoader page label="Loading to-dos…" />
           ) : filteredTodos.length === 0 ? (
             <p className="todo-empty">No to-dos for this filter.</p>
           ) : (

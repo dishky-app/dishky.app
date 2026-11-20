@@ -16,7 +16,6 @@ img, svg { max-width: 100%; }
   .app-main, .app-main.expanded, .app-main.collapsed { margin-left: 0 !important; width: 100%; }
   .topbar-menu-btn { display: flex; }
   .page { padding: 16px; }
-  .tk-grid { grid-template-columns: 1fr !important; }
   .sa-cols-2 { grid-template-columns: 1fr; }
 }
 
@@ -31,9 +30,6 @@ img, svg { max-width: 100%; }
   .filter-groups > * { flex: 1 1 150px; min-width: 0; max-width: none !important; }
   .tk-pills { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   .tk-pills > * { flex: none; }
-  .sa-field { flex-wrap: wrap; gap: 2px 12px; }
-  .sa-pager { justify-content: center; }
-  .tk-actions > * { flex: 1 1 auto; }
   .admin-modal.tk-modal { width: 96vw; max-height: 92vh; height: auto; padding: 14px; }
   .admin-modal.tk-modal.tk-modal-wide { width: 96vw; }
   .admin-modal-footer { flex-wrap: wrap; }

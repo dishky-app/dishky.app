@@ -26,7 +26,6 @@ import InfiniteScrollLoader, { InfiniteScrollOverlay } from "../components/Infin
 import useServerInfinite, { makeSorter } from "../hooks/useServerInfinite";
 import TrialFormModal from "./TrialFormModal";
 import TrialStatusModal, { allowedMoves } from "./TrialStatusModal";
-import FilePreviewLink from "../components/FilePreviewLink";
 import { errMsg, statusClass, priorityClass, cap } from "./TrialDishShared";
 
 import "./Payments.css";
@@ -43,7 +42,7 @@ const CARDS = [
 ];
 
 const COLS = [
-  ["trialId", "Trial ID"], [null, "Dish Image"], ["name", "Dish Name"], ["category", "Category"], ["assignedStaffName", "Chef / Staff"],
+  ["trialId", "Trial ID"], ["name", "Dish Name"], ["category", "Category"], ["assignedStaffName", "Chef / Staff"],
   ["trialStartDate", "Trial Start"], ["expectedCompletion", "Expected Completion"], ["status", "Trial Status"], ["priority", "Priority"], [null, "Actions"],
 ];
 
@@ -205,19 +204,20 @@ export default function TrialDishes({ adminData }) {
       </div>
 
       {/* OVERVIEW — same KPI cards as Payments / Reservations */}
-      <div className="pay-kpi-row">
+      <div className="evt-kpi-row td-kpi-row">
         {CARDS.map((c) => (
-          <div key={c.key} className={`pay-kpi td-kpi${status === c.filter && (c.filter || !status) ? " td-kpi-active" : ""}`}
+          <div key={c.key} className={`evt-kpi td-kpi${status === c.filter && (c.filter || !status) ? " td-kpi-active" : ""}`}
             style={{ borderTopColor: c.color }} role="button" tabIndex={0} onClick={() => cardClick(c)}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") cardClick(c); }}>
-            <div className="pay-kpi-val" style={{ color: c.color }}>{summary ? summary[c.key] : "—"}</div>
-            <div className="pay-kpi-label">{c.label}</div>
+            <div className="evt-kpi-val" style={{ color: c.color }}>{summary ? summary[c.key] : "—"}</div>
+            <div className="evt-kpi-label">{c.label}</div>
           </div>
         ))}
       </div>
 
       {/* FILTERS */}
       <CollapseSection collapsed={headerCollapsed}>
+        <div className="td-filters">
         <FilterBar
           search={search}
           onSearchChange={setSearch}
@@ -241,6 +241,7 @@ export default function TrialDishes({ adminData }) {
             </>
           )}
         />
+        </div>
       </CollapseSection>
 
       {/* ADD / EDIT / STATUS / DELETE */}
@@ -285,9 +286,6 @@ export default function TrialDishes({ adminData }) {
                 return (
                   <tr key={t.id}>
                     <td><span className="clickable" onClick={() => view(t)}>{t.trialId}</span></td>
-                    <td className="icon-width">
-                      {t.image ? <FilePreviewLink href={t.image} download={`${t.name}.jpg`} label="" /> : <span className="td-noimg">—</span>}
-                    </td>
                     <td className="td-name-cell" title={t.name}>{t.name}{t.attempt > 1 && <span className="td-attempt"> · attempt {t.attempt}</span>}</td>
                     <td>{t.category || "—"}</td>
                     <td>{t.assignedStaffName || "—"}</td>

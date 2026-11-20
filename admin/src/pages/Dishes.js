@@ -24,7 +24,6 @@ import useAnimatedModal from "../hooks/useAnimatedModal";
 
 import "./Dishes.css";
 import "./ModalCSS.css";
-import PageLoader from "../components/PageLoader";
 
 // Meal slots a dish can be available in. A dish can belong to more than
 // one (e.g. a dish served at both lunch and dinner).
@@ -45,8 +44,8 @@ const Dishes = ({ adminData, setAdminData, toCamelCase, handleSort, sortConfig }
   const [categoryBarCollapsed, setCategoryBarCollapsed] = useState(false);
   const [dishSearch, setDishSearch] = useState("");
   const [editingDish, setEditingDish] = useState(null);
-  const [editingDishId, setEditingDishId] = useState(null);
-  const [editedPrice, setEditedPrice] = useState("");
+  const [, setEditingDishId] = useState(null);
+  const [, setEditedPrice] = useState("");
   const [showForm, setShowForm] = useState(false);
   const dishFormModal = useAnimatedModal("dishes-addEdit");
   const [formErrors, setFormErrors] = useState({});

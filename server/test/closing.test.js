@@ -10,7 +10,6 @@ test.after(async () => { await app.close(); });
 const body = (over = {}) => ({
   date: "2026-10-30", venueId,
   cylinders: [{ label: "Kitchen 1", type: "LPG 19 kg", remainingKg: 12.5, inUse: true }, { label: "Kitchen 2", remainingKg: 19 }],
-  foodWastage: [{ dish: "Biryani", quantity: 1.5, unit: "kg", reason: "Unsold" }, { dish: "Paneer Tikka", quantity: 6, unit: "portion" }],
   electricity: [{ label: "Main EB", serviceNo: "0123", reading: 1000 }, { label: "AC board", reading: 400 }],
   tally: { systemSales: 10000, cash: 4000, upi: 5000, card: 900, other: 0 },
   cash: { openingFloat: 2000, cashExpenses: 500, cashInHand: 5450 },
@@ -29,7 +28,7 @@ test("setup", async () => {
 test("create computes tally, cash variance and keeps multiple rows", async () => {
   const r = await O.post("/closing", body());
   assert.equal(r.status, 201, JSON.stringify(r.data));
-  assert.equal(r.data.cylinders.length, 2); assert.equal(r.data.foodWastage.length, 2); assert.equal(r.data.electricity.length, 2);
+  assert.equal(r.data.cylinders.length, 2); assert.equal(r.data.electricity.length, 2);
   assert.equal(r.data.tally.collected, 9900); assert.equal(r.data.tally.difference, -100, "Rs 100 short of POS sales");
   assert.equal(r.data.cash.expectedCash, 5500); assert.equal(r.data.cash.variance, -50);
   assert.equal(r.data.electricity[0].consumption, null, "first reading has nothing to subtract");

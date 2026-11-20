@@ -201,8 +201,8 @@
 }
 
 .k-stock-scroll::-webkit-scrollbar-thumb {
-    background: #ddd;
-    border-radius: 2px;
+    background: #d1d5db;
+    border-radius: 6px;
 }
 
 /* ── RESPONSIVE ─────────────────────────────── */
@@ -411,8 +411,8 @@
 }
 
 .rpt-inner-scroll::-webkit-scrollbar-thumb {
-    background: #ddd;
-    border-radius: 2px;
+    background: #d1d5db;
+    border-radius: 6px;
 }
 
 /* ════════════════════════════════════════════════

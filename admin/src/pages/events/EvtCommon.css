@@ -199,12 +199,6 @@
   margin-top: auto;
 }
 
-.event-package-body {
-  display: flex;
-  gap: 16px;
-  max-height: 400px;
-}
-
 /* Activity modal */
 .act-modal {
   width: 80%;
@@ -456,13 +450,5 @@ label.mat-label-error {
 
   .evt-kpi {
     flex-basis: 48%;
-  }
-
-  .event-package-body {
-    flex-direction: column;
-  }
-
-  .ae-live-summary {
-    min-height: 200px;
   }
 }

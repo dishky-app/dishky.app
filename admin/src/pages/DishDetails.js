@@ -8,7 +8,6 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 import api from "../api";
 
-import deleteIcon from "../icon/delete-icon.png"
 import editIcon from "../icon/edit-icon.png"
 import { allowTextInput } from "../App";
 
@@ -582,7 +581,7 @@ const DishDetails = ({ adminData, setAdminData, toCamelCase, generateIdFromName,
                                     setOpenIngredientDropdown(prev => !prev);
                                   }}
                                 >
-                                  {editingIngredients?.[index]?.name || "Select Ingredient"}
+                                  <span className="dishes-dd-text">{editingIngredients?.[index]?.name || "Select ingredient"}</span>
                                 </button>
                                 {openIngredientDropdown && (
                                   <div className="dropdown-menu">

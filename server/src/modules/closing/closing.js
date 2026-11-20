@@ -3,7 +3,6 @@
  *
  * Whoever closes the restaurant records, once per branch per day:
  *   • gas cylinders   — several cylinders, each with the balance left (kg)
- *   • food wastage    — several dishes/items, each with a weight or quantity and a reason
  *   • electricity     — several EB connections, each with the closing meter reading (consumption = reading − last reading)
  *   • cash in hand and the tally (POS sales vs cash / UPI / card collected; expected cash vs counted cash)
  *   • a tick list of closing checks (gas off, lights off, doors locked …) plus notes
@@ -36,9 +35,9 @@ const DEFAULT_CHECKS = [
   "Cash locked in the safe",
   "Doors, windows and shutters locked",
 ];
-const WASTE_UNITS = ["kg", "g", "l", "ml", "portion", "pcs"];
 const CYL_TYPES = ["LPG 19 kg", "LPG 14.2 kg", "LPG 5 kg", "Other"];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_ROWS = 40;
 
 const bad = (message, code, status = 400) => Object.assign(new Error(message), { status, code, expose: true });
@@ -73,19 +72,18 @@ async function lastReadings(Model, venueId, beforeDate, excludeId) {
 /** Clean + validate the body, and add the derived figures. */
 async function build(Model, body, { venueId, date, excludeId }) {
   const cylinders = (Array.isArray(body.cylinders) ? body.cylinders : []).slice(0, MAX_ROWS).map((c, i) => {
-    const label = str(c.label, 60) || `Cylinder ${i + 1}`;
-    return { label, type: CYL_TYPES.includes(c.type) ? c.type : "LPG 19 kg", remainingKg: r3(num(c.remainingKg, `${label}: remaining gas`, { required: true, max: 1000 })), inUse: !!c.inUse, notes: str(c.notes, 200) };
+    const label = str(c.label, 60);
+    if (!label) throw bad(`Cylinder ${i + 1}: enter the cylinder name`, "REQUIRED");
+    if (!CYL_TYPES.includes(c.type)) throw bad(`${label}: choose the cylinder type`, "REQUIRED");
+    return { label, type: c.type, remainingKg: r3(num(c.remainingKg, `${label}: remaining gas`, { required: true, max: 1000 })), inUse: !!c.inUse, notes: str(c.notes, 200) };
   });
-  const foodWastage = (Array.isArray(body.foodWastage) ? body.foodWastage : []).slice(0, MAX_ROWS).filter((w) => str(w.dish, 100) || Number(w.quantity) > 0).map((w, i) => {
-    const dish = str(w.dish, 100);
-    if (!dish) throw bad(`Wastage row ${i + 1}: enter the dish or item name`, "REQUIRED");
-    const unit = WASTE_UNITS.includes(w.unit) ? w.unit : "kg";
-    return { dish, quantity: r3(num(w.quantity, `${dish}: quantity`, { required: true, max: 100000 })), unit, reason: str(w.reason, 200) };
-  });
+  if (!cylinders.length) throw bad("Add at least one gas cylinder", "REQUIRED");
   const { out: last } = await lastReadings(Model, venueId, date, excludeId);
   const seen = new Set();
   const electricity = (Array.isArray(body.electricity) ? body.electricity : []).slice(0, MAX_ROWS).map((m, i) => {
-    const label = str(m.label, 60) || `EB connection ${i + 1}`;
+    const label = str(m.label, 60);
+    if (!label) throw bad(`EB connection ${i + 1}: enter the connection name`, "REQUIRED");
+    if (!str(m.serviceNo, 40)) throw bad(`${label}: enter the service number`, "REQUIRED");
     if (seen.has(label.toLowerCase())) throw bad(`EB connection "${label}" is listed twice`, "DUPLICATE");
     seen.add(label.toLowerCase());
     const reading = r2(num(m.reading, `${label}: meter reading`, { required: true, max: 1e9 }));
@@ -95,30 +93,33 @@ async function build(Model, body, { venueId, date, excludeId }) {
     return { label, serviceNo: str(m.serviceNo, 40), reading, previousReading: prev ? prev.reading : null, previousDate: prev ? prev.date : null, meterReset: reset, consumption: prev && !reset ? r2(reading - prev.reading) : null };
   });
 
+  if (!electricity.length) throw bad("Add at least one EB connection", "REQUIRED");
+  const closedAt = asPlainString(body.closedAt);
+  if (!TIME_RE.test(closedAt)) throw bad("Choose the closing time", "REQUIRED");
   const t = body.tally || {};
-  const tally = { systemSales: r2(num(t.systemSales, "Sales per POS", { max: 1e9 }) || 0), cash: r2(num(t.cash, "Cash collected", { max: 1e9 }) || 0), upi: r2(num(t.upi, "UPI collected", { max: 1e9 }) || 0), card: r2(num(t.card, "Card collected", { max: 1e9 }) || 0), other: r2(num(t.other, "Other collected", { max: 1e9 }) || 0) };
+  const tally = { systemSales: r2(num(t.systemSales, "Sales per POS", { required: true, max: 1e9 }) || 0), cash: r2(num(t.cash, "Cash collected", { required: true, max: 1e9 }) || 0), upi: r2(num(t.upi, "UPI collected", { required: true, max: 1e9 }) || 0), card: r2(num(t.card, "Card collected", { required: true, max: 1e9 }) || 0), other: r2(num(t.other, "Other collected", { required: true, max: 1e9 }) || 0) };
   tally.collected = r2(tally.cash + tally.upi + tally.card + tally.other);
   tally.difference = r2(tally.collected - tally.systemSales); // 0 = the day tallies
   const c = body.cash || {};
-  const cash = { openingFloat: r2(num(c.openingFloat, "Opening cash float", { max: 1e9 }) || 0), cashExpenses: r2(num(c.cashExpenses, "Cash paid out", { max: 1e9 }) || 0), cashInHand: r2(num(c.cashInHand, "Cash in hand", { max: 1e9 }) || 0) };
+  const cash = { openingFloat: r2(num(c.openingFloat, "Opening cash float", { required: true, max: 1e9 }) || 0), cashExpenses: r2(num(c.cashExpenses, "Cash paid out", { required: true, max: 1e9 }) || 0), cashInHand: r2(num(c.cashInHand, "Cash in hand", { required: true, max: 1e9 }) || 0) };
   cash.expectedCash = r2(cash.openingFloat + tally.cash - cash.cashExpenses);
   cash.variance = r2(cash.cashInHand - cash.expectedCash); // + extra cash, − cash short
   cash.countedAny = c.cashInHand !== "" && c.cashInHand !== undefined && c.cashInHand !== null;
 
   const checks = (Array.isArray(body.checks) ? body.checks : DEFAULT_CHECKS.map((label) => ({ label, done: false }))).slice(0, 60).map((x) => ({ label: str(x.label, 120), done: !!x.done })).filter((x) => x.label);
-  return { cylinders, foodWastage, electricity, tally, cash, checks, notes: str(body.notes, 2000), closedBy: str(body.closedBy, 80) };
+  return { closedAt, cylinders, electricity, tally, cash, checks, notes: str(body.notes, 2000), closedBy: str(body.closedBy, 80) };
 }
 
 function buildRouter({ requireAuth, requireRole, logAudit, emitChange }) {
   const router = express.Router();
   const Model = () => getModel("closingChecklists");
   const mgr = requireRole("Super Admin", "Manager");
-  const audit = (req, id, action, after) => { try { logAudit && logAudit(req, { action, resource: "closingChecklists", targetId: id, after }); } catch (_e) { /* best effort */ } };
+  const audit = (req, id, action, after) => { try { logAudit && logAudit(req, { action, resource: "closingChecklists", targetId: id, after }); } catch { /* best effort */ } };
   const fail = (res, err) => {
     if (err && err.expose) return res.status(err.status || 400).json({ error: err.message, code: err.code });
     console.error("closing", err && err.message); res.status(500).json({ error: safeErrorMessage(err) });
   };
-  const view = (d) => { const { _id, __v, restaurantId, ...rest } = d; return rest; };
+  const view = (d) => { const { _id, __v, restaurantId, foodWastage, ...rest } = d; return rest; };   // foodWastage: removed feature, old documents may still carry it
 
   router.get("/", requireAuth, async (req, res) => {
     try {
@@ -140,7 +141,7 @@ function buildRouter({ requireAuth, requireRole, logAudit, emitChange }) {
       const { latest } = await lastReadings(Model(), venueId, date);
       const blankCyl = (c) => ({ label: c.label, type: c.type, remainingKg: "", inUse: !!c.inUse, notes: "" });
       res.json({
-        date, venueId, wasteUnits: WASTE_UNITS, cylinderTypes: CYL_TYPES,
+        date, venueId, cylinderTypes: CYL_TYPES,
         cylinders: latest ? (latest.cylinders || []).map(blankCyl) : [],
         electricity: latest ? (latest.electricity || []).map((m) => ({ label: m.label, serviceNo: m.serviceNo || "", reading: "", previousReading: m.reading, previousDate: latest.date, meterReset: false })) : [],
         checks: DEFAULT_CHECKS.map((label) => ({ label, done: false })),
@@ -181,7 +182,7 @@ function buildRouter({ requireAuth, requireRole, logAudit, emitChange }) {
       if (cur.status !== "draft") return res.status(409).json({ error: "This checklist is submitted. Ask a manager to reopen it.", code: "LOCKED" });
       const data = await build(Model(), req.body, { venueId: cur.venueId, date: cur.date, excludeId: cur.id });
       const set = { ...data, updatedAt: new Date().toISOString(), updatedByName: req.admin.name };
-      await Model().updateOne({ id: cur.id, status: "draft" }, { $set: set });
+      await Model().updateOne({ id: cur.id, status: "draft" }, { $set: set, $unset: { foodWastage: "" } });
       audit(req, cur.id, "update", {});
       res.json(view({ ...cur, ...set }));
     } catch (err) { fail(res, err); }

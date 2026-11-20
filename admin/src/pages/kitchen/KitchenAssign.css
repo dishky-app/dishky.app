@@ -6,20 +6,6 @@
     gap: 10px;
 }
 
-.ingredient-form {
-    display: flex;
-    flex-direction: column;
-}
-
-.ingredient-form select {
-    width: 100%;
-    padding: 8px 10px;
-    font-size: 14px;
-    border-radius: 6px;
-    border: 1px solid #d1d5db;
-    background: #fff;
-}
-
 .ingredient-delete-btn {
     cursor: pointer;
 }
@@ -207,21 +193,10 @@
 /* ═══════════════════════════════════════════
    RESPONSIVE — 1080 / 992 / 768 / 578 / 480
 ═══════════════════════════════════════════ */
-@media (max-width: 1080px) {
-}
-
-@media (max-width: 992px) {
-}
 
 @media (max-width: 768px) {
 
   .benefits-grid {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 578px) {
-}
-
-@media (max-width: 480px) {
 }

@@ -76,6 +76,7 @@ const MODULES = {
   purchaseSettings: "Purchase Settings (limits, approval policy)",
   purchaseReceiving: "Goods Receiving & Quarantine",
   purchaseReturns: "Supplier Returns",
+  purchaseMemos: "Supplier Memos (debit / credit notes, disputes, complaints)",
   purchaseInvoices: "Supplier Invoices & Matching",
   purchasePayments: "Supplier Payments",
   purchaseReports: "Purchase & Cost Reports",
@@ -188,6 +189,7 @@ function defaultRows() {
     rows.push(row(r, "purchaseRfq", true, false));
     rows.push(row(r, "purchaseReceiving", true, true));
     rows.push(row(r, "purchaseReturns", true, false));
+    rows.push(row(r, "purchaseMemos", true, false));
     rows.push(row(r, "inventoryAlerts", true, false));
     rows.push(row(r, "stockAudits", true, true));
     rows.push(row(r, "supplierScorecards", true, false));
@@ -330,7 +332,7 @@ async function seedDefaultPermissions() {
   // only if missing ($setOnInsert), so a Super Admin's customised matrix is
   // never overwritten.
   try {
-    const newModules = new Set(["payments", "supportTickets", "suppliers", "inventoryItems", "inventoryStock", "stockLedger", "purchaseRequests", "purchaseApprovals", "purchaseRfq", "purchaseOrders", "purchaseSettings", "purchaseReceiving", "purchaseReturns", "purchaseInvoices", "purchasePayments", "purchaseReports", "inventoryAlerts", "stockAudits", "purchaseWhatsapp", "supplierScorecards", "trialDishes"]);
+    const newModules = new Set(["payments", "supportTickets", "suppliers", "inventoryItems", "inventoryStock", "stockLedger", "purchaseRequests", "purchaseApprovals", "purchaseRfq", "purchaseOrders", "purchaseSettings", "purchaseReceiving", "purchaseReturns", "purchaseMemos", "purchaseInvoices", "purchasePayments", "purchaseReports", "inventoryAlerts", "stockAudits", "purchaseWhatsapp", "supplierScorecards", "trialDishes"]);
     const ops = defaultRows()
       .filter((r) => newModules.has(r.module))
       .map((r) => ({

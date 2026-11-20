@@ -295,22 +295,6 @@
 }
 
 /* ── tables page ── */
-.att-tables-page {
-  min-height: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 28px 14px 40px;
-  background: var(--bg-theme);
-}
-
-.att-tables-card {
-  width: min(100%, 460px);
-  padding: 20px 18px 24px;
-  border-radius: 20px;
-  background: var(--bg-main);
-  box-shadow: var(--shadow-primary);
-}
 
 /* ── Welcome-page notice while an attender session is active ── */
 .att-notice-overlay {

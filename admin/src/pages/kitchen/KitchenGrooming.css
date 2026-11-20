@@ -294,9 +294,6 @@
   color: #dc2626;
 }
 
-@media (max-width: 768px) {
-}
-
 .kgroom-filter-label {
   font-size: 10px;
   font-weight: 700;
@@ -432,8 +429,6 @@
 /* ═══════════════════════════════════════════
    RESPONSIVE ADDENDUM — 1080 / 992 / 578 / 480
 ═══════════════════════════════════════════ */
-@media (max-width: 992px) {
-}
 
 @media (max-width: 578px) {
 
@@ -441,7 +436,4 @@
   .kgroom-table td {
     font-size: 11px;
   }
-}
-
-@media (max-width: 480px) {
 }

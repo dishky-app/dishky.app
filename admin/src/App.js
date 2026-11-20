@@ -34,6 +34,7 @@ import PurchaseOrders from "./pages/purchase/PurchaseOrders";
 import PurchaseSettings from "./pages/purchase/PurchaseSettings";
 import GoodsReceipts from "./pages/purchase/GoodsReceipts";
 import SupplierReturns from "./pages/purchase/SupplierReturns";
+import SupplierMemoDesk from "./pages/purchase/SupplierMemoDesk";
 import SupplierInvoices from "./pages/purchase/SupplierInvoices";
 import SupplierPayments from "./pages/purchase/SupplierPayments";
 import PurchaseReports from "./pages/purchase/PurchaseReports";
@@ -96,6 +97,11 @@ import StaffCareer from "./pages/staffs/StaffCareer";
 import StaffTraining from "./pages/staffs/StaffTraining";
 import Attenders from "./pages/staffs/Attenders";
 import DailyClosing from "./pages/closing/DailyClosing";
+import DailyOpening from "./pages/closing/DailyOpening";
+import ChecklistDetails from "./pages/closing/ChecklistDetails";
+import WasteManagement from "./pages/waste/WasteManagement";
+import WasteDetails from "./pages/waste/WasteDetails";
+import AllWaste from "./pages/waste/AllWaste";
 
 // KMS
 import KitchenRecipe from "./pages/kitchen/KitchenRecipe";
@@ -117,6 +123,7 @@ import ServiceSchedules from "./pages/service/ServiceSchedules";
 
 import ThemeSettings from "./ThemeSettings";
 import PageLoader from "./components/PageLoader";
+import NotFound from "./pages/NotFound";
 
 // Hard input limiter (chars + words)
 export const allowTextInput = (
@@ -445,7 +452,7 @@ function App() {
             if (ack && ack.ok && admin?.id) socket.emit("chat:register", { adminId: admin.id });
           });
         }
-      } catch (_) { /* session expired etc. — the normal 401 flow handles it */ }
+      } catch { /* session expired etc. — the normal 401 flow handles it */ }
     };
     if (socket.connected) join();
     socket.on("connect", join);
@@ -459,7 +466,6 @@ function App() {
   /* ---------------- SOCKET: real-time data-change listener ---------------- */
   useEffect(() => {
     if (!isAuthenticated) return;
-    const seenEvents = new Set();
 
     const handleDataChange = ({ resource, action, payload }) => {
       setAdminData(prev => {
@@ -784,6 +790,7 @@ function App() {
             <Route path="/purchase/orders" element={<PurchaseOrders />} />
             <Route path="/purchase/receipts" element={<GoodsReceipts />} />
             <Route path="/purchase/returns" element={<SupplierReturns />} />
+            <Route path="/purchase/memos" element={<SupplierMemoDesk />} />
             <Route path="/purchase/invoices" element={<SupplierInvoices />} />
             <Route path="/purchase/payments" element={<SupplierPayments />} />
             <Route path="/purchase/reports" element={<PurchaseReports />} />
@@ -1024,7 +1031,14 @@ function App() {
 
             <Route path="/staff-salary" element={<StaffSalary adminData={adminData} setAdminData={setAdminData} />} />
             <Route path="/staff-career" element={<StaffCareer adminData={adminData} setAdminData={setAdminData} />} />
+            <Route path="/waste" element={<Navigate to="/waste/all" replace />} />
+            <Route path="/waste/all" element={<AllWaste />} />
+            <Route path="/waste/all/:wasteId" element={<WasteDetails />} />
+            <Route path="/waste/report" element={<WasteManagement />} />
+            <Route path="/daily-opening" element={<DailyOpening />} />
+            <Route path="/daily-opening/:id" element={<ChecklistDetails kind="opening" />} />
             <Route path="/daily-closing" element={<DailyClosing />} />
+            <Route path="/daily-closing/:id" element={<ChecklistDetails kind="closing" />} />
             <Route path="/attenders" element={<Attenders />} />
             <Route path="/staff-training" element={<StaffTraining adminData={adminData} setAdminData={setAdminData} />} />
             <Route path="/staff-chat" element={<StaffChat />} />
@@ -1142,7 +1156,8 @@ function App() {
             <Route path="/memos/:memoId" element={<MemoDetails adminData={adminData} />} />
             <Route path="/bank-account" element={<BankAccount />} />
 
-            <Route path="*" element={<Navigate to="/" />} />
+            <Route path="/login" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
       </div>
@@ -1272,7 +1287,7 @@ export const getTodayKey = () => {
 // Clean formatted date (UI)
 export const getTodayFormatted = () => {
   const d = new Date();
-  return `${String(d.getDate()).padStart(2, "0")} ${d.toLocaleString("default", { month: "long" })} ${d.getFullYear()}`;
+  return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
 };
 
 // Full readable date (optional)

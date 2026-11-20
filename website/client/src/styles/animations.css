@@ -3,9 +3,6 @@
    ========================================================================== */
 
 /* Animate only compositor-friendly properties on things that move. */
-.will-transform {
-  will-change: transform, opacity;
-}
 
 /* Reduced motion (spec §16): nothing may depend on animation to be usable. */
 @media (prefers-reduced-motion: reduce) {
@@ -20,14 +17,6 @@
 }
 
 /* Menu panel entrance (used by the mobile nav) */
-@keyframes dishky-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
 /* Admin showcase: the active tab's hairline fills, and its animationend
    advances to the next problem. */
@@ -83,7 +72,6 @@
 @keyframes dk-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(243.0,55.0,22.0,.55); } 100% { box-shadow: 0 0 0 14px rgba(243.0,55.0,22.0,0); } }
 .dk-ping { animation: dk-pulse-ring 1.8s ease-out infinite; }
 @keyframes dk-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.dk-bob { animation: dk-bob 5s ease-in-out infinite; }
 @keyframes dk-shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 .dk-shimmer { background-size: 200% 100%; animation: dk-shimmer 3s linear infinite; }
 @keyframes dk-dash { to { stroke-dashoffset: -24; } }

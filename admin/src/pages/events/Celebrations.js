@@ -156,7 +156,7 @@ const Celebrations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const [showCreate, setShowCreate] = useState(false);
+  const [, setShowCreate] = useState(false);
   const createModal = useAnimatedModal("celebrations-create");
   const cancelPopup = usePopupAnimation({
     duration: MODAL_ANIM_EXIT_DURATION,
@@ -212,7 +212,6 @@ const Celebrations = ({ adminData, setAdminData, filters, patchFilters, onResetF
     return d;
   }, [data, filterFromDate, filterToDate, filterTypes, filterStatuses, search]);
 
-  const today = todayStr();
   const pendingCount = filteredData.filter(r => (r.status || "pending") === "pending").length;
   const confirmedCount = filteredData.filter(r => r.status === "confirmed").length;
   const completedCount = filteredData.filter(r => r.status === "completed").length;

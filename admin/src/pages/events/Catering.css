@@ -318,15 +318,10 @@
 /* ═══════════════════════════════════════════
    RESPONSIVE ADDENDUM — 1080 / 992 / 768 / 578 / 480
 ═══════════════════════════════════════════ */
-@media (max-width: 992px) {
-}
 
 @media (max-width: 768px) {
 
   .ae-addr-grid {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 578px) {
 }

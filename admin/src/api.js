@@ -1,6 +1,7 @@
 import axios from "axios";
 import { getVenueIdForRequest } from "./venueStore";
 import { getRestaurant } from "./tenant";
+import socket from "./socket";
 import { confirmInfoFor, getConfirmHandler, recentlyConfirmed } from "./confirmGate";
 
 // In production, calls go through the /api/* rewrite defined in
@@ -48,6 +49,53 @@ const api = axios.create({
 // (either in params or in the request body) — an explicit value always
 // wins over this automatic one.
 const WRITE_METHODS = new Set(["post", "put", "patch", "delete"]);
+
+// ---- Load-once GET cache -------------------------------------------------
+// A page's data is fetched the first time it's opened and reused when the person
+// comes back to it, instead of re-downloading on every navigation. The cache is
+// dropped whenever anything changes: any write (post/put/patch/delete), any
+// realtime `data-change` event from the server, a login/logout, or after
+// CACHE_MAX_AGE_MS as a safety net. Pass `{ fresh: true }` to a GET to bypass it.
+const CACHE_MAX_AGE_MS = 10 * 60 * 1000;
+const NO_CACHE_URLS = ["/staff-auth", "/chat", "/notification", "/read", "Activity", "/export", "/download", "/print", "/otp"];
+const getCache = new Map(); // key -> { at, promise }
+export function clearApiCache() { getCache.clear(); }
+
+const baseAdapter = axios.getAdapter(api.defaults.adapter);
+const cacheKey = (config) => {
+  try {
+    return JSON.stringify([getRestaurant() || "", getVenueIdForRequest() || "", config.baseURL || "", config.url, config.params || null]);
+  } catch { return null; }
+};
+api.defaults.adapter = async (config) => {
+  const isGet = (config.method || "get").toLowerCase() === "get";
+  const cacheable = isGet && !config.fresh && !config.signal && (!config.responseType || config.responseType === "json")
+    && !NO_CACHE_URLS.some((p) => (config.url || "").includes(p));
+  if (!cacheable) return baseAdapter(config);
+  const key = cacheKey(config);
+  if (!key) return baseAdapter(config);
+  const hit = getCache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MAX_AGE_MS) {
+    const res = await hit.promise;
+    return { ...res, config, data: typeof structuredClone === "function" ? structuredClone(res.data) : res.data };
+  }
+  const entry = { at: Date.now(), promise: null };
+  entry.promise = baseAdapter(config);
+  getCache.set(key, entry);
+  try {
+    const res = await entry.promise;
+    return { ...res, config, data: typeof structuredClone === "function" ? structuredClone(res.data) : res.data };
+  } catch (e) {
+    if (getCache.get(key) === entry) getCache.delete(key);
+    throw e;
+  }
+};
+// Registered at load, so it runs before any page's own `data-change` listener (they refetch after this).
+socket.on("data-change", clearApiCache);
+api.interceptors.response.use(
+  (response) => { if (WRITE_METHODS.has((response.config?.method || "").toLowerCase())) clearApiCache(); return response; },
+  (error) => { if (WRITE_METHODS.has((error.config?.method || "").toLowerCase())) clearApiCache(); return Promise.reject(error); }
+);
 
 // Every request names its restaurant. The server cross-checks this against the
 // signed-in session (a mismatch is rejected), so it can't be used to reach

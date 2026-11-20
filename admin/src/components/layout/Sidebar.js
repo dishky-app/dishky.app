@@ -68,7 +68,22 @@ const BASE_MENU = [
   { label: "Offers", path: "/offers", icon: offersIcon, module: "offers", cardKey: "offers" },
   { label: "Combo", path: "/combo-offers", icon: comboIcon, module: "combo_offers", cardKey: "combo" },
   { label: "Favourites", path: "/favourites", icon: favouritesIcon, module: "favourites" },
-  { label: "Daily Closing", path: "/daily-closing", icon: memosIcon },
+  {
+    label: "Checklist",
+    icon: memosIcon,
+    children: [
+      { label: "Daily Opening", path: "/daily-opening", icon: memosIcon },
+      { label: "Daily Closing", path: "/daily-closing", icon: memosIcon },
+    ],
+  },
+  {
+    label: "Waste Management",
+    icon: stocksIcon,
+    children: [
+      { label: "All Waste", path: "/waste/all", icon: stocksIcon },
+      { label: "Report", path: "/waste/report", icon: stocksIcon },
+    ],
+  },
   {
     label: "Purchase",
     icon: ordersIcon,
@@ -77,6 +92,7 @@ const BASE_MENU = [
       { label: "Purchase Orders", path: "/purchase/orders", icon: ordersIcon, module: "purchaseOrders" },
       { label: "Goods Receipts", path: "/purchase/receipts", icon: stocksIcon, module: "purchaseReceiving" },
       { label: "Supplier Returns", path: "/purchase/returns", icon: stocksIcon, module: "purchaseReturns" },
+      { label: "Supplier Memos", path: "/purchase/memos", icon: ordersIcon, module: "purchaseMemos" },
       { label: "Supplier Invoices", path: "/purchase/invoices", icon: paymentsIcon, module: "purchaseInvoices" },
       { label: "Supplier Payments", path: "/purchase/payments", icon: paymentsIcon, module: "purchasePayments" },
       { label: "Credit Accounts", path: "/purchase/credit", icon: paymentsIcon, module: "purchasePayments" },

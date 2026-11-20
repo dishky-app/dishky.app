@@ -4,6 +4,7 @@
  * quantities come from the stock balances and are read-only.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import PageLoader from "../../components/PageLoader";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useVenue } from "../../context/VenueContext";
@@ -62,7 +63,7 @@ export default function ItemBatches({ item }) {
             <table className="data-table">
               <thead><tr><th>Batch no.</th><th>Received</th><th>Supplier / receipt</th><th className="inv-num">Received</th><th className="inv-num">On hand</th><th className="inv-num">Unit cost</th><th>Mfg</th><th>Expiry</th><th>Lot / storage / grade</th><th /></tr></thead>
               <tbody>
-                {state.loading ? <tr><td colSpan={10}>Loading…</td></tr> : state.rows.length === 0 ? <tr><td colSpan={10}>No stock or purchases of this item yet. Batches appear when goods are received.</td></tr> : state.rows.map((b) => (
+                {state.loading ? <tr><td colSpan={10}><PageLoader page label="Loading batches…" /></td></tr> : state.rows.length === 0 ? <tr><td colSpan={10}>No stock or purchases of this item yet. Batches appear when goods are received.</td></tr> : state.rows.map((b) => (
                   <tr key={b.id}>
                     <td><b>{b.batchNo || "(no batch)"}</b>{b.source === "stock" && !b.persisted && <div className="inv-muted">opening / older stock</div>}</td>
                     <td>{b.receivedDate ? dateShort(b.receivedDate) : "—"}</td>

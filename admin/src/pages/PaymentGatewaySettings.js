@@ -13,6 +13,7 @@ const PaymentGatewaySettings = () => {
   const [keyId, setKeyId] = useState("");
   const [keySecret, setKeySecret] = useState("");
   const [webhookSecret, setWebhookSecret] = useState("");
+  const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -26,15 +27,17 @@ const PaymentGatewaySettings = () => {
     e.preventDefault();
     if (!keyId.trim()) { toast.error("Enter the Razorpay Key ID."); return; }
     if (!info.hasKeySecret && !keySecret) { toast.error("Enter the Razorpay Key secret."); return; }
+    if (!password) { toast.error("Enter your password to confirm."); return; }
     setSaving(true);
     try {
-      const body = { keyId: keyId.trim() };
+      const body = { keyId: keyId.trim(), currentPassword: password };
       if (keySecret) body.keySecret = keySecret;
       if (webhookSecret) body.webhookSecret = webhookSecret;
       const res = await api.put("/payments/gateway", body);
       setInfo((prev) => ({ ...prev, ...res.data }));
       setKeySecret("");
       setWebhookSecret("");
+      setPassword("");
       setOpen(false);
       toast.success("Payment gateway saved.");
     } catch (err) {
@@ -65,12 +68,14 @@ const PaymentGatewaySettings = () => {
       {open && (
         <form className="pg-form" onSubmit={save} noValidate>
           <div className="mat">
-            <input className="mat-input" placeholder=" " value={keyId} onChange={(e) => setKeyId(e.target.value)} required autoComplete="off" />
+            <input className="mat-input" name="razorpay-key-id" placeholder=" " value={keyId} onChange={(e) => setKeyId(e.target.value)} required autoComplete="off" data-lpignore="true" data-1p-ignore="true" />
             <label className="mat-label">Key ID<span className="rf-req">*</span></label>
             <span className="mat-bar" />
           </div>
           <AuthPasswordField label="Key secret" value={keySecret} onChange={(e) => setKeySecret(e.target.value)} required={!info.hasKeySecret} autoComplete="new-password" />
           <AuthPasswordField label="Webhook secret" value={webhookSecret} onChange={(e) => setWebhookSecret(e.target.value)} required={false} autoComplete="new-password" />
+          <input className="pg-decoy" type="text" name="username" autoComplete="username" tabIndex={-1} aria-hidden="true" readOnly />
+          <AuthPasswordField label="Your password (to confirm)" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
           {info.hasKeySecret && <p className="pg-hint">Leave a secret blank to keep the saved one.</p>}
           {info.webhookUrl && (
             <p className="pg-hint">In Razorpay → Webhooks, add <code>{info.webhookUrl}</code> for the <em>payment.captured</em> event.</p>

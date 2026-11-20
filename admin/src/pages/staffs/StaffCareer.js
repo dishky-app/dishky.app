@@ -50,7 +50,7 @@ export default function StaffCareer() {
   const { roleTitles: jobRoles } = useRoleTitles();
   const [jobs, setJobs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const addJobModal = useAnimatedModal("staffCareer-add");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [selected, setSelected] = useState(null);

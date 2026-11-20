@@ -17,7 +17,7 @@ import { toTitleCase } from "../../utils/nameCase";
  */
 const TABLE_RE = /^[A-Za-z0-9-]{1,12}$/;
 
-const AttenderTables = ({ attenderCtl, foodData, handleNavigate }) => {
+const AttenderTables = ({ attenderCtl, foodData, handleNavigate, skeleton = false }) => {
   const { attender, tabs, activeTabId, itemCounts, addTab, switchTab, closeTab, logout } = attenderCtl;
   const [tableNo, setTableNo] = useState("");
   const [guest, setGuest] = useState("");
@@ -180,7 +180,7 @@ const AttenderTables = ({ attenderCtl, foodData, handleNavigate }) => {
         </div>
 
         <div className="at-col">
-          <AttenderBills tabs={tabs} onAddMore={addMore} />
+          <AttenderBills tabs={tabs} onAddMore={addMore} skeleton={skeleton} />
         </div>
         </div>
       </div>

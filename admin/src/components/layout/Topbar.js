@@ -315,7 +315,7 @@ const Topbar = ({ admin, adminData = {}, setAdminData }) => {
   };
   const profilePopup = usePopupAnimation();
   const phonePopup = usePopupAnimation();
-  const [showChat, setShowChat] = useState(false);
+  const [, setShowChat] = useState(false);
   // Tracks a failed <img> load for admin.photo so a broken/stale photo
   // URL falls back to the initials avatar instead of rendering a
   // broken-image icon. Reset whenever the photo URL itself changes.
@@ -1041,7 +1041,7 @@ const Topbar = ({ admin, adminData = {}, setAdminData }) => {
       {/* ── CHIP TOOLTIP PORTAL — renders outside topbar to escape overflow clipping ── */}
       {tooltipState && createPortal(
         (() => {
-          const { chip: tc, meta: tm, ms: tms, isPast: tip, hh: thh, mm: tmm,
+          const { chip: tc, meta: tm, isPast: tip, hh: thh, mm: tmm,
             phone: tphone, guests: tguests, status: tstatus,
             note: tnote, venue: tvenue, occasion: tocc, rect } = tooltipState;
           const left = rect.left + rect.width / 2;

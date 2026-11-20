@@ -37,14 +37,18 @@
 .td-attempt { color: #6b7280; font-size: 12px; }
 .td-status-now { margin-bottom: 12px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-/* ── Overview (uses Payments.css .pay-kpi-row / .pay-kpi) ───── */
+/* ── Overview (uses EvtCommon.css .evt-kpi-row / .evt-kpi, same as Reservations) ───── */
+.td-kpi-row { margin-bottom: 12px; }
+.td-filters .filter-bar { margin-bottom: 14px; }
+.td-filters .filter-groups { align-items: center; gap: 8px 16px; }
+.td-filters .mat-select { margin: 0; flex: 0 0 170px; max-width: 170px; }
+.td-filters .ae-clear-filter { margin-left: auto; }
 .td-kpi { cursor: pointer; transition: transform .15s ease; }
 .td-kpi:hover { transform: translateY(-1px); }
 .td-kpi-active { outline: 2px solid rgba(67, 56, 202, .45); }
 
 /* ── Table ──────────────────────────────────────────────────── */
 .td-name-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.td-noimg { color: #9ca3af; }
 .td-actions { white-space: nowrap; }
 .td-actions > * { margin-right: 6px; }
 .td-mini-table { max-height: 320px; }

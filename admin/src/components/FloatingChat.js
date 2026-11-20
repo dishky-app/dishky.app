@@ -34,7 +34,7 @@ function dayLabel(d) {
   const yest = new Date(); yest.setDate(today.getDate() - 1);
   if (dayKey(x) === dayKey(today)) return "Today";
   if (dayKey(x) === dayKey(yest)) return "Yesterday";
-  return x.toLocaleDateString(undefined, { dateStyle: "medium" });
+  return `${String(x.getDate()).padStart(2, "0")}-${String(x.getMonth() + 1).padStart(2, "0")}-${x.getFullYear()}`;
 }
 const initialOf = (s) => (String(s || "?").trim().charAt(0) || "?").toUpperCase();
 

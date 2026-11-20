@@ -12,6 +12,8 @@ import { useToast } from "../components/Usetoast";
 import closeIcon from "../assets/icons/close.png";
 import { handleImgFallback } from "../App";
 import cartIcon from "../assets/icons/cart.png";
+import { useAfterLoader } from "../components/Skeleton";
+import "../components/Skeleton.css";
 
 /* ─── Animations ──────────────────────────────────────────── */
 const pageVariant = {
@@ -247,7 +249,7 @@ const GroupNode = ({ item, type, slotIndex, onClick }) => (
 );
 
 /* ─── FoodList-style swipeable reel for the active phase ─────── */
-const ComboReel = ({ items, angle, type, slotIndex, onSelect }) => {
+const ComboReel = ({ items, angle, type, slotIndex, onSelect, instant = false }) => {
   const [renderIndex, setRenderIndex] = useState(0);
   const [direction, setDirection] = useState(null); // 'next' | 'prev' | null
   const startX = useRef(0);
@@ -341,7 +343,7 @@ const ComboReel = ({ items, angle, type, slotIndex, onSelect }) => {
         <AnimatePresence mode="wait">
           <motion.div
             key={active.id}
-            initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+            initial={instant ? false : { opacity: 0, y: 14, filter: "blur(6px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -14, filter: "blur(6px)" }}
             transition={REEL_DETAILS_SPRING}
@@ -418,7 +420,7 @@ const ComboReel = ({ items, angle, type, slotIndex, onSelect }) => {
               key={item.id}
               className={`combo-reel-image-wrapper${isEdge ? " combo-reel-image-wrapper--hidden" : ""}`}
               aria-hidden={isEdge ? "true" : undefined}
-              initial={{ x: t.x, y: t.y, rotate: t.rotate, scale: t.scale * 0.9, opacity: 0 }}
+              initial={instant ? false : { x: t.x, y: t.y, rotate: t.rotate, scale: t.scale * 0.9, opacity: 0 }}
               animate={{
                 x: arc ? arc.x : t.x,
                 y: arc ? arc.y : t.y,
@@ -614,6 +616,43 @@ const AddedConfirmation = ({ comboTitle, discountedPrice, onDone }) => (
   </motion.div>
 );
 
+/* ─── Skeleton (stencil) — same markup / classes as the real page ─── */
+const SK_REEL = ["a", "b", "c"].map((k) => ({
+  id: `sk-${k}`, name: "Dish name here", price: 120, description: "Short dish description goes here",
+  image: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+}));
+export const ComboStencil = ({ showFavourites = false }) => (
+  <div className="no-padding sk-real" role="status" aria-busy="true">
+    <div style={{ flexWrap: "wrap" }} className="pl-header">
+      <button type="button" className="back-button" aria-label="Back" />
+      <div className="combo-phase-label">Swipe up or down to browse, pick a dish</div>
+      <div className="combo-size-pills">
+        {["Dishes", "Desserts", "Beverages"].map((l) => (
+          <Button3D key={l} className="chip combo-section-pill" disabled>{l}</Button3D>
+        ))}
+      </div>
+      <div className="combo-topbar-actions">
+        {showFavourites && <Button3D className="btn-3d white">Favourites</Button3D>}
+        <Button3D className="btn-3d white sq-padding combo-icon-btn" aria-label="View your combo">
+          <img src={cartIcon} alt="" />
+        </Button3D>
+      </div>
+    </div>
+    <div className="pl-body">
+      <div className="combo-size-row">
+        <div className="combo-size-pills">
+          {["Pizza", "Burger", "Sandwich"].map((l) => (
+            <Button3D key={l} className="chip" style={{ marginTop: "10px", marginBottom: "10px" }}>{l}</Button3D>
+          ))}
+        </div>
+      </div>
+      <div style={{ width: "100%" }}>
+        <ComboReel items={SK_REEL} angle={90} type="dish" slotIndex={0} onSelect={() => { }} instant />
+      </div>
+    </div>
+  </div>
+);
+
 /* ─── Main Component ──────────────────────────────────────── */
 const ComboPage = ({ foodData, addToBag, updateBagItem, handleBack, handleHome, currentUser, setCurrentUser }) => {
   const location = useLocation();
@@ -637,12 +676,15 @@ const ComboPage = ({ foodData, addToBag, updateBagItem, handleBack, handleHome, 
      Fetched + kept live the same way as sectionConfig, so an admin
      adding/editing/deleting an offer reflects here without a reload. ── */
   const [comboOffers, setComboOffers] = useState([]);
+  const [cfgLoaded, setCfgLoaded] = useState(false);
+  useAfterLoader(!cfgLoaded);
 
   useEffect(() => {
     const fetchSectionConfig = () => {
       api.get("/combo-section-config/public")
         .then(res => setSectionConfig(res.data || { sections: [] }))
-        .catch(() => setSectionConfig({ sections: [] }));
+        .catch(() => setSectionConfig({ sections: [] }))
+        .finally(() => setCfgLoaded(true));
     };
     const fetchComboOffers = () => {
       api.get("/combo-offers/public")
@@ -1080,6 +1122,8 @@ const ComboPage = ({ foodData, addToBag, updateBagItem, handleBack, handleHome, 
 
   const phaseSlotIndex = phaseTypeKey ? sectionKeys.indexOf(phaseTypeKey) : 0;
   const phaseLabel = phaseTypeKey ? slotLabels[phaseTypeKey] : null;
+
+  if (!cfgLoaded) return <ComboStencil showFavourites={!!currentUser && currentUser.id !== "guest"} />;
 
   return (
     <motion.div className="no-padding" variants={pageVariant} initial="hidden" animate="show">

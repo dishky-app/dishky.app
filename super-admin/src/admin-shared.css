@@ -244,27 +244,10 @@
 }
 
 /* ── Trailing dots on the full-page label ─────── */
-.pl-dots span {
-  display: inline-block;
-  opacity: 0;
-  color: #c9832f;
-  animation: pl-dot-blink 1.4s infinite;
-}
-
-.pl-dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
 
 
 /* Dashboard.css — neo-card / kpi-card / chart-card */
 /* ── Neumorphic card base (shared within Dashboard) ── */
-.neo-card {
-  background-color: #e5e7eb;
-  box-shadow:
-    -5px -5px 12px white,
-    5px 5px 12px rgb(153, 161, 175),
-    inset -10px -10px 20px rgb(209, 213, 220);
-}
 /* ── KPI cards ── */
 .kpi-card {
   padding: 16px;
@@ -286,14 +269,6 @@
 .kpi-card h3 {
   font-size: 22px;
   margin: 0;
-}
-
-.kpi-card.positive h3 {
-  color: #1dd1a1;
-}
-
-.kpi-card.negative h3 {
-  color: #ee5253;
 }
 /* ── Main chart layout ── */
 .dashboard-kpis {

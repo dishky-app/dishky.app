@@ -7,6 +7,7 @@
  * unchanged so nothing is lost.
  */
 import React, { useEffect, useState } from "react";
+import PageLoader from "../../components/PageLoader";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../useToast";
@@ -53,7 +54,7 @@ export default function PurchaseSettings() {
   };
 
   if (error) return <div className="inner-page inv-page"><PageHead title="Purchase settings" /><div className="inv-error" role="alert">{error}</div></div>;
-  if (!p || !a) return <div className="inner-page inv-page"><PageHead title="Purchase settings" /><div className="inv-muted">Loading…</div></div>;
+  if (!p || !a) return <div className="inner-page inv-page"><PageHead title="Purchase settings" /><PageLoader page label="Loading settings…" /></div>;
 
   const off = !canWrite;
   return (

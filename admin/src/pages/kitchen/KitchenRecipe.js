@@ -34,7 +34,7 @@ export default function KitchenRecipe({ adminData, setAdminData }) {
   const { toast } = useToast();
   const [selected, setSelected] = useState(null);
   const recipeDetailModal = useAnimatedModal("kitchenRecipe-detail");
-  const [showForm, setShowForm] = useState(false);
+  const [, setShowForm] = useState(false);
   const addRecipeModal = useAnimatedModal("kitchenRecipe-add");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);

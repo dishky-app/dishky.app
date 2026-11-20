@@ -8,7 +8,7 @@ import HomeButton from "./shared/HomeButton";
 import ModalTransition from "./shared/ModalTransition";
 import "./shared/ModalTransition.css";
 import Button3D from "./shared/Button3D";
-import PageLoader from "../components/PageLoader";
+import { EventsGridStencil, useAfterLoader } from "../components/Skeleton";
 import { fmtDate as fmtDateNumeric } from "../utils/dateUtils";
 import { useScrollHeader } from "./shared/useScrollHeader";
 import AttendeeFields from "./shared/AttendeeFields";
@@ -456,7 +456,7 @@ const Carousel = ({ images, title }) => {
 const ZERO_ATTENDEES = { male: 0, female: 0, third: 0, kids: 0, seniors: 0, physicallyChallenged: 0 };
 
 // ─── Main ────────────────────────────────────────────────────────────────────
-const EventsPage = ({ handleBack, handleHome, currentUser }) => {
+const EventsPage = ({ handleBack, handleHome, currentUser, skeleton = false }) => {
   const { toast } = useToast();
   const { headerRef, scrolled } = useScrollHeader();
   const [events, setEvents] = useState([]);
@@ -464,6 +464,7 @@ const EventsPage = ({ handleBack, handleHome, currentUser }) => {
   const [myBookings, setMyBookings] = useState([]);
   const [allDishes, setAllDishes] = useState([]);
   const [loading, setLoading] = useState(true);
+  useAfterLoader(loading);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showEnroll, setShowEnroll] = useState(false);
   const [filterType, setFilterType] = useState("all");
@@ -492,6 +493,7 @@ const EventsPage = ({ handleBack, handleHome, currentUser }) => {
   const currentUserId = currentUser?.id || null;
 
   useEffect(() => {
+    if (skeleton) return; // full-screen route stencil: render only, no fetch
     const fetch_ = async () => {
       try {
         const res = await api.get("/events");
@@ -503,10 +505,12 @@ const EventsPage = ({ handleBack, handleHome, currentUser }) => {
   }, []);
 
   useEffect(() => {
+    if (skeleton) return;
     api.get("/eventBookings").then(r => setAllBookings(r.data || [])).catch(() => { });
   }, []);
 
   useEffect(() => {
+    if (skeleton) return;
     api.get("/categories").then(r => {
       const list = [];
       (r.data || []).forEach(cat => {
@@ -688,7 +692,7 @@ const EventsPage = ({ handleBack, handleHome, currentUser }) => {
 
       {/* Events Grid */}
       {loading ? (
-        <PageLoader inline label="Loading events" />
+        <EventsGridStencil />
       ) : filteredEvents.length === 0 ? (
         <div className="ep-empty">
           <p>No events right now.</p>

@@ -1,11 +1,5 @@
 
 
-@keyframes att-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .att-table {
   width: max-content;
   border-collapse: separate;
@@ -33,8 +27,6 @@
   white-space: nowrap;
   min-width: 52px;
 }
-
-.att-date-th {}
 
 .att-date-head {
   display: flex;
@@ -281,9 +273,6 @@
   transform: rotate(45deg);
 }
 
-@media (max-width: 768px) {
-}
-
 /* ── Header sections ── */
 .att-header-left {
   display: flex;
@@ -294,7 +283,6 @@
 
 /* ── Table scroll wrapper ── */
 .att-scroll-wrap {
-  background: #e9e9e9;
   border-radius: 16px;
   padding: 0 10px 10px;
 
@@ -590,11 +578,6 @@ thead .att-name-th {
 /* ═══════════════════════════════════════════
    RESPONSIVE ADDENDUM — 1080 / 992 / 578 / 480
 ═══════════════════════════════════════════ */
-@media (max-width: 1080px) {
-}
-
-@media (max-width: 992px) {
-}
 
 @media (max-width: 578px) {
 
@@ -603,7 +586,4 @@ thead .att-name-th {
     min-width: 42px;
     padding: 6px 6px 4px;
   }
-}
-
-@media (max-width: 480px) {
 }

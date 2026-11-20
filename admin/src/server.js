@@ -43,7 +43,7 @@ const formatAmountRow = (label, amount) =>
   padRight(label, LINE_WIDTH - 8) + padLeft(money(amount), 8);
 
 // Same as formatAmountRow, but for the final TOTAL line — printed as a
-// rounded whole-rupee amount rather than with paise, matching the QR
+// rounded whole-rupee amount rather than with decimals, matching the QR
 // and on-screen total.
 const formatTotalRow = (label, amount) =>
   padRight(label, LINE_WIDTH - 8) + padLeft(wholeRupees(amount), 8);
@@ -81,7 +81,7 @@ function openPrinter(res, cb) {
       cb(printer, device);
     } catch (ex) {
       console.error("❌ Print job error:", ex.message);
-      try { device.close(); } catch (_) { }
+      try { device.close(); } catch { }
       res.status(500).json({ success: false, error: ex.message });
     }
   });

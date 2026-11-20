@@ -32,7 +32,7 @@ const Offers = ({ adminData, setAdminData }) => {
   // ── Hooks
 
   const { toast } = useToast();
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const offerModal = useAnimatedModal("offers-add");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [formErrors, setFormErrors] = useState({});

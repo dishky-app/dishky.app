@@ -101,6 +101,9 @@ const CustomDropdown = ({
       : selected
     : "";
 
+  // nothing chosen yet: "Select status", "Select venue" … (from the label), otherwise the placeholder
+  const emptyText = label ? `Select ${String(label).replace(/^select\s+/i, "").toLowerCase()}` : placeholder || "Select…";
+
   const wrapperCls = [
     "mat-select",
     value !== "" && value !== null && value !== undefined ? "has-value" : "",
@@ -119,21 +122,16 @@ const CustomDropdown = ({
 
   return (
     <div className={wrapperCls} ref={ref}>
-      {label && (
-        <label className={`mat-label${hasError ? " mat-label-error" : ""}`}>
-          {label}
-          {required && <span className="rf-req">*</span>}
-        </label>
-      )}
-
       <div className="dishes-dropdown-wrapper">
         <button
           type="button"
-          className="dishes-status-dropdown"
+          className={`dishes-status-dropdown${displayLabel ? "" : " dishes-placeholder"}`}
           onClick={handleToggle}
           disabled={disabled}
+          aria-label={label || undefined}
         >
-          {displayLabel || ""}
+          <span className="dishes-dd-text">{displayLabel || emptyText}</span>
+          {required && !displayLabel && <span className="rf-req" aria-hidden="true">*</span>}
         </button>
 
         {open && createPortal(
@@ -181,7 +179,6 @@ const CustomDropdown = ({
         )}
       </div>
 
-      <span className={`mat-bar${hasError ? " mat-bar-error" : ""}`} />
     </div>
   );
 };

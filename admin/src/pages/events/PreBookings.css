@@ -187,40 +187,6 @@
   border-bottom: none;
 }
 
-@keyframes preResFade {
-  from {
-    opacity: 0;
-    transform: translateY(-6px)
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0)
-  }
-}
-
-@keyframes preModalBgFade {
-  from {
-    opacity: 0
-  }
-
-  to {
-    opacity: 1
-  }
-}
-
-@keyframes preModalSlide {
-  from {
-    opacity: 0;
-    transform: translateY(16px)
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0)
-  }
-}
-
 /* Modal rows / groups */
 .evt-pre-modal-row {
   display: flex;

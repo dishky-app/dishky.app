@@ -79,12 +79,6 @@
   display: inline-block;
   font-weight: 600;
 }
-
-@media screen and (max-width: 992px) {
-}
-
-@media screen and (max-width: 578px) {
-}
 /* =============================================
    FAV-EMPTY — shared "nothing here" state used by
    FavouriteCategories, FavouriteDishList,

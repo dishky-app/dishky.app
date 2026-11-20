@@ -454,7 +454,7 @@ const ThemeSettings = () => {
   // in the same /theme singleton doc, as a plain array. Built-in PRESETS
   // above stay hardcoded and immutable; only these can be added/edited/deleted.
   const [customPresets, setCustomPresets] = useState([]);
-  const [showPresetModal, setShowPresetModal] = useState(false);
+  const [, setShowPresetModal] = useState(false);
   const presetModal = useAnimatedModal("theme-presetAddEdit");
   const [editingPresetId, setEditingPresetId] = useState(null); // null = creating
   const [presetForm, setPresetForm] = useState({ name: "", color: { h: 0, s: 80, l: 50, a: 1 } });

@@ -5,7 +5,7 @@ import { Routes, Route, useNavigate, useLocation, Navigate } from "react-router-
 import { AnimatePresence, motion, LayoutGroup } from "framer-motion";
 import api from "./api";
 import socket from "./socket";
-import tenant, { resolved } from "./tenant";
+import tenant, { resolved, parseTenantPath } from "./tenant";
 
 // ─── Page Components ───────────────────────────────────────────────────────
 import Welcome from "./pages/Welcome";
@@ -20,6 +20,7 @@ import FoodItem from "./pages/FoodItem";
 import IngredientDetail from "./pages/IngredientDetail";
 import ThankYou from "./pages/ThankYou";
 import FloatingBag from "./pages/FloatingBag";
+import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
 import MobileFooterNav from "./pages/MobileFooterNav";
 
@@ -49,7 +50,8 @@ import PreBooking from "./pages/PreBooking";
 import CateringForm from "./pages/CateringForm";
 
 // ─── Shared Components ───────────────────────────────────────────────────────
-import PageLoader from "./components/PageLoader";
+import { SkeletonRoute } from "./components/RouteSkeleton";
+import { suppressEnterAnimations } from "./components/Skeleton";
 import { useToast } from "./components/Usetoast";
 
 // ─── Assets ─────────────────────────────────────────────────────────────────
@@ -130,6 +132,36 @@ function App() {
   const [categoryCards, setCategoryCards] = useState(null);
 
   const bellVibrateRef = useRef(null);
+
+  // Whether a loader (skeleton) is on screen — only then does the hand-over to
+  // the real page suppress entrance animations. The Welcome page ("/") needs no
+  // server data, so it is never covered by a loader and keeps its own animation.
+  const loaderShownRef = useRef(false);
+  loaderShownRef.current = initialLoading && location.pathname !== "/";
+
+  // The tenant (restaurant / venue / table) is read from the URL once per page
+  // load. If the address bar moves to another table — back/forward, bfcache,
+  // an edited link — the page would keep the OLD table in the bag sheet, the
+  // bell and orders. Reload so everything is resolved for the URL actually shown.
+  useEffect(() => {
+    const check = () => {
+      const live = parseTenantPath(window.location.pathname);
+      if (
+        live.restaurant !== tenant.restaurant ||
+        live.venue !== tenant.venue ||
+        (live.table || null) !== (tenant.table || null)
+      ) {
+        window.location.reload();
+      }
+    };
+    check();
+    window.addEventListener("pageshow", check);
+    window.addEventListener("popstate", check);
+    return () => {
+      window.removeEventListener("pageshow", check);
+      window.removeEventListener("popstate", check);
+    };
+  }, [location.pathname]);
 
   const isExpandedPage = location.pathname.includes("/expanded");
   const isAuthenticatedUser = Boolean(currentUser?.id);
@@ -219,6 +251,7 @@ function App() {
         orders: ordersRes.data || [],
       }));
       setConnectionError(false);
+      if (loaderShownRef.current) suppressEnterAnimations(1200); // loader → page: no entrance animation
       setInitialLoading(false);
     } catch (err) {
       console.error("Failed to load menu", err);
@@ -554,11 +587,16 @@ function App() {
   };
 
   // ─── Render ───────────────────────────────────────────────────────────────
-  if (initialLoading) {
+  // "/" (Welcome) needs no server data, so it renders immediately instead of
+  // behind a loader — no grey flash, and its own animation is never restarted.
+  if (initialLoading && location.pathname !== "/") {
     return (
       <div className="App">
-        <PageLoader
+        <SkeletonRoute
+          path={location.pathname}
+          loggedIn={!!localStorage.getItem("userId")}
           label={connectionError ? "Reconnecting to the server" : "Connecting to the server"}
+          showLabel={connectionError}
         />
       </div>
     );
@@ -576,7 +614,8 @@ function App() {
             decreaseQty={decreaseQty}
             isOpen={isBagOpen}
             setIsOpen={setIsBagOpen}
-            attenderTab={attenderCtl.isAttender ? attenderCtl.activeTab : null}
+            attenderTab={attenderCtl.isAttender && !isAuthenticatedUser ? attenderCtl.activeTab : null}
+            isAttender={attenderCtl.isAttender && !isAuthenticatedUser}
             onAttenderExpired={handleAttenderExpired}
           />
         )}
@@ -750,6 +789,9 @@ function App() {
             <Route path="/events/celebration" element={isEventsEnabled ? <motion.div {...motionProps}><CelebrationForm bag={bag} setBag={setBag} handleBack={handleBack} handleHome={handleHome} navigateToCatering={() => handleNavigate("/events/catering")} /></motion.div> : <Navigate to="/categories" replace />} />
             <Route path="/events/prebooking" element={isEventsEnabled ? <motion.div {...motionProps}><PreBooking bag={bag} setBag={setBag} handleBack={handleBack} handleHome={handleHome} /></motion.div> : <Navigate to="/categories" replace />} />
             <Route path="/events/catering" element={isEventsEnabled ? <motion.div {...motionProps}><CateringForm bag={bag} setBag={setBag} handleBack={handleBack} handleHome={handleHome} /></motion.div> : <Navigate to="/categories" replace />} />
+
+            {/* 404 — any in-app URL that matches no route above */}
+            <Route path="*" element={<motion.div {...motionProps}><NotFound handleBack={handleBack} handleHome={handleHome} /></motion.div>} />
 
           </Routes>
         </AnimatePresence>

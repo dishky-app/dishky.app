@@ -22,8 +22,9 @@
 .ctp-trigger {
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    height: 38px;
+    height: 40px;
     padding: 0 16px;
     border: 1.5px solid #e0e0e0;
     background: #f9f9f9;
@@ -40,7 +41,7 @@
 .ctp-trigger:hover:not(.ctp-disabled) {
     border-color: var(--color-offwhite);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    background: #fff;
+    background-color: var(--color-white);
 }
 
 .ctp-trigger:focus:not(.ctp-disabled) {
@@ -65,9 +66,8 @@
 
 /* Value / placeholder text */
 .ctp-val {
-    flex: 1;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--text-primary, #111);
     white-space: nowrap;
     overflow: hidden;
@@ -82,7 +82,7 @@
 
 /* Chevron */
 .ctp-arrow {
-    margin-left: auto;
+    margin-left: 10px;
     font-size: 14px;
     flex-shrink: 0;
     color: #111;
@@ -316,3 +316,4 @@
         padding: 10px 12px;
     }
 }
+.ctp-trigger.ctp-error { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, .12) !important; }

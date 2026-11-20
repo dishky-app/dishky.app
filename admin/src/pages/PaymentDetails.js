@@ -73,7 +73,7 @@ const PaymentDetails = () => {
       const res = await api.get(`/payments/${paymentId}`);
       setPayment(res.data);
       toast.success("Status refreshed");
-    } catch (err) {
+    } catch {
       toast.error("Failed to refresh status");
     } finally {
       setRefreshing(false);

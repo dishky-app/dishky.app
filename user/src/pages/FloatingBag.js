@@ -12,6 +12,7 @@ import Button3D from "./shared/Button3D.js";
 import { groupBagItems, getUnitPrice, getLineTotal, getBagSubtotal, getBagItemCount } from "./shared/bagUtils.js";
 import { RED_EDGE_GRADIENT } from "./shared/styles.js";
 import { useToast } from "../components/Usetoast.js";
+import tenant, { resolved } from "../tenant";
 
 const VIEW_BTN_EDGE_STYLE = RED_EDGE_GRADIENT;
 
@@ -22,6 +23,7 @@ const FloatingBag = ({
   isOpen,
   setIsOpen,
   attenderTab = null,        // { tableNo, guest } while an attender is taking this bag's order
+  isAttender = false,        // an attender is signed in (their table comes from attenderTab only)
   onAttenderExpired
 }) => {
   const [closing, setClosing] = useState(false);
@@ -38,6 +40,12 @@ const FloatingBag = ({
   const totalItems = getBagItemCount(safeBag);
   const subtotal = getBagSubtotal(groupedBag);
   const total = Number(subtotal.toFixed(2));
+
+  // Real table only: an attender sees the table they are serving; a customer
+  // sees the table from their QR link (if it exists at this venue). No table → nothing shown.
+  const tableLabel = isAttender
+    ? (attenderTab?.tableNo ? `Table ${attenderTab.tableNo}${attenderTab.guest ? ` · ${attenderTab.guest}` : ""}` : null)
+    : (tenant.table && resolved.tableValid !== false ? `Table ${tenant.table}` : null);
 
   const prevCountRef = useRef(totalItems);
 
@@ -77,11 +85,7 @@ const FloatingBag = ({
           <div className="bag-title-row">
             <h3>
               Ordered Dishes
-              {attenderTab && (
-                <span className="at-bag-table">
-                  Table {attenderTab.tableNo}{attenderTab.guest ? ` · ${attenderTab.guest}` : ""}
-                </span>
-              )}
+              {tableLabel && <span className="at-bag-table">{tableLabel}</span>}
             </h3>
             <Button3D
               className="home-btn home-icon"

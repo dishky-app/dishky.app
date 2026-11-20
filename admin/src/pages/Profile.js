@@ -76,7 +76,7 @@ const Profile = () => {
   const { admin, updateProfile, logout } = useAuth();
   const { toast } = useToast();
   const { venues, isSuperAdmin } = useVenue();
-  const [isEditing, setIsEditing] = useState(false);
+  const [, setIsEditing] = useState(false);
   const profileEditModal = useAnimatedModal("profile-edit");
   const [name, setName] = useState(admin?.name || "");
   const [phone, setPhone] = useState(admin?.phone || "");

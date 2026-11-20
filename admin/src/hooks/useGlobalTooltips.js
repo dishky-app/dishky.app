@@ -91,6 +91,13 @@ export default function useGlobalTooltips() {
     };
 
     const scan = () => {
+      // Every dropdown in a filter bar gets a tooltip describing its purpose.
+      document.querySelectorAll(".filter-bar .dishes-dropdown-wrapper:not([data-bs-toggle])").forEach((el) => {
+        const name = (el.querySelector("button")?.getAttribute("aria-label") || el.querySelector(".dishes-dd-text")?.textContent || "").trim().replace(/^select\s+/i, "");
+        el.setAttribute("data-bs-toggle", "tooltip");
+        el.setAttribute("data-bs-placement", "top");
+        el.setAttribute("data-bs-title", name ? `Filter the list by ${name.toLowerCase()}` : "Filter the list");
+      });
       document.querySelectorAll("[title]").forEach(upgrade);
       document.querySelectorAll('[data-bs-toggle="tooltip"]:not([title])').forEach(initExplicit);
 

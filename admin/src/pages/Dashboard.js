@@ -27,7 +27,6 @@ import SalesDashboard from "./SalesDashboard";
 import KitchenReports from "./kitchen/KitchenReports";
 import ServiceReports from "./service/ServiceReports";
 
-const KITCHEN_ROLE_TITLES = new Set(["Sous Chef", "Chef"]);
 const SERVICE_ROLE_TITLES = new Set(["Captain", "Service Manager"]);
 
 const Dashboard = ({ adminData, setAdminData, orders = [] }) => {

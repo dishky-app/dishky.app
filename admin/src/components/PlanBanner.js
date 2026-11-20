@@ -37,7 +37,7 @@ const PlanBanner = () => {
     text = d === 0 ? "Your free trial ends today." : `Free trial: ${d} day${d === 1 ? "" : "s"} left.`;
   } else if (subscription.cancelAtPeriodEnd && subscription.currentPeriodEnd) {
     tone = "info";
-    text = `Your plan ends on ${new Date(subscription.currentPeriodEnd).toLocaleDateString()}.`;
+    text = `Your plan ends on ${(() => { const d = new Date(subscription.currentPeriodEnd); return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`; })()}.`;
   }
   if (!text) return null;
 

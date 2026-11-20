@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useVenue } from "../../context/VenueContext";
 import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, Field, Modal, PageHead, SearchBox, Select, Tabs, Toolbar, dateShort, errText, money, qty, useDebounced, usePagedList, useOpenParam, useRowFilters, useRef_, ExportBtn } from "../pi-shared/InvUi";
+import { ProofPicker, ReturnProofs } from "./ReturnProof";
 import { History, KeyVals, ReasonDialog, StatusBadge, statusLabel } from "../pi-shared/PurchUi";
 
 const CATS = ["damaged", "expired", "quality", "wrong_item", "short_shelf_life", "excess", "other"];
@@ -68,7 +69,7 @@ export default function SupplierReturns() {
   const open = async (id) => { try { setDetail((await api.get(`/receiving/returns/${id}`)).data); } catch (e) { toast.error(errText(e)); } };
   const act = async (path, body = {}, msg) => { const r = await run(() => api.post(`/receiving/returns/${detail.id}/${path}`, body), msg); if (r) { setAsk(null); setCredit(null); setDetail(r.data); } };
 
-  const startFromQuarantine = (q) => openForm({ fromQuarantine: true, poId: "", supplierId: "", reasonCategory: "quality", returnReason: "", notes: "", lines: [{ itemId: q.itemId, qty: String(q.quarantined), unit: q.unit, source: "quarantine", locationId: q.locationId, batchNo: q.batchNo, reason: "" }] });
+  const startFromQuarantine = (q) => openForm({ fromQuarantine: true, poId: "", supplierId: "", reasonCategory: "quality", returnReason: "", notes: "", proofs: [], lines: [{ itemId: q.itemId, qty: String(q.quarantined), unit: q.unit, source: "quarantine", locationId: q.locationId, batchNo: q.batchNo, reason: "" }] });
   const save = async (ev) => {
     ev.preventDefault();
     if (!form.poId && !form.supplierId) { toast.error("Choose the order number"); return; }
@@ -77,7 +78,7 @@ export default function SupplierReturns() {
     if (!lines.length) { toast.error("Enter a quantity to return"); return; }
     const over = lines.find((l) => caps[l.itemId] && l.qty > caps[l.itemId].max);
     if (over) { toast.error(`${caps[over.itemId].itemName}: you can return at most ${qty(caps[over.itemId].max)} ${over.unit}`); return; }
-    const r = await run(() => api.post("/receiving/returns", { ...(form.poId ? { poId: form.poId } : { supplierId: form.supplierId }), reasonCategory: form.reasonCategory, returnReason: form.returnReason.trim(), notes: form.notes, lines }, { params: { venueId } }), "Return saved as a draft");
+    const r = await run(() => api.post("/receiving/returns", { ...(form.poId ? { poId: form.poId } : { supplierId: form.supplierId }), reasonCategory: form.reasonCategory, returnReason: form.returnReason.trim(), notes: form.notes, proofs: (form.proofs || []).map((p) => ({ name: p.name, data: p.data })), lines }, { params: { venueId } }), "Return saved as a draft");
     if (r) { setForm(null); setTab("returns"); setDetail(r.data); }
   };
 
@@ -110,24 +111,28 @@ export default function SupplierReturns() {
     <div className="inner-page inv-page">
       <PageHead title="Supplier returns & quarantine" count={tab === "returns" ? `${list.total} return(s)` : undefined}>
         {tab === "returns" ? <ExportBtn list={list} apply={rf.apply} columns={columns} name="supplier_returns" sheet="Supplier returns" /> : <ExportBtn rows={quar.rows} columns={qcols} name="quarantine" sheet="Quarantine" />}
-        {canWrite && <Btn type="button" kind="primary" onClick={() => openForm({ poId: "", supplierId: "", reasonCategory: "quality", returnReason: "", notes: "", lines: [] })}>+ New return</Btn>}
+        {canWrite && <Btn type="button" kind="primary" onClick={() => openForm({ poId: "", supplierId: "", reasonCategory: "quality", returnReason: "", notes: "", proofs: [], lines: [] })}>+ New return</Btn>}
       </PageHead>
-      <Tabs tabs={[["returns", "Returns"], ["quarantine", "Quarantine"]]} value={tab} onChange={setTab} />
-      {tab === "returns" ? (
-        <div className="inv-stack">
-          <Toolbar>
-            <SearchBox placeholder=" Search return no." aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <div className="inv-stack">
+        <Toolbar>
+          <Tabs inline tabs={[["returns", "Returns"], ["quarantine", "Quarantine"]]} value={tab} onChange={setTab} />
+          {tab === "returns" && <>
+            <SearchBox placeholder=" Search return no." aria-label="Search returns" value={search} onChange={(e) => setSearch(e.target.value)} />
             <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option>{["draft", "pending_approval", "approved", "rejected", "dispatched", "credited", "cancelled"].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</Select>
             {rf.controls}
+          </>}
         </Toolbar>
+      {tab === "returns" ? (
+        <>
           <DataTable detail="purchase/returns" columns={columns} rows={rf.filtered} loading={list.loading} error={list.error} onRetry={list.reload} empty="No supplier returns." more={list} />
-        </div>
+        </>
       ) : (
-        <div className="inv-stack">
+        <>
           <DataTable columns={qcols} rows={quar.rows} loading={quar.loading} error={quar.error} onRetry={loadQ} rowKey={(r) => `${r.itemId}|${r.locationId}|${r.batchNo}`} empty="Nothing is in quarantine." />
           <div className="inv-hint" style={{ padding: 12 }}>To release or write off quarantined stock, use Stock Overview.</div>
-        </div>
+        </>
       )}
+      </div>
 
       {form && (
         <Modal wide title="New supplier return" onClose={() => setForm(null)}
@@ -181,6 +186,7 @@ export default function SupplierReturns() {
                 </div>
               );
             })}
+            <Field label="Proof of return" full hint="Photos of the goods or the dispatch slip — images or PDF, up to 5 files of 5 MB. You can also add proof later."><ProofPicker value={form.proofs || []} onChange={(proofs) => setForm({ ...form, proofs })} /></Field>
             <Field label="Notes" full><textarea className="inv-textarea" maxLength={2000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
             <div className="inv-hint">To return goods rejected at the gate, or to make the quantity outstanding on the order again, create the return from the receipt/order screens or the API (reopen option).</div>
           </form>
@@ -204,6 +210,7 @@ export default function SupplierReturns() {
             <tbody>{detail.lines.map((l, i) => (<tr key={i}><td>{l.itemName}{l.reason && <div className="inv-muted">{l.reason}</div>}</td><td>{statusLabel(l.source)}</td><td>{l.batchNo || "—"}</td><td className="inv-num">{qty(l.qty)} {l.unit}</td><td className="inv-num">{money(l.value)}</td></tr>))}</tbody>
           </table></div>
           <div className="inv-totals"><div className="inv-grand"><span>Total value</span><span>{money(detail.total)}</span></div></div>
+          <ReturnProofs ret={detail} canWrite={canWrite} onSaved={() => open(detail.id)} />
           <History entries={detail.history} />
         </Modal>
       )}

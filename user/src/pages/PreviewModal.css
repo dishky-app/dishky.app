@@ -95,7 +95,7 @@
 /* ── Notes block (warm tint) ── */
 .rf-modal-notes {
   padding: 10px 12px;
-  background: var(--bg-main)bea;
+  background: #fffbea;
   border-radius: 10px;
   border: 1px solid var(--color-pale-yellow);
   margin-bottom: 16px;

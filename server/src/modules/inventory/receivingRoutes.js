@@ -12,10 +12,11 @@
  * so a retried request can never double count.
  */
 const express = require("express");
-const { asPlainString, safeErrorMessage } = require("../../core/validation");
+const { safeErrorMessage, validateOptionalDataUrlFile } = require("../../core/validation");
 const M = require("./models");
 const PM = require("./purchaseModels");
 const RM = require("./receivingModels");
+const FM = require("./financeModels");
 const C = require("./purchaseCalc");
 const P = require("./precision");
 const U = require("./units");
@@ -417,6 +418,15 @@ function buildReceivingRouter({ requireAuth, requirePerm, hasPermission, scopeFi
     if (b.returnReason !== undefined) o.returnReason = str(b.returnReason, 1000);
     if (b.notes !== undefined) o.notes = str(b.notes, 2000);
     if (b.vehicleNo !== undefined) o.vehicleNo = str(b.vehicleNo, 40);
+    if (b.proofs !== undefined) {
+      const list = Array.isArray(b.proofs) ? b.proofs : [];
+      if (list.length > 5) throw bad("At most 5 proof files per return", "BAD_PROOF");
+      o.proofs = list.map((p) => {
+        const chk = validateOptionalDataUrlFile(p && p.data);
+        if (!p || !p.data || !chk.ok || !chk.mimeType) throw bad((chk && chk.error) || "A proof file is not valid", "BAD_PROOF");
+        return { name: str(p.name, 150), type: chk.mimeType, data: p.data };
+      });
+    }
     return o;
   };
 
@@ -434,7 +444,7 @@ function buildReceivingRouter({ requireAuth, requirePerm, hasPermission, scopeFi
     for (const f of ["status", "supplierId", "poId"]) { const v = str(req.query[f], 80); if (v) q[f] = v; }
     const search = str(req.query.search, 60); if (search) q.returnNo = { $regex: esc(search), $options: "i" };
     const [rows, total] = await Promise.all([RM.SupplierReturn.find(q).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(), RM.SupplierReturn.countDocuments(q)]);
-    res.json({ data: rows.map(outRet), page, limit, total });
+    res.json({ data: rows.map((r) => ({ ...outRet(r), proofs: (r.proofs || []).map((p) => ({ name: p.name, type: p.type })) })), page, limit, total });
   }));
   router.get("/returns/:id", requirePerm("purchaseReturns", "read"), wrap(async (req, res) => res.json(outRet(await loadScoped(RM.SupplierReturn, req, req.params.id)))));
 
@@ -469,6 +479,16 @@ function buildReceivingRouter({ requireAuth, requirePerm, hasPermission, scopeFi
     if (!Object.keys(set).length) throw bad("Nothing to update");
     const doc = await RM.SupplierReturn.findOneAndUpdate({ id: cur.id, status: { $in: ["draft", "rejected"] } }, { $set: set }, { returnDocument: "after" }).lean();
     if (!doc) throw bad("The return changed while you were editing; reload it.", "INVALID_STATE", 409);
+    res.json(outRet(doc));
+  }));
+
+  // Proof of return can be added or replaced in any state except cancelled (e.g. a dispatch slip after the goods leave).
+  router.put("/returns/:id/proofs", requirePerm("purchaseReturns", "write"), wrap(async (req, res) => {
+    const cur = await loadScoped(RM.SupplierReturn, req, req.params.id);
+    if (cur.status === "cancelled") throw bad("A cancelled return cannot be changed.", "INVALID_STATE", 409);
+    const { proofs } = retHeader({ proofs: req.body.proofs });
+    const doc = await RM.SupplierReturn.findOneAndUpdate({ id: cur.id }, { $set: { proofs } }, { returnDocument: "after" }).lean();
+    audit(req, "purchaseReturns", cur.id, "update", { proofs: proofs.length });
     res.json(outRet(doc));
   }));
 
@@ -531,6 +551,144 @@ function buildReceivingRouter({ requireAuth, requirePerm, hasPermission, scopeFi
     audit(req, "purchaseReturns", doc.id, "update", { status: "credited", creditNoteNo, amount });
     notify("purchaseReturns", doc);
     res.json(outRet(doc));
+  }));
+
+  /* ═════════════ SUPPLIER MEMOS ═════════════ */
+  const MEMO_OPEN = ["open", "under_review", "awaiting_supplier"];
+  const outMemo = (m) => {
+    const overdue = !!m.dueDate && MEMO_OPEN.includes(m.status) && new Date(m.dueDate) < new Date();
+    const end = m.resolvedAt || m.closedAt || new Date();
+    return { ...strip(m), claimAmount: P.fromPaise(m.claimAmountPaise), settledAmount: P.fromPaise(m.settledAmountPaise), overdue, ageDays: Math.max(0, Math.floor((new Date(end) - new Date(m.createdAt)) / 86400000)) };
+  };
+  /** The documents a memo points at must exist, belong to this branch and be the memo supplier's. */
+  async function memoLinks(b, supplierId, venueId) {
+    const out = {};
+    const pick = async (key, Model, label, setter) => {
+      if (b[key] === undefined) return;
+      const id = str(b[key], 80);
+      if (!id) { Object.assign(out, setter(null)); return; }
+      const d = await Model.findOne({ id, venueId }).lean();
+      if (!d || d.supplierId !== supplierId) throw bad(`That ${label} does not belong to this supplier`, "BAD_LINK", 400);
+      Object.assign(out, setter(d));
+    };
+    await pick("poId", PM.PurchaseOrder, "purchase order", (d) => ({ poId: d ? d.id : null, poNo: d ? d.poNo : "" }));
+    await pick("grnId", RM.Grn, "goods receipt", (d) => ({ grnId: d ? d.id : null, grnNo: d ? d.grnNo : "" }));
+    await pick("invoiceId", FM.SupplierInvoice, "invoice", (d) => ({ invoiceId: d ? d.id : null, invoiceNo: d ? d.invoiceNo : "" }));
+    await pick("returnId", RM.SupplierReturn, "return", (d) => ({ returnId: d ? d.id : null, returnNo: d ? d.returnNo : "" }));
+    return out;
+  }
+  const memoHeader = (b) => {
+    const o = {};
+    if (b.memoType !== undefined) { if (!RM.MEMO_TYPES.includes(b.memoType)) throw bad("Invalid memo type"); o.memoType = b.memoType; }
+    if (b.priority !== undefined) { if (!RM.MEMO_PRIORITY.includes(b.priority)) throw bad("Invalid priority"); o.priority = b.priority; }
+    if (b.subject !== undefined) { o.subject = str(b.subject, 200); if (!o.subject) throw bad("Give the memo a subject", "SUBJECT_REQUIRED"); }
+    if (b.description !== undefined) o.description = str(b.description, 4000);
+    if (b.incidentDate !== undefined) o.incidentDate = date(b.incidentDate, "Incident date");
+    if (b.dueDate !== undefined) o.dueDate = date(b.dueDate, "Due date");
+    if (b.supplierRef !== undefined) o.supplierRef = str(b.supplierRef, 80);
+    if (b.supplierContact !== undefined) o.supplierContact = str(b.supplierContact, 120);
+    if (b.ownerName !== undefined) o.ownerName = str(b.ownerName, 80);
+    if (b.claimAmount !== undefined && b.claimAmount !== "") { o.claimAmountPaise = P.toPaise(b.claimAmount, "claim amount"); if (o.claimAmountPaise < 0) throw bad("Claim amount cannot be negative"); }
+    else if (b.claimAmount === "") o.claimAmountPaise = 0;
+    return o;
+  };
+  const memoEntry = (req, action, comment, toStatus) => ({ action, comment, by: req.admin.id, byName: req.admin.name, at: new Date(), ...(toStatus ? { toStatus } : {}) });
+
+  router.get("/memos/summary", requirePerm("purchaseMemos", "read"), wrap(async (req, res) => {
+    const sc = { ...scopeFilter(req) };
+    const rows = await RM.SupplierMemo.find(sc).select("status claimAmountPaise settledAmountPaise dueDate memoType").lean();
+    const byStatus = Object.fromEntries(RM.MEMO_STATUS.map((s) => [s, 0]));
+    let openClaim = 0, settled = 0, overdue = 0;
+    const now = new Date();
+    for (const m of rows) {
+      byStatus[m.status] = (byStatus[m.status] || 0) + 1;
+      if (MEMO_OPEN.includes(m.status)) { openClaim += m.claimAmountPaise; if (m.dueDate && new Date(m.dueDate) < now) overdue++; }
+      if (["resolved", "closed"].includes(m.status)) settled += m.settledAmountPaise;
+    }
+    res.json({ total: rows.length, byStatus, open: MEMO_OPEN.reduce((n, s) => n + byStatus[s], 0), overdue, openClaim: P.fromPaise(openClaim), settled: P.fromPaise(settled) });
+  }));
+
+  router.get("/memos", requirePerm("purchaseMemos", "read"), wrap(async (req, res) => {
+    const { limit, page, skip } = paging(req);
+    const q = { ...scopeFilter(req) };
+    for (const f of ["status", "supplierId", "memoType", "priority", "poId", "invoiceId"]) { const v = str(req.query[f], 80); if (v) q[f] = v; }
+    if (req.query.open === "1") q.status = { $in: MEMO_OPEN };
+    if (req.query.overdue === "1") { q.status = { $in: MEMO_OPEN }; q.dueDate = { $lt: new Date() }; }
+    const search = str(req.query.search, 60);
+    if (search) q.$or = [{ memoNo: { $regex: esc(search), $options: "i" } }, { subject: { $regex: esc(search), $options: "i" } }, { supplierRef: { $regex: esc(search), $options: "i" } }];
+    const [rows, total] = await Promise.all([RM.SupplierMemo.find(q).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(), RM.SupplierMemo.countDocuments(q)]);
+    res.json({ data: rows.map(outMemo), page, limit, total });
+  }));
+  router.get("/memos/:id", requirePerm("purchaseMemos", "read"), wrap(async (req, res) => res.json(outMemo(await loadScoped(RM.SupplierMemo, req, req.params.id)))));
+
+  router.post("/memos", requirePerm("purchaseMemos", "write"), wrap(async (req, res) => {
+    const b = req.body;
+    const venueId = await venueFor(req);
+    const supplier = await M.Supplier.findOne({ id: str(b.supplierId, 80) }).lean();
+    if (!supplier) throw bad("Choose the supplier this memo is about", "NO_SUPPLIER", 404);
+    const head = memoHeader(b);
+    if (!head.subject) throw bad("Give the memo a subject", "SUBJECT_REQUIRED");
+    const links = await memoLinks(b, supplier.id, venueId);
+    const doc = await RM.SupplierMemo.create({
+      ...head, ...links, venueId, memoNo: await M.nextNumber("smo", "SMO"), supplierId: supplier.id, supplierName: supplier.name,
+      createdBy: req.admin.id, createdByName: req.admin.name, history: [memoEntry(req, "created", head.description ? head.description.slice(0, 200) : "", "open")],
+    });
+    audit(req, "purchaseMemos", doc.id, "create", { memoNo: doc.memoNo, type: doc.memoType, claim: doc.claimAmountPaise });
+    notify("purchaseMemos", doc);
+    res.status(201).json(outMemo(doc.toObject()));
+  }));
+
+  router.patch("/memos/:id", requirePerm("purchaseMemos", "write"), wrap(async (req, res) => {
+    const cur = await loadScoped(RM.SupplierMemo, req, req.params.id);
+    if (!["open", "under_review", "awaiting_supplier"].includes(cur.status)) throw bad("A resolved, closed or cancelled memo cannot be edited. Reopen it first.", "INVALID_STATE", 409);
+    const set = { ...memoHeader(req.body), ...(await memoLinks(req.body, cur.supplierId, cur.venueId)) };
+    if (!Object.keys(set).length) throw bad("Nothing to update");
+    const doc = await RM.SupplierMemo.findOneAndUpdate({ id: cur.id, status: { $in: MEMO_OPEN } }, { $set: set, $push: { history: memoEntry(req, "edited", Object.keys(set).filter((k) => !/No$/.test(k)).join(", ")) } }, { returnDocument: "after" }).lean();
+    if (!doc) throw bad("The memo changed while you were editing; reload it.", "INVALID_STATE", 409);
+    audit(req, "purchaseMemos", cur.id, "update", set);
+    notify("purchaseMemos", doc);
+    res.json(outMemo(doc));
+  }));
+
+  router.post("/memos/:id/comment", requirePerm("purchaseMemos", "write"), wrap(async (req, res) => {
+    const text = str(req.body.comment, 1000);
+    if (!text) throw bad("Write a comment", "REASON_REQUIRED");
+    const cur = await loadScoped(RM.SupplierMemo, req, req.params.id);
+    if (cur.status === "cancelled") throw bad("A cancelled memo cannot be changed.", "INVALID_STATE", 409);
+    const doc = await RM.SupplierMemo.findOneAndUpdate({ id: cur.id }, { $push: { history: memoEntry(req, "comment", text) } }, { returnDocument: "after" }).lean();
+    notify("purchaseMemos", doc);
+    res.json(outMemo(doc));
+  }));
+
+  const memoStatusMove = (to, from, { needReason = false } = {}) => wrap(async (req, res) => {
+    const comment = str(req.body.comment || req.body.reason, 500);
+    if (needReason && !comment) throw bad("A reason is required", "REASON_REQUIRED");
+    const doc = await move(RM.SupplierMemo, req, req.params.id, C.MEMO_FLOW, from, to, {
+      set: to === "closed" ? { closedAt: new Date() } : to === "open" ? { resolvedAt: null, closedAt: null } : {}, entry: { action: to === "open" ? "reopened" : to, comment },
+    });
+    audit(req, "purchaseMemos", doc.id, "update", { status: to, comment });
+    notify("purchaseMemos", doc);
+    res.json(outMemo(doc));
+  });
+  router.post("/memos/:id/review", requirePerm("purchaseMemos", "write"), memoStatusMove("under_review", ["open", "awaiting_supplier"]));
+  router.post("/memos/:id/await-supplier", requirePerm("purchaseMemos", "write"), memoStatusMove("awaiting_supplier", ["open", "under_review"]));
+  router.post("/memos/:id/reopen", requirePerm("purchaseMemos", "write"), memoStatusMove("open", ["resolved"], { needReason: true }));
+  router.post("/memos/:id/close", requirePerm("purchaseMemos", "write"), memoStatusMove("closed", ["resolved"]));
+  router.post("/memos/:id/cancel", requirePerm("purchaseMemos", "write"), memoStatusMove("cancelled", MEMO_OPEN, { needReason: true }));
+
+  router.post("/memos/:id/resolve", requirePerm("purchaseMemos", "write"), wrap(async (req, res) => {
+    const resolution = str(req.body.resolution, 2000);
+    if (!resolution) throw bad("Describe how the matter was resolved", "REASON_REQUIRED");
+    const mode = str(req.body.settlementMode, 40);
+    if (!RM.MEMO_SETTLEMENT.includes(mode)) throw bad("Choose how it was settled", "BAD_SETTLEMENT");
+    const settled = mode === "no_action" ? 0 : P.toPaise(req.body.settledAmount || 0, "settled amount");
+    if (settled < 0) throw bad("Settled amount cannot be negative");
+    const doc = await move(RM.SupplierMemo, req, req.params.id, C.MEMO_FLOW, MEMO_OPEN, "resolved", {
+      set: { resolution, settlementMode: mode, settledAmountPaise: settled, settlementRef: str(req.body.settlementRef, 80), resolvedAt: new Date() }, entry: { action: "resolved", comment: resolution.slice(0, 200) },
+    });
+    audit(req, "purchaseMemos", doc.id, "update", { status: "resolved", mode, settled });
+    notify("purchaseMemos", doc);
+    res.json(outMemo(doc));
   }));
 
   /* ═════════════ SUPPLIER PERFORMANCE ═════════════ */

@@ -35,15 +35,10 @@ const Stocks = ({ adminData, setAdminData, handleSort, sortConfig }) => {
 
   const { toast } = useToast();
   const navigate = useNavigate();
-  const today = new Date().toISOString().split("T")[0];
 
 
-  const [fromDate, setFromDate] = useState(today);
-  const [toDate, setToDate] = useState(today);
 
-  const [openFrom, setOpenFrom] = useState(false);
-  const [openTo, setOpenTo] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
+  const [, setShowEditModal] = useState(false);
   const stockEditModal = useAnimatedModal("stocks-edit");
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [selectedIngredient, setSelectedIngredient] = useState(null);

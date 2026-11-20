@@ -1,6 +1,7 @@
 import "./Welcome.css";
 import "./attender/Attender.css";
-import PageLoader from "../components/PageLoader";
+import { SkeletonRoute } from "../components/RouteSkeleton";
+import { suppressEnterAnimations } from "../components/Skeleton";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 
@@ -157,6 +158,7 @@ const Welcome = ({ toCamelCase, setCurrentUser, fetchMenu }) => {
       fetchMenu();
       setActiveCard(null);
       setMobile("");
+      suppressEnterAnimations(1200); // loader → page: no entrance animation
       navigate("/categories");
     } catch (err) {
       const status = err.response?.status;
@@ -193,6 +195,7 @@ const Welcome = ({ toCamelCase, setCurrentUser, fetchMenu }) => {
       setCurrentUser(newUser);
       // REFRESH MENU
       fetchMenu();
+      suppressEnterAnimations(1200); // loader → page: no entrance animation
       navigate("/categories");
 
     } catch (err) {
@@ -238,7 +241,8 @@ const Welcome = ({ toCamelCase, setCurrentUser, fetchMenu }) => {
 
   return (
     <div className="welcome-page">
-      {loading && <PageLoader label="Please wait" />}
+      {/* login/signup both land on /categories — stencil that page */}
+      {loading && <SkeletonRoute path="/categories" loggedIn label="Please wait" />}
       {/* Wave background */}
       <div className="welcome-waves" aria-hidden="true">
         <div className="welcome-wave" />

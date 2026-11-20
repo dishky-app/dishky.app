@@ -81,28 +81,6 @@
   color: #dc2626;
 }
 
-@keyframes res-fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes res-modal-up {
-  from {
-    transform: scale(0.88) translateY(24px);
-    opacity: 0;
-  }
-
-  to {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-}
-
 .evt-res-req {
   color: #e74c3c;
 }

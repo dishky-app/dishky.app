@@ -42,7 +42,6 @@ textarea,
   --bg-surface: #f2f2f2;
 
   --bg-very-light: #f9f9f9;
-  --bg-light: #f0f0f0;
   --bg-lighter: #e8e8e8;
   --bg-hover: #ffc800;
 
@@ -54,8 +53,6 @@ textarea,
   --text-placeholder: #aaaaaa;
   --text-light: #666666;
   --text-lighter: #555555;
-
-  --text-disabled: #cccccc;
 
   /* ─── BORDERS ─── */
   --border-light: rgba(0, 0, 0, 0.18);
@@ -88,22 +85,19 @@ textarea,
 
   /* ─── ACCENT COLORS ─── */
   --color-green: #10a845;
-  --color-red: var(--color-red);
+  --color-red: #e74c3c;
   --color-pale-red: #ffe8e3;
   --color-pale-green: #b8ffc0;
-  --color-pale-yellow: var(--bg-main)9b0;
+  --color-pale-yellow: #fff9b0;
   --color-red-secondary: rgb(230, 55, 25);
   --color-error-bg: var(--color-error-bg);
   --color-error-dark: var(--color-error-dark);
   --color-blue: var(--color-blue);
   --color-blue-light: var(--color-blue-light);
-  --color-blue-hover: #f0f4ff;
   --color-blue-active: #4361ee;
 
   /* ─── UI ELEMENTS ─── */
-  --btn-color: #d2d2d2;
   --btn-default: var(--btn-default);
-  --btn-hover: var(--border-lightest);
 
   --foodlist-arrow: rgba(0, 0, 0, 0.30);
   --hot-selector-shadow: rgba(80, 80, 80, 0.4) 0px 0px 10px 0px;
@@ -137,17 +131,12 @@ textarea,
   --color-green-pale-border: #bbf7d0;
 
   /* ─── AMBER / WARNING ─── */
-
-  --color-amber-text: #ca8a04;
   --color-amber-dark: #78350f;
   --color-amber-pale: #fde68a;
   --color-amber-bg: #fffbea;
   --color-rose-dark: #9d174d;
 
   /* ─── WARM GRADIENT (success medal / avatar) ─── */
-  --color-warm-gradient-start: #f6d365;
-  --color-warm-gradient-end: #fda085;
-  --color-warm-shadow: rgba(253, 160, 133, 0.4);
 
   /* ─── OVERLAY ─── */
   --color-overlay: rgba(0, 0, 0, 0.5);
@@ -155,16 +144,11 @@ textarea,
 
   /* ─── ON-RED SURFACE (text/buttons rendered on a red background) ─── */
   --color-on-red-muted: rgba(255, 255, 255, 0.7);
-  --color-on-red-faint: rgba(255, 255, 255, 0.2);
-  --color-on-red-mid: rgba(255, 255, 255, 0.4);
   --color-on-red-hint: rgba(255, 255, 255, 0.15);
   --color-on-red-hint-2: rgba(255, 255, 255, 0.8);
 
   /* ─── INPUT SURFACE (trigger/picker backgrounds) ─── */
   --bg-input: #f9f9f9;
-  --border-input-warm: #c4b5a0;
-  --border-input-warm-focus: #b89a7a;
-  --shadow-input-warm-focus: rgba(184, 154, 122, 0.18);
 
   /* ─── NEUMORPHIC ─── */
   --bg-neu: #e8e8e8;
@@ -176,14 +160,6 @@ textarea,
   --shadow-neu-warm-light: #e2dcdc;
 
   /* ─── CONFETTI COLORS (success screen particles) ─── */
-  --color-confetti-1: #f59e0b;
-  --color-confetti-2: #ee5253;
-  --color-confetti-3: #6c5ce7;
-  --color-confetti-4: #00b894;
-  --color-confetti-5: #fd79a8;
-  --color-confetti-6: #fdcb6e;
-  --color-confetti-7: #74b9ff;
-  --color-confetti-8: #a29bfe;
 
   /* ─── HERO ORBS (EventHome) ─── */
   --color-orb-purple: rgba(124, 58, 237, 0.5);
@@ -199,12 +175,9 @@ textarea,
   --bg-dish-placeholder-end: #ebebeb;
 
   /* ─── RED GLOW SHADOWS (tied to --color-red accent) ─── */
-  --shadow-red-xs: rgba(231, 76, 60, 0.08);
   --shadow-red-sm: rgba(231, 76, 60, 0.10);
   --shadow-red-md: rgba(231, 76, 60, 0.20);
   --shadow-red-lg: rgba(231, 76, 60, 0.30);
-  --shadow-red-xl: rgba(231, 76, 60, 0.35);
-  --shadow-red-2xl: rgba(231, 76, 60, 0.40);
   --img-theme-filter: brightness(0) saturate(100%);
   --opp-img-theme-filter: brightness(0) invert(1);
 }
@@ -215,29 +188,26 @@ textarea,
 [data-theme="dark"] {
   --bg-theme: linear-gradient(0deg, rgb(24, 24, 24) 0%, rgb(37, 37, 37) 50%, rgb(61, 61, 61) 100%);
   --bg-main: #080808;
-  --bg-surface: var(--text-primary)111;
+  --bg-surface: #111111;
 
   --bg-very-light: #1a1a1a;
-  --bg-light: #2a2a2a;
   --bg-lighter: #0f0f0f;
   --bg-hover: #1a5c1f;
 
   /* ─── TEXT COLORS ─── */
-  --text-primary: var(--bg-main)fff;
+  --text-primary: #ffffff;
   --text-secondary: #c0c0c0;
   --text-tertiary: #666;
-  --text-muted: var(--text-muted)888;
-  --text-placeholder: var(--text-light)999;
-  --text-light: var(--text-placeholder)aaa;
-  --text-lighter: var(--text-light)999;
-
-  --text-disabled: #444444;
+  --text-muted: #888888;
+  --text-placeholder: #999999;
+  --text-light: #aaaaaa;
+  --text-lighter: #999999;
 
   /* ─── BORDERS ─── */
   --border-light: rgba(255, 255, 255, 0.18);
   --border-lighter: #333333;
   --border-lightest: #444444;
-  --border-dark: var(--text-lighter)555;
+  --border-dark: #555555;
   --border-error: #cc4444;
 
   /* ─── SHADOWS ─── */
@@ -276,13 +246,10 @@ textarea,
   --color-error-dark: #ff4444;
   --color-blue: #4db8ff;
   --color-blue-light: #1a3a52;
-  --color-blue-hover: #2a4a62;
   --color-blue-active: #6ab8ff;
 
   /* ─── UI ELEMENTS ─── */
-  --btn-color: rgb(45, 45, 45);
   --btn-default: #2a2a2a;
-  --btn-hover: #3a3a3a;
 
   --foodlist-arrow: rgba(255, 255, 255, 0.35);
   --hot-selector-shadow: rgba(255, 255, 255, 0.35) 0px 0px 14px 0px;
@@ -316,17 +283,12 @@ textarea,
   --color-green-pale-border: #166534;
 
   /* ─── AMBER / WARNING ─── */
-
-  --color-amber-text: #fcd34d;
   --color-amber-dark: #fde68a;
   --color-amber-pale: #3d2a00;
   --color-amber-bg: #1c1500;
   --color-rose-dark: #f472b6;
 
   /* ─── WARM GRADIENT (unchanged — decorative, theme-invariant) ─── */
-  --color-warm-gradient-start: #f6d365;
-  --color-warm-gradient-end: #fda085;
-  --color-warm-shadow: rgba(253, 160, 133, 0.25);
 
   /* ─── OVERLAY ─── */
   --color-overlay: rgba(0, 0, 0, 0.75);
@@ -334,16 +296,11 @@ textarea,
 
   /* ─── ON-RED SURFACE (unchanged — always on red bg) ─── */
   --color-on-red-muted: rgba(255, 255, 255, 0.7);
-  --color-on-red-faint: rgba(255, 255, 255, 0.2);
-  --color-on-red-mid: rgba(255, 255, 255, 0.4);
   --color-on-red-hint: rgba(255, 255, 255, 0.15);
   --color-on-red-hint-2: rgba(255, 255, 255, 0.8);
 
   /* ─── INPUT SURFACE ─── */
   --bg-input: #1a1a1a;
-  --border-input-warm: #5a4a3a;
-  --border-input-warm-focus: #8a6a4a;
-  --shadow-input-warm-focus: rgba(138, 106, 74, 0.18);
 
   /* ─── NEUMORPHIC ─── */
   --bg-neu: #1e1e1e;
@@ -355,14 +312,6 @@ textarea,
   --shadow-neu-warm-light: #2a2a2a;
 
   /* ─── CONFETTI (unchanged — decorative) ─── */
-  --color-confetti-1: #f59e0b;
-  --color-confetti-2: #ee5253;
-  --color-confetti-3: #6c5ce7;
-  --color-confetti-4: #00b894;
-  --color-confetti-5: #fd79a8;
-  --color-confetti-6: #fdcb6e;
-  --color-confetti-7: #74b9ff;
-  --color-confetti-8: #a29bfe;
 
   /* ─── HERO ORBS (unchanged — vivid decorative gradient) ─── */
   --color-orb-purple: rgba(124, 58, 237, 0.5);
@@ -378,12 +327,9 @@ textarea,
   --bg-dish-placeholder-end: #272727;
 
   /* ─── RED GLOW SHADOWS ─── */
-  --shadow-red-xs: rgba(255, 58, 24, 0.10);
   --shadow-red-sm: rgba(255, 58, 24, 0.14);
   --shadow-red-md: rgba(255, 58, 24, 0.24);
   --shadow-red-lg: rgba(255, 58, 24, 0.36);
-  --shadow-red-xl: rgba(255, 58, 24, 0.44);
-  --shadow-red-2xl: rgba(255, 58, 24, 0.52);
 
   --img-theme-filter: brightness(0) invert(1);
   --opp-img-theme-filter: brightness(0) saturate(100%);
@@ -1662,14 +1608,6 @@ image {
   background: var(--border-lighter);
 }
 
-.mat-input-with-prefix {
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  flex: 1;
-}
-
 /* ── Row ── */
 .mat-row {
   display: flex;
@@ -1829,17 +1767,6 @@ image {
 
 .mat-prefix.error {
   color: var(--m-accent) !important;
-}
-
-.mat-input-with-prefix {
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  flex: 1 !important;
-  padding-left: 4px !important;
-  transition: border-color 0.7s var(--m-ease) !important;
-  border-bottom: 1px solid var(--text-tertiary) !important;
 }
 
 /* ══════════════════════════════

@@ -2,7 +2,6 @@ import React from "react";
 import { Link, useParams } from "react-router-dom";
 import "./FoodCategory.css";
 import "./FavouriteCategories.css";
-import HomeButton from "./shared/HomeButton";
 import PageHeader from "./shared/PageHeader";
 import { handleImgFallback } from "../App";
 

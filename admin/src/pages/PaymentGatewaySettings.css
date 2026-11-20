@@ -7,3 +7,19 @@
 .pg-form{display:flex;flex-direction:column;gap:14px;margin-top:14px;max-width:460px}
 .pg-hint{margin:0;font-size:12px;opacity:.75;overflow-wrap:anywhere}
 .pg-actions{display:flex;justify-content:flex-end}
+
+/* Floating-label fields — same underline style as the Add/Edit modals (Dishes, Ingredients…) */
+.pg-form .mat{position:relative;width:100%;padding-top:10px;margin:0}
+.pg-form input.mat-input{display:block!important;width:100%!important;height:36px!important;padding:0 30px 0 2px!important;box-sizing:border-box!important;font-family:inherit!important;font-size:14px!important;font-weight:500!important;color:#111!important;caret-color:#111;background:transparent!important;border:none!important;border-bottom:2px solid #f0f0f0!important;border-radius:0!important;outline:none!important;box-shadow:none!important;transition:border-color .25s ease!important}
+.pg-form input.mat-input::placeholder{color:transparent!important}
+.pg-form input.mat-input:hover{border-bottom:1px solid #9ca3af!important;background:transparent!important}
+.pg-form input.mat-input:focus{border-bottom-color:transparent!important;background:transparent!important;box-shadow:none!important}
+.pg-form .mat-label{position:absolute;top:24px;left:0;margin:0;padding:0;background:none;font-size:14px;font-weight:400;line-height:1;color:#9ca3af;pointer-events:none;white-space:nowrap;text-transform:none!important;letter-spacing:normal!important;transition:top .25s ease,font-size .25s ease,font-weight .25s ease,color .25s ease,letter-spacing .25s ease}
+.pg-form .mat-input:focus~.mat-label,
+.pg-form .mat-input:not(:placeholder-shown)~.mat-label{top:2px!important;font-size:10px!important;font-weight:700!important;color:var(--color-blue)!important;letter-spacing:.06em!important;text-transform:uppercase!important}
+.pg-form .mat-label .rf-req{color:#ef4444;margin-left:2px}
+.pg-form .mat-bar{position:absolute;bottom:0;left:0;display:block;height:2px;width:0;background:var(--color-blue);border-radius:1px;transition:width .3s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.pg-form .mat-input:focus~.mat-label~.mat-bar,.pg-form .mat-input:focus~.mat-bar{width:100%!important}
+.pg-form .auth-password-toggle{top:14px;right:0}
+/* invisible username field: lets the browser pair the saved login with the password-confirm field instead of the Key ID */
+.pg-decoy{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;border:0;padding:0}

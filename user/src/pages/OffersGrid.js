@@ -1,7 +1,6 @@
 import "./OffersGrid.css"; // reuse same UI
 import { useNavigate } from "react-router-dom";
 import { flyToBag } from "../components/flyToBag";
-import HomeButton from "./shared/HomeButton";
 import Button3D from "./shared/Button3D";
 import PageHeader from "./shared/PageHeader";
 import { handleImgFallback } from "../App";

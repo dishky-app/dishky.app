@@ -146,17 +146,6 @@
   display: block;
 }
 
-.auth-brand-name {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
-.auth-brand-name span {
-  font-weight: 500;
-  opacity: 0.8;
-}
-
 .auth-hero {
   display: flex;
   flex-direction: column;
@@ -257,47 +246,12 @@
 .auth-title + .auth-hint { margin-top: 20px; }
 
 /* Tab switch (kept for pages that use it) */
-.auth-tabs {
-  display: flex;
-  background: #f1f5f9;
-  border-radius: 14px;
-  padding: 4px;
-  margin-bottom: 22px;
-  gap: 4px;
-}
-
-.auth-tab {
-  flex: 1;
-  text-align: center;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: #64748b;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.auth-tab.active {
-  background: #fff;
-  color: var(--au-accent);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
-}
 
 .auth-form {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-
-.auth-field-row {
-  display: flex;
-  gap: 16px;
-}
-
-.auth-field-row .mat { flex: 1; }
 
 /* ── Floating-label inputs, scoped to .auth-page ── */
 .auth-page .mat {
@@ -452,27 +406,6 @@
   padding: 0;
 }
 
-.auth-checkbox-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 10px 0 18px;
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-}
-
-.auth-checkbox-row input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  accent-color: var(--au-accent);
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.auth-checkbox-row a { color: var(--au-accent); text-decoration: underline; }
-
 .auth-forgot {
   align-self: flex-end;
   font-size: 13px;
@@ -624,7 +557,6 @@
   .auth-page { padding: 0; align-items: stretch; background: #fff; }
   .auth-shell { max-width: none; border-radius: 0; box-shadow: none; min-height: 100vh; }
   .auth-form-panel { padding: 28px 20px 34px; }
-  .auth-field-row { flex-direction: column; gap: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

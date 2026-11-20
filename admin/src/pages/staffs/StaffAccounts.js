@@ -93,7 +93,7 @@ export default function StaffAccounts({
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const [unlinkedStaff, setUnlinkedStaff] = useState(initialUnlinkedStaff || []);
-  const [showLinkModal, setShowLinkModal] = useState(false);
+  const [, setShowLinkModal] = useState(false);
   const linkModal = useAnimatedModal("staffAccounts-link");
   const [linkForm, setLinkForm] = useState(EMPTY_LINK_FORM);
   const [linkErrors, setLinkErrors] = useState({});

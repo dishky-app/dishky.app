@@ -123,7 +123,7 @@ export default function ServiceMise({ adminData, setAdminData }) {
     setAdminData(prev => ({ ...prev, serviceMise: updated }));
     try {
       await api.put("/serviceMise", updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to save. Please try again.");
       setAdminData(prev => ({ ...prev, serviceMise: prevData }));
     }

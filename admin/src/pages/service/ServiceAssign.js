@@ -57,10 +57,10 @@ export default function ServiceAssign({ adminData, setAdminData }) {
 
   const [newTask, setNewTask] = useState("");
   const [section, setSection] = useState("mise");
-  const [showTaskModal, setShowTaskModal] = useState(false);
+  const [, setShowTaskModal] = useState(false);
   const taskModal = useAnimatedModal("serviceAssign-addTask");
   const [taskErrors, setTaskErrors] = useState({});
-  const [openDropdown, setOpenDropdown] = useState(null);
+  const [, setOpenDropdown] = useState(null);
 
   // Close section dropdown on outside click
   useEffect(() => {
@@ -138,7 +138,7 @@ export default function ServiceAssign({ adminData, setAdminData }) {
       setNewTask("");
       setTaskErrors({});
       toast.success("Task added");
-    } catch (err) {
+    } catch {
       toast.error("Failed to add task. Please try again.");
     }
   };
@@ -155,7 +155,7 @@ export default function ServiceAssign({ adminData, setAdminData }) {
     try {
       await api.put("/tasks/1", updated);
       setAdminData(prev => ({ ...prev, tasks: updated }));
-    } catch (err) {
+    } catch {
       toast.error("Failed to delete task. Please try again.");
     }
   };
@@ -191,7 +191,7 @@ export default function ServiceAssign({ adminData, setAdminData }) {
         serviceAssign: updatedAssign,
         serviceMise: updatedMise
       }));
-    } catch (err) {
+    } catch {
       toast.error("Failed to save assignment. Please try again.");
     }
   };

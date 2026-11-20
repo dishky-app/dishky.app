@@ -73,6 +73,8 @@ const retSchema = new Schema(
     returnReason: { type: String, default: "", maxlength: 1000 }, // free-text explanation of why the goods are going back
     notes: { type: String, default: "", maxlength: 2000 },
     lines: { type: [retLine], default: [] },
+    // proof of the return (photos of the goods, dispatch slip …) as base64 data URLs, kept in detail responses only
+    proofs: { type: [new Schema({ name: String, type: String, data: String }, { _id: false })], default: [] },
     totalPaise: { type: Number, default: 0 },
     status: { type: String, enum: RETURN_STATUS, default: "draft" },
     createdBy: String, createdByName: String,
@@ -87,4 +89,50 @@ retSchema.index({ venueId: 1, status: 1, createdAt: -1 });
 retSchema.index({ poId: 1 });
 const SupplierReturn = mongoose.model("InvSupplierReturn", retSchema, "invSupplierReturns");
 
-module.exports = { Grn, GRN_STATUS, SupplierReturn, RETURN_STATUS };
+/* ── Supplier memos ───────────────────────────────────────────────
+ * A memo is the written record of anything that needs to be settled with a supplier outside the normal PO → GRN → invoice
+ * flow: a debit note (we deduct from what we owe), a credit note received, a price or quantity dispute, a quality complaint,
+ * a late delivery, a billing error, or a plain note. It can point at the order, receipt, invoice or return it is about,
+ * carries the amount claimed and finally the amount settled, and keeps a discussion trail (comments + status changes).
+ * It never moves stock or books a payment by itself: it is the paper trail that the finance step refers to. */
+const MEMO_TYPES = ["debit_note", "credit_note", "price_dispute", "quantity_dispute", "quality_complaint", "late_delivery", "billing_error", "contract_note", "general"];
+const MEMO_STATUS = ["open", "under_review", "awaiting_supplier", "resolved", "closed", "cancelled"];
+const MEMO_PRIORITY = ["low", "normal", "high", "urgent"];
+const MEMO_SETTLEMENT = ["credit_note", "debit_note", "refund", "replacement", "price_adjustment", "payment_adjustment", "no_action"];
+const memoSchema = new Schema(
+  {
+    id: { type: String, unique: true, default: () => newId("smo") },
+    memoNo: { type: String, unique: true, required: true },
+    venueId: { type: String, required: true },
+    supplierId: { type: String, required: true }, supplierName: String,
+    memoType: { type: String, enum: MEMO_TYPES, default: "general" },
+    subject: { type: String, required: true, maxlength: 200 },
+    description: { type: String, default: "", maxlength: 4000 },
+    priority: { type: String, enum: MEMO_PRIORITY, default: "normal" },
+    status: { type: String, enum: MEMO_STATUS, default: "open" },
+    incidentDate: { type: Date, default: null }, dueDate: { type: Date, default: null },
+    // documents this memo is about (all optional; they must belong to the memo's supplier)
+    poId: { type: String, default: null }, poNo: { type: String, default: "" },
+    grnId: { type: String, default: null }, grnNo: { type: String, default: "" },
+    invoiceId: { type: String, default: null }, invoiceNo: { type: String, default: "" },
+    returnId: { type: String, default: null }, returnNo: { type: String, default: "" },
+    supplierRef: { type: String, default: "" }, // the supplier's own memo / ticket / credit note number
+    supplierContact: { type: String, default: "" },
+    claimAmountPaise: { type: Number, default: 0, min: 0 }, // what we claim (or, for a credit note, what the supplier offers)
+    ownerName: { type: String, default: "" }, // person following the matter up
+    // resolution
+    resolution: { type: String, default: "", maxlength: 2000 },
+    settlementMode: { type: String, enum: [...MEMO_SETTLEMENT, ""], default: "" },
+    settledAmountPaise: { type: Number, default: 0, min: 0 },
+    settlementRef: { type: String, default: "" },
+    resolvedAt: { type: Date, default: null }, closedAt: { type: Date, default: null },
+    createdBy: String, createdByName: String,
+    history: { type: [hist], default: [] }, // actions: created, edited, comment, status changes, resolved
+  },
+  opts
+);
+memoSchema.index({ venueId: 1, status: 1, createdAt: -1 });
+memoSchema.index({ supplierId: 1, createdAt: -1 });
+const SupplierMemo = mongoose.model("InvSupplierMemo", memoSchema, "invSupplierMemos");
+
+module.exports = { Grn, GRN_STATUS, SupplierReturn, RETURN_STATUS, SupplierMemo, MEMO_TYPES, MEMO_STATUS, MEMO_PRIORITY, MEMO_SETTLEMENT };

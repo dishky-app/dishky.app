@@ -3,6 +3,7 @@
  * the differences are posted to the stock ledger as adjustments. Nothing changes stock until the final step.
  */
 import React, { useState } from "react";
+import PageLoader from "../../components/PageLoader";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useVenue } from "../../context/VenueContext";
@@ -68,7 +69,7 @@ function AuditSheet({ id, onClose, onChanged }) {
   const setE = (i, k, v) => setEdits((p) => ({ ...p, [i]: { ...(p[i] || {}), [k]: v } }));
 
   if (err) return <Modal title="Stock audit" onClose={onClose}><div className="inv-banner">{err}</div></Modal>;
-  if (!a) return <Modal title="Stock audit" onClose={onClose}>Loading…</Modal>;
+  if (!a) return <Modal title="Stock audit" onClose={onClose}><PageLoader block label="Loading audit…" /></Modal>;
   const counting = a.status === "counting";
   const showVar = !counting || !a.blind;
   const cols = [

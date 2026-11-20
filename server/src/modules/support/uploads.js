@@ -9,7 +9,6 @@
 const { validateDataUrlFile, sanitizeFilename } = require("../../core/validation");
 const { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_REQUEST } = require("./constants");
 
-const TEXT_TYPES = new Set(["text/plain", "application/json", "text/x-log"]);
 const TEXT_RE = /^data:(text\/plain|application\/json|text\/x-log)(?:;charset=[\w-]+)?;base64,([A-Za-z0-9+/=]+)$/;
 
 const SECRET_PATTERNS = [

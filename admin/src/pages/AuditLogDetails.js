@@ -7,6 +7,7 @@
  */
 
 import React, { useState, useEffect } from "react";
+import PageLoader from "../components/PageLoader";
 import { useParams, useNavigate } from "react-router-dom";
 
 import api from "../api";
@@ -122,7 +123,7 @@ const AuditLogDetails = () => {
             <button className="back-btn" onClick={() => navigate(-1)} />
             <h2>Audit Log Detail</h2>
           </div>
-          <p className="ald-loading">Loading…</p>
+          <PageLoader page label="Loading audit log…" />
         </div>
       </div>
     );

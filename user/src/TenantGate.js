@@ -5,6 +5,8 @@ import tenant, { resolved, MARKETING_URL } from "./tenant";
 import { joinRoom } from "./socket";
 import "./TenantGate.css";
 
+import "./components/Skeleton.css";
+import NotFound from "./pages/NotFound";
 // Decides what to show for dishky.com/<restaurant>/<venue>/<table>:
 //   no restaurant            -> send them to the product site
 //   restaurant only          -> venue picker (or straight to the only venue)
@@ -51,7 +53,21 @@ function VenuePicker() {
       .catch((err) => setState({ loading: false, error: err.response?.status === 404 ? "notfound" : "failed" }));
   }, []);
 
-  if (state.loading) return <Shell title="Loading…" />;
+  // Stencil of the venue list that is about to appear (same Shell / tg-* classes).
+  if (state.loading) {
+    return (
+      <Shell title={<span className="sk-real">Restaurant name</span>}>
+        <p className="tg-text sk-real" role="status" aria-busy="true">Choose a location</p>
+        <ul className="tg-list sk-real" aria-hidden="true">
+          {[1, 2, 3].map((n) => (
+            <li key={n}>
+              <a className="tg-venue"><span>Venue name</span><small>Area</small></a>
+            </li>
+          ))}
+        </ul>
+      </Shell>
+    );
+  }
   if (state.error === "notfound") {
     return (
       <Shell title="Restaurant not found">
@@ -123,7 +139,24 @@ function VenueApp({ children }) {
       });
   }, []);
 
-  if (state.loading) return <Shell title="Loading…" />;
+  // The app mounts right after this; show its themed background rather than a
+  // lookalike (the app's providers/router aren't available at this level).
+  if (state.loading) {
+    // Same canvas as the page that mounts next: the Welcome page's red backdrop
+    // for "/", the neutral stencil canvas otherwise — so nothing flashes between.
+    const rest = window.location.pathname.slice((tenant.basename || "").length) || "/";
+    const welcome = rest === "/" || rest === "";
+    return (
+      <div
+        className={welcome ? undefined : "sk-screen"}
+        style={welcome ? { position: "fixed", inset: 0, background: "linear-gradient(180deg, #7a0101, red)" } : undefined}
+        role="status"
+        aria-busy="true"
+      >
+        {!welcome && <div className="App" />}
+      </div>
+    );
+  }
   if (state.error === "RESTAURANT_NOT_FOUND") {
     return (
       <Shell title="Restaurant not found">
@@ -148,11 +181,22 @@ function VenueApp({ children }) {
       </Shell>
     );
   }
+  // A table segment the server doesn't know (typo, old / wrong QR) is a dead
+  // link: show the 404 page instead of the app.
+  if (tenant.table && state.data.table && state.data.table.valid === false) {
+    return (
+      <BrowserRouter>
+        <div style={{ position: "fixed", inset: 0, overflow: "auto", background: "var(--bg-theme)" }}>
+          <NotFound
+            handleBack={() => window.history.length > 1 ? window.history.back() : window.location.replace(`/${tenant.restaurant}/${tenant.venue}`)}
+            handleHome={() => window.location.replace(`/${tenant.restaurant}/${tenant.venue}`)}
+          />
+        </div>
+      </BrowserRouter>
+    );
+  }
   return (
     <BrowserRouter basename={tenant.basename}>
-      {tenant.table && state.data.table && state.data.table.valid === false && (
-        <div className="tg-banner">Table “{tenant.table}” isn't set up at this location. You can browse, but ordering is for takeaway.</div>
-      )}
       {!state.data.acceptingOrders && (
         <div className="tg-banner">This restaurant isn't taking orders right now.</div>
       )}

@@ -28,7 +28,6 @@ import { sortArray } from "../../App";
 
 import "./KitchenSchedules.css";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /* Period presets: [key, label]. "all" resolves to a wide-open range
    (rather than empty strings) because this page's filter uses
@@ -64,7 +63,7 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
   const [activePreset, setActivePreset] = useState("today");
-  const [show, setShow] = useState(false);
+  const [, setShow] = useState(false);
   const scheduleModal = useAnimatedModal("kitchenSchedules-add");
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
@@ -122,7 +121,7 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
       setFormErrors({});
       scheduleModal.close(() => setShow(false));
       toast.success("Schedule added successfully.");
-    } catch (err) { toast.error("Failed to add schedule. Please try again."); }
+    } catch { toast.error("Failed to add schedule. Please try again."); }
   };
 
   // ── Helpers
@@ -141,7 +140,7 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
       try {
         await api.delete(`/kitchenSchedules/${item.id}`);
         deletedIds.push(item.id);
-      } catch (err) {
+      } catch {
         toast.error(`Failed to delete schedule ${item.id}.`);
         deletedIds.push(item.id);
       }
@@ -150,7 +149,7 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
     for (const item of expired) {
       try {
         await api.post("/kitchenActivity", item);
-      } catch (err) {
+      } catch {
         toast.error("Failed to archive schedule.");
       }
     }
@@ -172,12 +171,12 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
     const updated = { ...item, status: "Completed", completedAt: new Date().toISOString() };
     try {
       await api.put(`/kitchenSchedules/${item.id}`, updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to update schedule status.");
     }
     try {
       await api.post("/kitchenActivity", updated);
-    } catch (err) {
+    } catch {
       toast.error("Failed to write to activity log.");
     }
     setAdminData(prev => ({

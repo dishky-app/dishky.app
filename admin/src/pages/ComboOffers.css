@@ -1,23 +1,5 @@
 
 
-@keyframes coFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes coSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .co-discount-badge {
   display: inline-block;
   padding: 3px 10px;
@@ -90,7 +72,7 @@
 }
 
 .co-dish-list::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: #d1d5db;
   border-radius: 4px;
 }
 
@@ -292,7 +274,7 @@
 }
 
 .co-modal-right::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: #d1d5db;
   border-radius: 4px;
 }
 

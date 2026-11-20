@@ -172,18 +172,6 @@
   display: block;
 }
 
-@keyframes pbpCdpFade {
-  from {
-    opacity: 0;
-    transform: translateY(-6px)
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0)
-  }
-}
-
 /* ══ ITEMS / ORDER ══ */
 .pbp-items {
   display: flex;
@@ -292,9 +280,6 @@
   border-color: var(--color-red);
   background: var(--bg-main);
   box-shadow: 0 0 0 3px var(--shadow-red-sm);
-}
-
-@media (max-width: 1024px) {
 }
 
 /* ══ RESPONSIVE ══ */
@@ -790,7 +775,6 @@
   color: var(--color-red);
   font-size: 16px;
   font-weight: 700;
-  cursor: pointer;
   font-family: inherit;
   transition: all 0.15s;
   display: flex;

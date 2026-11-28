@@ -11,3 +11,9 @@
 .vn-dl dt{opacity:.7;font-weight:500}
 .vn-dl dd{margin:0;display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
 .vn-token{font-size:11.5px}
+.vn-guide{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.vn-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.vn-steps li{padding-left:4px}
+.vn-steps li strong{display:block}
+.vn-steps li span{display:block;opacity:.75;line-height:1.45}
+.vn-guide .vn-url-row{align-self:stretch}

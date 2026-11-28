@@ -30,6 +30,7 @@ import CollapseChevron from "../components/CollapseChevron";
 import CollapseSection from "../components/CollapseSection";
 import { allowTextInput, sortArray } from "../App";
 
+import { usePageState } from "../utils/pageState";
 import "../Common.css"; // shared page shell (.inner-page/.header/.table-wrapper) — Offers.css depends on this
 import "./Offers.css"; // reuses the shared admin list/modal + status-badge styling
 import "./ModalCSS.css"; // shared modal shell + form-field styling (.modal-overlay/.admin-modal/.mat)
@@ -113,7 +114,7 @@ const CategoryCards = () => {
   // Pending enable/disable awaiting confirmation via the overlay, rather
   // than applying instantly — same pattern as the Permissions page.
   const [pendingToggle, setPendingToggle] = useState(null); // { cardId, cardName, nextValue }
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

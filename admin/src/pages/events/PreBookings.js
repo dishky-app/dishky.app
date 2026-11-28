@@ -37,6 +37,7 @@ import "./PreviewModal.css";
 import { toTitleCase } from "../../utils/formUtils";
 
 
+import { usePageState } from "../../utils/pageState";
 const SLOT_GROUPS = [
   { label: "Breakfast", key: "BF", short: "BF", start: "07:00", end: "10:00" },
   { label: "Brunch", key: "BR", short: "Br", start: "10:00", end: "12:00" },
@@ -586,7 +587,7 @@ const AddPreBookingModal = ({ onClose, onSaved, toast }) => {
 ══════════════════════════════════════════════ */
 const PreBookings = ({ adminData, setAdminData, filters, patchFilters, onResetFilters }) => {
   // ── State & Setup
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const { fromDate: filterFromDate, toDate: filterToDate, preset: filterDatePreset, slots: filterSlots, statuses: filterStatuses, search } = filters;
 
   // ── Helpers
@@ -615,8 +616,8 @@ const PreBookings = ({ adminData, setAdminData, filters, patchFilters, onResetFi
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
 
-  const [sortField, setSortField] = useState("date");
-  const [sortDir, setSortDir] = useState("asc");
+  const [sortField, setSortField] = usePageState("sortField", "date");
+  const [sortDir, setSortDir] = usePageState("sortDir", "asc");
   const handleSort = (field) => {
     if (sortField === field) setSortDir(d => d === "asc" ? "desc" : "asc");
     else { setSortField(field); setSortDir("asc"); }

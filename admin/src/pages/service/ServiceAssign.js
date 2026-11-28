@@ -25,6 +25,7 @@ import { fmtTime as sharedFmtTime } from "../../utils/dateUtils";
 import "./ServiceAssign.css";
 import { toTitleCase } from "../../utils/formUtils";
 
+import { usePageState } from "../../utils/pageState";
 const nowFmt = () => sharedFmtTime(`${String(new Date().getHours()).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`);
 
 /*
@@ -56,7 +57,7 @@ export default function ServiceAssign({ adminData, setAdminData }) {
 
 
   const [newTask, setNewTask] = useState("");
-  const [section, setSection] = useState("mise");
+  const [section, setSection] = usePageState("section", "mise");
   const [, setShowTaskModal] = useState(false);
   const taskModal = useAnimatedModal("serviceAssign-addTask");
   const [taskErrors, setTaskErrors] = useState({});
@@ -69,13 +70,13 @@ export default function ServiceAssign({ adminData, setAdminData }) {
     return () => window.removeEventListener("click", closeDropdowns);
   }, []);
 
-  const [assignSearch, setAssignSearch] = useState("");
-  const [sectionFilters, setSectionFilters] = useState(new Set());
+  const [assignSearch, setAssignSearch] = usePageState("assignSearch", "");
+  const [sectionFilters, setSectionFilters] = usePageState("sectionFilters", new Set());
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
-  const [listView, setListView] = useState(false);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [listView, setListView] = usePageState("listView", false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

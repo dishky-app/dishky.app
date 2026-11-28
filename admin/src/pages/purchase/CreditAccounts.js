@@ -14,6 +14,7 @@ import { Badge, Btn, DataTable, DateInput, ExportBtn, Field, Modal, PageHead, Se
 import { StatusBadge, statusLabel } from "../pi-shared/PurchUi";
 import { REASON_TEXT } from "./SupplierCredit";
 
+import { usePageState } from "../../utils/pageState";
 const METHODS = ["bank_transfer", "upi", "cheque", "cash", "card", "other"];
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -24,7 +25,7 @@ export default function CreditAccounts() {
   const canPay = hasModulePermission("purchasePayments", "write");
   const [sp, setSp] = useSearchParams();
   const [state, setState] = useState({ rows: [], summary: null, loading: true, error: "" });
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = usePageState("filter", "");
   const [open, setOpen] = useState(null); // statement of one supplier
   const [pay, setPay] = useState(null);
   const [busy, setBusy] = useState(false);

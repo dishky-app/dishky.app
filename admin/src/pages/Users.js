@@ -55,6 +55,7 @@ import { useVenue } from "../context/VenueContext";
 
 import "./Users.css";
 
+import { usePageState } from "../utils/pageState";
 /* ── helpers ── */
 
 /** Days since a user's most recent (non-cancelled) order, or null if
@@ -93,9 +94,9 @@ const Users = ({ handleSort, sortConfig, users, setAdminData }) => {
   const { toast } = useToast();
   const { openModal } = useModal();
   const { venueId } = useVenue();
-  const [userSearch, setUserSearch] = useState("");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [tierFilter, setTierFilter] = useState("");
+  const [userSearch, setUserSearch] = usePageState("userSearch", "");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [tierFilter, setTierFilter] = usePageState("tierFilter", "");
   const [adjustTarget, setAdjustTarget] = useState(null);
   const [refreshTick, setRefreshTick] = useState(0); // bumped after a manual adjustment to re-derive loyalty
 
@@ -103,16 +104,16 @@ const Users = ({ handleSort, sortConfig, users, setAdminData }) => {
   // the Name/Mobile sortConfig (which lives in the parent, App.js) since
   // points are a derived value the parent's generic sortArray() can't
   // reach into `orders` to compute.
-  const [pointsSort, setPointsSort] = useState(null); // null | "asc" | "desc"
+  const [pointsSort, setPointsSort] = usePageState("pointsSort", null); // null | "asc" | "desc"
 
   // Date range filter — every value in the table (orders, dishes,
   // visits, points, tier) is scoped to this range, defaulting to
   // all-time when no filter is applied. No time-of-day picker on this
   // page — a guest's loyalty history spans months/years, not a single
   // day's service.
-  const [datePreset, setDatePreset] = useState("all");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [datePreset, setDatePreset] = usePageState("datePreset", "all");
+  const [fromDate, setFromDate] = usePageState("fromDate", "");
+  const [toDate, setToDate] = usePageState("toDate", "");
 
   const [loyaltySettings, setLoyaltySettings] = useState(null);
 

@@ -34,6 +34,7 @@ import {
 import "./Support.css";
 import "./ModalCSS.css";
 
+import { usePageState } from "../utils/pageState";
 // Backwards compatible: App.js can keep importing { SupportList, SupportDetail } from "./pages/Support".
 export { SupportDetail } from "./SupportDetails";
 
@@ -45,18 +46,18 @@ export function SupportList() {
   const navigate = useNavigate();
   const modal = useAnimatedModal("support-create");
   const [meta, setMeta] = useState(null);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
 
   // Filters
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [debouncedSearch, setDebouncedSearch] = usePageState("debouncedSearch", "");
+  const [status, setStatus] = usePageState("status", "");
   const [category, setCategory] = useState("");
-  const [moduleF, setModuleF] = useState("");
+  const [moduleF, setModuleF] = usePageState("moduleF", "");
   const [priority, setPriority] = useState("");
 
   // Column sort — applied by the API so it covers every ticket, not just the pages loaded so far.
-  const [sortConfig, setSortConfig] = useState({ key: "createdAt", direction: "desc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: "createdAt", direction: "desc" });
   const handleSort = (key) => {
     setSortConfig((prev) => (prev.key === key
       ? { key, direction: prev.direction === "asc" ? "desc" : "asc" }

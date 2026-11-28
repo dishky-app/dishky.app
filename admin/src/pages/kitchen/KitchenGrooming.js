@@ -25,6 +25,7 @@ import CollapseSection from "../../components/CollapseSection";
 import "./KitchenGrooming.css";
 import { fmtDate as sharedFmtDate } from "../../utils/dateUtils";
 
+import { usePageState } from "../../utils/pageState";
 /*
   DATA SHAPE (grooming in db.json):
   {
@@ -69,20 +70,20 @@ export default function KitchenGrooming({ adminData, setAdminData }) {
 
   const [selected, setSelected] = useState(null);
   const detailModal = useAnimatedModal("kitchenGrooming-detail");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [, setShowMemo] = useState(false);
   const memoModal = useAnimatedModal("kitchenGrooming-memo");
   const [memo, setMemo] = useState({ staffId: "", text: "" });
   const [memoErrors, setMemoErrors] = useState({});
   const [saving, setSaving] = useState({});
-  const [groomSearch, setGroomSearch] = useState("");
+  const [groomSearch, setGroomSearch] = usePageState("groomSearch", "");
 
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef(null);
-  const [groomFrom, setGroomFrom] = useState(() => getWeekRange()[0]);
-  const [groomTo, setGroomTo] = useState(today);
-  const [groomPreset, setGroomPreset] = useState("week");
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [groomFrom, setGroomFrom] = usePageState("groomFrom", () => getWeekRange()[0]);
+  const [groomTo, setGroomTo] = usePageState("groomTo", today);
+  const [groomPreset, setGroomPreset] = usePageState("groomPreset", "week");
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

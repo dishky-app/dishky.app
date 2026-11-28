@@ -16,6 +16,7 @@ import CollapseSection from "../../components/CollapseSection";
 import "./ServiceReports.css";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Sector, CartesianGrid } from "recharts";
 
+import { usePageState } from "../../utils/pageState";
 /* ─── Palette ─────────────────────────────────────────── */
 const S = {
   cyan: "#54a0ff", sky: "#38bdf8", indigo: "#5f27cd", violet: "#9b59b6",
@@ -190,11 +191,11 @@ const ServiceReports = ({ adminData = {} }) => {
   // ── Hooks
 
   const [activePie, setActivePie] = useState(null);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [activeEventPie, setActiveEventPie] = useState(null);
-  const [reportFrom, setReportFrom] = useState("");
-  const [reportTo, setReportTo] = useState("");
-  const [reportPreset, setReportPreset] = useState("all");
+  const [reportFrom, setReportFrom] = usePageState("reportFrom", "");
+  const [reportTo, setReportTo] = usePageState("reportTo", "");
+  const [reportPreset, setReportPreset] = usePageState("reportPreset", "all");
   const today = todayStr();
 
   /* filtered orders by date range */

@@ -37,6 +37,7 @@ import "./Memos.css";
 import "./ModalCSS.css";
 import { toTitleCase } from "../utils/formUtils";
 
+import { usePageState } from "../utils/pageState";
 const EMPTY_FORM = {
   memoType: "",
   title: "",
@@ -69,21 +70,21 @@ const Memos = ({ adminData, sortConfig, handleSort }) => {
   const [memos, setMemos] = useState([]);
   const [isLoading, setIsLoading] = useState(true); // true only for the very first load (gates the whole page)
   const [isFiltering, setIsFiltering] = useState(false); // true for every subsequent filter/search fetch (gates the table only)
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const firstLoadDone = React.useRef(false);
 
   // Filters
-  const [search, setSearch] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
-  const [preset, setPreset] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [fromDate, setFromDate] = usePageState("fromDate", "");
+  const [toDate, setToDate] = usePageState("toDate", "");
+  const [preset, setPreset] = usePageState("preset", "");
   const [memoType, setMemoType] = useState("");
   const [priority, setPriority] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = usePageState("status", "");
   const [resolutionStatus, setResolutionStatus] = useState("");
-  const [department, setDepartment] = useState("");
-  const [compensationFilter, setCompensationFilter] = useState("");
-  const [evidenceFilter, setEvidenceFilter] = useState("");
+  const [department, setDepartment] = usePageState("department", "");
+  const [compensationFilter, setCompensationFilter] = usePageState("compensationFilter", "");
+  const [evidenceFilter, setEvidenceFilter] = usePageState("evidenceFilter", "");
 
   const staffOptions = useMemo(() => {
     const accounts = adminData?.staffAccounts || [];

@@ -26,6 +26,7 @@ import { useVenue } from "../../context/VenueContext";
 
 import "./StaffAttendance.css";
 
+import { usePageState } from "../../utils/pageState";
 /*
   DATA SHAPE: attendance lives on staff[].attendance
   [
@@ -69,7 +70,7 @@ export default function StaffAttendance({ adminData, setAdminData }) {
   // State
 
   const [localAttendance, setLocalAttendance] = useState({});
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [editMode, setEditMode] = useState({});
   const [holidays, setHolidays] = useState({});
   const [loadingHolidays, setLoadingHolidays] = useState(true);
@@ -79,10 +80,10 @@ export default function StaffAttendance({ adminData, setAdminData }) {
   const [holidayErrors, setHolidayErrors] = useState({});
   const [savingCells, setSavingCells] = useState({});
   const [columnEdit, setColumnEdit] = useState({});
-  const [attFromDate, setAttFromDate] = useState(firstOfMonth);
-  const [attToDate, setAttToDate] = useState(todayISO);
-  const [attPreset, setAttPreset] = useState("month");
-  const [attSearch, setAttSearch] = useState("");
+  const [attFromDate, setAttFromDate] = usePageState("attFromDate", firstOfMonth);
+  const [attToDate, setAttToDate] = usePageState("attToDate", todayISO);
+  const [attPreset, setAttPreset] = usePageState("attPreset", "month");
+  const [attSearch, setAttSearch] = usePageState("attSearch", "");
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef(null);
 

@@ -37,11 +37,14 @@ test("create computes tally, cash variance and keeps multiple rows", async () =>
   assert.equal((await O.post("/closing", body({ date: "2026-10-29", cylinders: [{ label: "x" }] }))).status, 400, "cylinder balance required");
 });
 
-test("submit needs every check ticked, then locks; manager reopens", async () => {
+test("submit needs every check ticked or explained, then locks; manager reopens", async () => {
   const id = `closing_${venueId}_2026-10-30`;
   const open = await O.put(`/closing/${id}`, body({ checks: [{ label: "Gas off", done: true }, { label: "Doors locked", done: false }] }));
   assert.equal(open.status, 200);
   assert.equal((await O.post(`/closing/${id}/submit`, {})).data.code, "CHECKS_OPEN");
+  const explained = await O.put(`/closing/${id}`, body({ checks: [{ label: "Gas off", done: true }, { label: "Doors locked", done: false, reason: "Key missing" }] }));
+  assert.equal(explained.status, 200);
+  assert.equal(explained.data.checks[1].reason, "Key missing");
   await O.put(`/closing/${id}`, body());
   assert.equal((await O.post(`/closing/${id}/submit`, {})).status, 200);
   assert.equal((await O.put(`/closing/${id}`, body())).data.code, "LOCKED");

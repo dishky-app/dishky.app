@@ -12,10 +12,12 @@ import { useVenue } from "../../context/VenueContext";
 import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, DateInput, ExportBtn, Field, Modal, PageHead, Select, dateShort, errText, money } from "../pi-shared/InvUi";
 import { missingFields, REQUIRED_MESSAGE } from "./checklistRules";
+import { ChecksList, ChecklistManager, needsReason, REASON_MESSAGE } from "./ChecklistItems";
 import "./DailyClosing.css";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { CustomTimePicker } from "../../components/CustomTimePicker";
 
+import { usePageState } from "../../utils/pageState";
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const n = (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? 0 : Number(v));
 const r2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
@@ -35,12 +37,13 @@ export default function DailyClosing() {
   const canManage = isSuperAdmin || ["Manager"].includes(authAdmin?.roleGroup);
   const [rows, setRows] = useState([]);
   const [state, setState] = useState({ loading: true, error: "" });
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = usePageState("from", "");
+  const [to, setTo] = usePageState("to", "");
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(null);
   const [showErr, setShowErr] = useState(false);
+  const [managePage, setManagePage] = useState(false);
 
   const load = useCallback(async () => {
     setState({ loading: true, error: "" });
@@ -57,6 +60,14 @@ export default function DailyClosing() {
     } catch (e) { toast.error(errText(e, "Choose a branch first")); }
   };
 
+  // after the checklist items were edited: refresh the ticks of a NEW checklist from the template (keeps what was already ticked)
+  const reloadChecks = async () => {
+    if (!form || form.id) return;
+    try {
+      const p = (await api.get("/closing/prefill", { params: { ...venueParam(), date: form.date } })).data;
+      setForm((f) => (f && !f.id ? { ...f, checks: p.checks.map((c) => { const old = (f.checks || []).find((x) => x.itemId === c.itemId); return old ? { ...c, done: old.done, reason: old.reason } : c; }) } : f));
+    } catch { /* the form keeps its current list */ }
+  };
   const payload = (f) => ({ date: f.date, ...(venueId ? { venueId } : {}), closedAt: f.closedAt, cylinders: f.cylinders.filter((c) => c.label || c.remainingKg !== ""), electricity: f.electricity.filter((m) => m.label || m.reading !== ""), tally: f.tally, cash: f.cash, checks: f.checks, notes: f.notes });
   const persist = async (f) => {
     const r = f.id ? await api.put(`/closing/${f.id}`, payload(f)) : await api.post("/closing", payload(f), { params: venueParam() });
@@ -64,6 +75,7 @@ export default function DailyClosing() {
   };
   const save = async (andSubmit) => {
     if (missingFields("closing", form).size) { setShowErr(true); toast.error(REQUIRED_MESSAGE); return; }
+    if (andSubmit && needsReason(form.checks).length) { setShowErr(true); toast.error(REASON_MESSAGE); return; }
     setBusy(true);
     try {
       const saved = await persist(form);
@@ -93,6 +105,7 @@ export default function DailyClosing() {
     <div className="inner-page inv-page">
       <PageHead title="Daily closing" count={`${rows.length} checklist(s)`}>
         <ExportBtn rows={rows} columns={columns} name="daily_closing" sheet="Daily closing" />
+        {canManage && <Btn type="button" kind="plain" onClick={() => setManagePage(true)}>Manage checklist</Btn>}
         <Btn type="button" kind="primary" onClick={startNew}>+ Today's closing</Btn>
       </PageHead>
       <div className="inv-toolbar dc-filters">
@@ -103,7 +116,8 @@ export default function DailyClosing() {
       </div>
       <DataTable columns={columns} rows={rows} loading={state.loading} error={state.error} onRetry={load} empty="No closing checklists yet." rowKey={(r) => r.id} />
 
-      {form && <ClosingForm form={form} setForm={(v) => { setForm(v); if (v === null) setShowErr(false); }} showErr={showErr} busy={busy} canManage={canManage} onSave={save} onAsk={setAsk} />}
+      {form && <ClosingForm form={form} setForm={(v) => { setForm(v); if (v === null) setShowErr(false); }} showErr={showErr} busy={busy} canManage={canManage} onSave={save} onAsk={setAsk} onTemplateChanged={reloadChecks} />}
+      {managePage && <ChecklistManager kind="closing" onClose={() => setManagePage(false)} onChanged={reloadChecks} />}
       {ask && <ConfirmDialog open title={ask.kind === "reopen" ? "Reopen this checklist?" : "Delete this draft?"} message={ask.kind === "reopen" ? "It becomes a draft again so it can be corrected, then submitted once more." : "This cannot be undone."} confirmLabel={ask.kind === "reopen" ? "Reopen" : "Delete"} danger={ask.kind !== "reopen"} onConfirm={ask.kind === "reopen" ? reopen : remove} onCancel={() => setAsk(null)} />}
     </div>
   );
@@ -124,7 +138,8 @@ const Chip = ({ on, onClick, locked, children }) => (
 );
 const Summary = ({ children }) => <div className="dc-summary">{children}</div>;
 
-function ClosingForm({ form, setForm, showErr, busy, canManage, onSave, onAsk }) {
+function ClosingForm({ form, setForm, showErr, busy, canManage, onSave, onAsk, onTemplateChanged }) {
+  const [manage, setManage] = useState(false);
   const locked = form.status === "submitted";
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const setRow = (key, i, patch) => set({ [key]: form[key].map((x, j) => (j === i ? { ...x, ...patch } : x)) });
@@ -211,13 +226,10 @@ function ClosingForm({ form, setForm, showErr, busy, canManage, onSave, onAsk })
         <Summary>Expected <b>{money(calc.expected)}</b> <span>(float + cash collected − paid out)</span><i /> Variance <b style={{ color: tone(calc.variance) }}>{money(calc.variance)}</b></Summary>
       </Sec>
 
-      <Sec locked={locked} title="Closing checks" hint="Tick each item once it is done.">
-        <div className="dc-checks">
-          {form.checks.map((x, i) => (
-            <Chip key={i} locked={locked} on={x.done} onClick={() => setRow("checks", i, { done: !x.done })}>{x.done ? "✓ " : ""}{x.label}</Chip>
-          ))}
-        </div>
+      <Sec locked={locked} title="Closing checks" hint="Tick each item once it is done. If an item is not done, write the reason." onAdd={canManage && !form.id ? () => setManage(true) : undefined} addLabel="Manage checklist">
+        <ChecksList checks={form.checks} locked={locked} showErr={showErr} onChange={(i, patch) => setRow("checks", i, patch)} />
       </Sec>
+      {manage && <ChecklistManager kind="closing" onClose={() => setManage(false)} onChanged={onTemplateChanged} />}
 
       <Sec locked={locked} title="Notes">
         <textarea className="mat-input mat-textarea dc-notes" maxLength={2000} disabled={locked} placeholder="Anything the next shift or the owner should know" value={form.notes} onChange={(e) => set({ notes: e.target.value })} />

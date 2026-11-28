@@ -47,3 +47,29 @@
 /* mandatory-field highlighting (shown after a failed Save / Submit) */
 .inv-input.dc-invalid { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, .12) !important; }
 .dc-empty.dc-invalid-note { color: #dc2626; font-weight: 600; }
+
+/* ── customisable checklist: priority badges, reasons, manager ── */
+.chk-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.chk-progress { font-size: 12.5px; color: #6b7280; }
+.chk-progress b { color: #111827; }
+.chk-item { border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.chk-item.is-open { border-color: #fbd5a5; background: #fffaf3; }
+.chk-item-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.chk-label { flex: 1; min-width: 0; font-size: 14px; color: #111827; overflow-wrap: anywhere; }
+.chk-item.is-done .chk-label { color: #6b7280; }
+.chk-tick { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 7px; border: 2px solid #c7ccd4; background: #fff; color: #fff; font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.chk-tick.on { background: #2e7d32; border-color: #2e7d32; }
+.chk-tick:disabled { cursor: default; opacity: .75; }
+.chk-reason { padding-left: 34px; display: flex; flex-direction: column; gap: 4px; }
+.chk-reason .inv-input { width: 100%; box-sizing: border-box; }
+.chk-reason-err { color: #dc2626; font-weight: 600; font-size: 12px; }
+.chk-pri { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+.chk-pri-high { background: #fee2e2; color: #b91c1c; }
+.chk-pri-medium { background: #fef3c7; color: #b45309; }
+.chk-pri-low { background: #e0f2fe; color: #0369a1; }
+.chk-add { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 8px; margin: 10px 0 14px; align-items: center; }
+.chk-manage { display: flex; flex-direction: column; gap: 6px; }
+.chk-manage-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; }
+.chk-manage-row.editing { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto auto; }
+.chk-note { font-size: 12px; color: #b45309; }
+@media (max-width: 560px) { .chk-add, .chk-manage-row.editing { grid-template-columns: minmax(0, 1fr); } }

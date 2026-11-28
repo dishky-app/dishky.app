@@ -25,13 +25,14 @@ import CollapseSection from "../../components/CollapseSection";
 import "./TableManagement.css";
 import "../ModalCSS.css";
 
+import { usePageState } from "../../utils/pageState";
 const TableManagement = ({ adminData, setAdminData }) => {
   // ── Hooks
 
   const { toast } = useToast();
   const { currentVenue } = useVenue();
   const tables = adminData.tables?.[0]?.list || [];
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [, setShowQRModal] = useState(false);
   const qrModal = useAnimatedModal("tableManagement-qr");
   const [selectedTable, setSelectedTable] = useState(null);

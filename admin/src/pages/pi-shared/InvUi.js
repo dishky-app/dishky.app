@@ -165,7 +165,13 @@ function TipCell({ rows, className, onClick, children }) {
   const hostRef = useRef(null);
   const tipRef = useRef(null);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false); // stays true during the exit animation
   const [style, setStyle] = useState({ left: 0, top: 0, visibility: "hidden" });
+  useEffect(() => {
+    if (open) { setMounted(true); return undefined; }
+    const t = setTimeout(() => setMounted(false), 220); // let the fade-out finish before the tooltip leaves the DOM
+    return () => clearTimeout(t);
+  }, [open]);
   useLayoutEffect(() => {
     if (!open || !hostRef.current || !tipRef.current) return;
     const h = hostRef.current.getBoundingClientRect();
@@ -186,8 +192,8 @@ function TipCell({ rows, className, onClick, children }) {
     <td ref={hostRef} className={className} onClick={onClick}
       onMouseEnter={() => { setStyle({ left: 0, top: 0, visibility: "hidden" }); setOpen(true); }} onMouseLeave={() => setOpen(false)}>
       {children}
-      {open && createPortal(
-        <div ref={tipRef} className="inv-tip" role="tooltip" style={style}>
+      {mounted && createPortal(
+        <div ref={tipRef} className={`inv-tip${open && style.visibility === "visible" ? " is-in" : ""}`} role="tooltip" style={style}>
           {rows.map(([k, v]) => <div className="inv-tip-row" key={k}><span>{k}</span><b>{v}</b></div>)}
         </div>, document.body)}
     </td>
@@ -387,7 +393,7 @@ export function ExportBtn({ list, rows, apply, columns, name, sheet, extra }) {
       if (!ok) toast.warning("No data to export");
     } catch (e) { toast.error(errText(e, "Could not export")); } finally { setBusy(false); }
   };
-  return <Btn type="button" kind="plain" disabled={busy} onClick={run}>{busy ? "Exporting…" : "Export"}</Btn>;
+  return <Btn type="button" kind="plain" className="export-btn" disabled={busy} onClick={run}>{busy ? "Exporting…" : "Export"}</Btn>;
 }
 
 /** Same pill the Orders / Support pages use. */

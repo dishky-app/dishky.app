@@ -1,0 +1,17 @@
+/* browse-only mode (see browse.js): hide everything that orders, buys or builds a bag */
+.browse-only .order-only,
+.browse-only .food-grid-card-add,
+.browse-only .quantity-section,
+.browse-only .add-to-bag-row,
+.browse-only .floating-bag,
+.browse-only .mobile-footer-nav { display: none !important; }
+.browse-only .browse-note { display: flex; }
+.browse-note { display: none; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 50; background: #111827; color: #fff; padding: 8px 16px; border-radius: 999px; font: 600 13px/1.2 system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.25); align-items: center; gap: 8px; pointer-events: none; white-space: nowrap; }
+.browse-only .stepper-ctrl,
+.browse-only .ingredient-item .home-btn,
+.browse-only .ingredient-item-price-calculation { display: none !important; }
+.browse-only #floating-profile-btn,
+.browse-only .floating-profile-btn,
+.browse-only .floating-btn { display: none !important; }
+/* the page behind a short route must stay dark/light with the theme, not fall back to white when it is taller or shorter than the screen (tablet) */
+html, body { background: var(--bg-theme, var(--bg-main, #080808)) fixed; min-height: 100%; }

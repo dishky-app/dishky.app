@@ -29,6 +29,7 @@ import "./Venues.css"; // main-branch badge
 import VenueConnect from "./VenueConnect";
 import { CustomTimePicker } from "../components/CustomTimePicker";
 
+import { usePageState } from "../utils/pageState";
 const EMPTY_VENUE = { name: "", address: "", area: "", slug: "", openTime: "", closeTime: "" };
 
 const Venues = () => {
@@ -39,9 +40,9 @@ const Venues = () => {
 
   const [venues, setVenues] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [search, setSearch] = useState("");
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [search, setSearch] = usePageState("search", "");
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

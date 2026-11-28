@@ -109,6 +109,12 @@
   color: #fff !important;
 }
 
+/* Status card backgrounds — defined here so they never depend on Orders.css (a lazy page that is only loaded after Orders is visited) */
+.kpi-card.kpi-small.status-placed:not(.active) { background-color: #be1616 !important; }
+.kpi-card.kpi-small.status-preparing:not(.active) { background-color: #cc9200 !important; }
+.kpi-card.kpi-small.status-service-pickup:not(.active) { background-color: #d76100 !important; }
+.kpi-card.kpi-small.status-completed:not(.active) { background-color: #2e7d32 !important; }
+
 /* Coloured inset shadows per order status */
 .kpi-card.kpi-small.status-placed.link {
   box-shadow: -5px -5px 10px white, 5px 5px 10px rgb(153, 161, 175), inset -2px -2px 5px #6d0000;
@@ -1522,13 +1528,21 @@
 .dx-focus b { color: #111; }
 .dx-focus button { border: 0; border-radius: 999px; padding: 3px 11px; background: #eef2ff; color: #3730a3; font-size: 12px; font-weight: 600; cursor: pointer; }
 .dx-focus button:hover { background: #e0e7ff; }
-.dx-pop { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(17, 24, 39, .38); backdrop-filter: blur(2px); animation: dx-pop-fade .18s ease both; }
-.dx-pop-card { display: flex; flex-direction: column; width: min(1100px, 100%); max-height: 100%; background: #fff; border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .28); padding: 16px 18px; box-sizing: border-box; animation: dx-pop-in .22s cubic-bezier(.22, 1, .36, 1) both; }
+/* detailed breakdown: fills the whole expanded panel (no overlay wrapper) */
+.dx-pop-card { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; width: 100%; height: 100%; background: #fff; border-radius: inherit; box-shadow: none; padding: 16px 18px; box-sizing: border-box; animation: dx-pop-in .22s cubic-bezier(.22, 1, .36, 1) both; }
 .dx-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .dx-pop-head h5 { margin: 0; font-size: 14px; font-weight: 700; color: #111; text-transform: uppercase; letter-spacing: .04em; }
 .dx-pop-head h5 em { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; color: #6b7280; }
 .dx-pop-x { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: #f3f4f6; color: #333; cursor: pointer; }
 .dx-pop-x:hover { background: #fee2e2; color: #dc2626; }
-.dx-pop .dx-expand-tablewrap { max-height: none; flex: 1 1 auto; min-height: 0; }
+.dx-pop-card .dx-expand-tablewrap { max-height: none; flex: 1 1 auto; min-height: 0; }
 @keyframes dx-pop-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dx-pop-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+
+/* Tabs are locked while a chart is expanded */
+.app-tab-pills.dx-tabs-locked .app-tab-pill:not(.active) { opacity: .45; cursor: not-allowed; }
+
+/* expanded Opening / Closing: four panes (2 × 2) */
+.dx-expand-multi.dx-multi-4 { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .dx-expand-multi.dx-multi-4 { grid-template-rows: none; } }

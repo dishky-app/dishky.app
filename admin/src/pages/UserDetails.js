@@ -48,6 +48,7 @@ import { getLocalGuestNotes, setLocalGuestNotes } from "../utils/guestNotesStore
 
 import "./UserDetails.css";
 
+import { usePageState } from "../utils/pageState";
 const UserDetails = ({ users, setAdminData }) => {
   // ── Hooks
 
@@ -68,9 +69,9 @@ const UserDetails = ({ users, setAdminData }) => {
 
   // Date range filter, same pattern as the Users list page (no
   // time-of-day picker here — see the file header note above).
-  const [datePreset, setDatePreset] = useState("all");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [datePreset, setDatePreset] = usePageState("datePreset", "all");
+  const [fromDate, setFromDate] = usePageState("fromDate", "");
+  const [toDate, setToDate] = usePageState("toDate", "");
 
   // Notes — seeded from the user record if the backend already has a
   // `notes` field, otherwise from the local fallback cache.

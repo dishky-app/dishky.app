@@ -7,6 +7,7 @@ import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, DateInput, Field, Modal, PageHead, SearchBox, Select, Toolbar, dateShort, errText, money, useDebounced, usePagedList, useOpenParam, useRowFilters, useRef_, ExportBtn } from "../pi-shared/InvUi";
 import { History, KeyVals, ReasonDialog, StatusBadge, statusLabel } from "../pi-shared/PurchUi";
 
+import { usePageState } from "../../utils/pageState";
 const METHODS = [["bank_transfer", "Bank transfer"], ["upi", "UPI"], ["cheque", "Cheque"], ["cash", "Cash"], ["card", "Card"], ["other", "Other"]];
 const today = () => new Date().toISOString().slice(0, 10);
 const newKey = () => `pay-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -17,8 +18,8 @@ export default function SupplierPayments() {
   const { toast } = useToast();
   const canWrite = hasModulePermission("purchasePayments", "write");
   const canApprove = hasModulePermission("purchaseApprovals", "write");
-  const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
+  const [status, setStatus] = usePageState("status", "");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/finance/payments", { status, search: dSearch });
   const rf = useRowFilters(list.rows, { supplier: "supplierName", date: "paymentDate", dateLabel: "Paid" });

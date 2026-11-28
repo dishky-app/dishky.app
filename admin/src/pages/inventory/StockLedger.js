@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, DateInput, Field, Modal, PageHead, Select, Toolbar, dateTime, errText, money, qty, usePagedList, useRef_ , ExportBtn, localToday } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const TYPES = ["opening", "receipt", "adjustment_in", "adjustment_out", "waste", "consumption", "supplier_return", "transfer_in", "transfer_out", "status_change", "reversal"];
 const TONE = { opening: "blue", receipt: "green", adjustment_in: "green", transfer_in: "green", reversal: "amber", status_change: "grey" };
 
@@ -13,9 +14,9 @@ export default function StockLedger() {
   const { toast } = useToast();
   const canReverse = hasModulePermission("stockLedger", "write");
   const [itemId, setItemId] = useState("");
-  const [type, setType] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [type, setType] = usePageState("type", "");
+  const [from, setFrom] = usePageState("from", "");
+  const [to, setTo] = usePageState("to", "");
   const items = useRef_("/inventory/items", { limit: 200 }, (d) => d.data);
   const params = {
     itemId, type,

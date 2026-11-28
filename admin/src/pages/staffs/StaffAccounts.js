@@ -38,6 +38,7 @@ import { EmptyRow, sortArray } from "../../App";
 
 import "./StaffAccounts.css";
 
+import { usePageState } from "../../utils/pageState";
 /** Generates a random temporary password for a new staff login account. */
 export const genTempPassword = () => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
@@ -72,7 +73,7 @@ export default function StaffAccounts({
   // has. Falls back to [] when rendered standalone (no props passed).
   const hasPreloadedData = Boolean(initialAccounts?.length || initialUnlinkedStaff?.length || initialRoles?.length);
   const [accounts, setAccounts] = useState(initialAccounts || []);
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

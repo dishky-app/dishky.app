@@ -217,9 +217,10 @@ export function ClosingCard({ closings, isToday, opsDay, fromDate, toDate, navig
             <Stat label="Electricity" value={`${ebUsed} units`} sub={latest && (latest.electricity || []).length ? (latest.electricity || []).slice(0, 2).map((m) => `${m.label || "EB"}: ${m.reading ?? "—"}`).join(" · ") : "No reading"} />
             <Stat label="Gas left" value={`${sum(() => 0) + r2((latest?.cylinders || []).reduce((t, c) => t + (Number(c.remainingKg) || 0), 0))} kg`} sub={(latest?.cylinders || []).slice(0, 2).map((c) => `${c.label || "Cyl."}: ${c.remainingKg}kg`).join(" · ") || "No reading"} />
           </div>
+          <ChecklistInsights kind="closing" docs={closings} navigate={navigate} onExpand={onExpand} />
           <div className="dx-table-wrap">
             <table className="dx-table">
-              <thead><tr><th>Date</th><th>Closed by</th><th className="dx-num">EB units</th><th className="dx-num">Gas left</th><th className="dx-num">Cash variance</th></tr></thead>
+              <thead><tr><th>Date</th><th>Closed by</th><th className="dx-num">EB units</th><th className="dx-num">Gas left</th><th className="dx-num">Cash variance</th><th>Checks</th></tr></thead>
               <tbody>
                 {[...rows].reverse().map((c) => (
                   <tr key={c.id || c.date} style={{ cursor: "pointer" }} onClick={(e) => { stop(e); if (onExpand) onExpand(e, { id: c.date, label: c.date, src: "day" }); }}>
@@ -228,6 +229,7 @@ export function ClosingCard({ closings, isToday, opsDay, fromDate, toDate, navig
                     <td className="dx-num">{r2((c.electricity || []).reduce((t, m) => t + (Number(m.consumption) || 0), 0))}</td>
                     <td className="dx-num">{r2((c.cylinders || []).reduce((t, m) => t + (Number(m.remainingKg) || 0), 0))} kg</td>
                     <td className={`dx-num ${Number(c.cash?.variance) < 0 ? "dx-bad" : Number(c.cash?.variance) > 0 ? "dx-good" : ""}`}>{inr(c.cash?.variance)}</td>
+                    <td><ChecksCell doc={c} kind="closing" navigate={navigate} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -241,9 +243,77 @@ export function ClosingCard({ closings, isToday, opsDay, fromDate, toDate, navig
 }
 
 
+
+/* ── checklist visuals (opening + closing) ────────────────────────── */
+const PRI_COLOR_CHK = { high: "#ee5253", medium: "#ff9f43", low: "#54a0ff" };
+const PRI_RANK = { high: 0, medium: 1, low: 2 };
+/** Completion of the tick lists of a set of opening / closing checklists. */
+function checkModel(docs) {
+  const rows = [...(docs || [])].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const perDay = rows.map((d) => { const c = d.checks || []; const done = c.filter((x) => x.done).length; return { day: d.date, id: d.id, draft: d.status !== "submitted", done, notDone: c.length - done, total: c.length }; });
+  const open = [];
+  rows.forEach((d) => (d.checks || []).forEach((x) => { if (!x.done) open.push({ day: d.date, id: d.id, label: x.label, priority: x.priority || "medium", reason: x.reason || "", draft: d.status !== "submitted" }); }));
+  open.sort((a, b) => (PRI_RANK[a.priority] - PRI_RANK[b.priority]) || String(b.day).localeCompare(String(a.day)));
+  const total = perDay.reduce((t, d) => t + d.total, 0), done = perDay.reduce((t, d) => t + d.done, 0);
+  const slices = [{ key: "done", label: "Done", value: done, color: "#1dd1a1" }]
+    .concat(["high", "medium", "low"].map((p) => ({ key: `open-${p}`, label: `Not done · ${prettyKey(p)}`, value: open.filter((o) => o.priority === p).length, color: PRI_COLOR_CHK[p] })))
+    .filter((s) => s.value > 0);
+  return { rows, perDay, open, total, done, pct: total ? Math.round((done / total) * 100) : 0, unfinished: perDay.filter((d) => d.draft || d.notDone > 0), slices };
+}
+const PriChip = ({ p }) => <span className={`chk-pri chk-pri-${p || "medium"}`}>{p || "medium"}</span>;
+
+/** "Done / total" for one checklist; an unfinished one is a link to its page. */
+function ChecksCell({ doc, kind, navigate }) {
+  const c = doc.checks || [];
+  const done = c.filter((x) => x.done).length;
+  const ok = c.length > 0 && done === c.length && doc.status === "submitted";
+  if (ok) return <span className="dx-chk-ok">{done}/{c.length}</span>;
+  return (
+    <button type="button" className="dx-chk-link" title={`Unfinished — open this ${kind} checklist`} onClick={(e) => { stop(e); navigate(`/daily-${kind}/${doc.id}`); }}>
+      {done}/{c.length}{doc.status !== "submitted" ? " · draft" : ""} →
+    </button>
+  );
+}
+
+function ChecklistInsights({ kind, docs, navigate, onExpand }) {
+  const m = useMemo(() => checkModel(docs), [docs]);
+  if (!m.rows.length || !m.total) return null;
+  const page = `/daily-${kind}`;
+  const go = (e, id) => { stop(e); navigate(id ? `${page}/${id}` : page); };
+  const high = m.open.filter((o) => o.priority === "high").length;
+  const word = kind === "closing" ? "Closing" : "Opening";
+  return (
+    <Section title={`${word} checklist`}>
+      <div className="dx-stats dx-stats-3">
+        <Stat label="Checks done" value={`${m.pct}%`} tone={m.pct === 100 ? "good" : "bad"} sub={`${m.done} of ${m.total}`} />
+        <Stat label="Not done" value={m.open.length} tone={m.open.length ? "bad" : "good"} sub={high ? `${high} high priority` : "No high priority left"} />
+        <Stat label="Unfinished lists" value={m.unfinished.length} tone={m.unfinished.length ? "bad" : "good"} sub={`of ${m.rows.length} checklist${m.rows.length === 1 ? "" : "s"}`} />
+      </div>
+      <div className="dx-chk-charts">
+        <div className="dx-chk-donut"><Donut data={m.slices} total={m.total} center={`${m.pct}%`} label="done" noun="Checks" src="check" /></div>
+        <div className="dx-chk-bars">
+          <ExpandBars data={m.perDay} fmtX={(d) => String(d).slice(5)} src="day" focus={null} onPick={(f) => onExpand && onExpand(null, f)}
+            bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} />
+        </div>
+      </div>
+      {m.open.length > 0 && (
+        <ul className="dx-list dx-chk-open">
+          {m.open.slice(0, 8).map((o, i) => (
+            <li key={`${o.id}-${i}`} style={{ cursor: "pointer" }} title={`Open the ${kind} checklist`} onClick={(e) => go(e, o.id)}>
+              <span className="dx-li-title">{o.label}{o.reason ? <em className="dx-chk-reason"> — {o.reason}</em> : <em className="dx-chk-reason dx-bad"> — no reason given</em>}</span>
+              <PriChip p={o.priority} /><span className="dx-li-status">{fmtDate(o.day)}</span>
+            </li>
+          ))}
+          {m.open.length > 8 && <li className="dx-li-none" style={{ cursor: "pointer" }} onClick={(e) => go(e)}>+ {m.open.length - 8} more not done — open the {kind} checklists</li>}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
 /* ── opening checklist ────────────────────────────────────────────── */
 const openingDay = (o) => ({
-  day: o.date, draft: o.status !== "submitted", by: o.submittedByName || o.createdByName || "—", at: o.openedAt || "—",
+  id: o.id, day: o.date, draft: o.status !== "submitted", by: o.submittedByName || o.createdByName || "—", at: o.openedAt || "—",
   gas: r2((o.cylinders || []).reduce((t, c) => t + (Number(c.remainingKg) || 0), 0)),
   eb: r2((o.electricity || []).reduce((t, m) => t + (Number(m.overnightUse) || 0), 0)),
   float: Number(o.cash?.openingFloat) || 0, variance: o.cash?.variance == null ? null : Number(o.cash.variance),
@@ -257,6 +327,9 @@ export function OpeningCard({ openings, fromDate, toDate, navigate, onExpand }) 
   const short = sumBy(rows, (r) => Math.max(0, -(r.variance || 0)));
   return (
     <Card title="Opening summary" period={periodText(fromDate, toDate)} badge={rows.length ? `${rows.length} opening${rows.length === 1 ? "" : "s"}` : ""} onClick={() => navigate("/daily-opening")} onExpand={onExpand}>
+      {!loading && openings !== null && fromDate <= todayStr() && toDate >= todayStr() && !rows.some((r) => r.day === todayStr()) && (
+        <button type="button" className="dx-chk-banner" onClick={(e) => { stop(e); navigate("/daily-opening"); }}>Today's opening checklist is not started yet — open it →</button>
+      )}
       {loading ? <ChartLoader /> : openings === null ? <div className="dx-empty">Opening data is not available.</div> : !rows.length ? <div className="dx-empty">No daily opening recorded for these dates.</div> : (
         <>
           <div className="dx-stats">
@@ -265,9 +338,10 @@ export function OpeningCard({ openings, fromDate, toDate, navigate, onExpand }) 
             <Stat label="Gas" value={`${latest.gas} kg`} sub="Balance at opening" />
             <Stat label="Checks done" value={`${latest.checks}/${latest.checksTotal}`} tone={latest.checks === latest.checksTotal ? "good" : "bad"} sub={short ? `Float short ${inr(short)} in total` : undefined} />
           </div>
+          <ChecklistInsights kind="opening" docs={openings} navigate={navigate} onExpand={onExpand} />
           <div className="dx-table-wrap">
             <table className="dx-table">
-              <thead><tr><th>Date</th><th>Opened by</th><th>Time</th><th className="dx-num">Float</th><th className="dx-num">Float diff.</th><th className="dx-num">EB overnight</th></tr></thead>
+              <thead><tr><th>Date</th><th>Opened by</th><th>Time</th><th className="dx-num">Float</th><th className="dx-num">Float diff.</th><th className="dx-num">EB overnight</th><th>Checks</th></tr></thead>
               <tbody>
                 {[...rows].reverse().map((r) => (
                   <tr key={r.day} style={{ cursor: "pointer" }} onClick={(e) => { stop(e); if (onExpand) onExpand(e, { id: r.day, label: fmtDate(r.day), src: "day" }); }}>
@@ -276,6 +350,7 @@ export function OpeningCard({ openings, fromDate, toDate, navigate, onExpand }) 
                     <td className="dx-num">{inr(r.float)}</td>
                     <td className={`dx-num ${r.variance < 0 ? "dx-bad" : r.variance > 0 ? "dx-good" : ""}`}>{r.variance == null ? "—" : inr(r.variance)}</td>
                     <td className="dx-num">{r.eb}</td>
+                    <td><ChecksCell doc={(openings || []).find((o) => o.id === r.id) || { id: r.id, checks: [], status: "draft" }} kind="opening" navigate={navigate} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -289,6 +364,7 @@ export function OpeningCard({ openings, fromDate, toDate, navigate, onExpand }) 
 
 export function OpeningExpand({ openings, fromDate, toDate }) {
   const [focus, setFocus] = useFocus();
+  const chk = useMemo(() => checkModel(openings), [openings]);
   const rows = useMemo(() => [...(openings || [])].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(openingDay), [openings]);
   const latest = rows[rows.length - 1];
   const short = sumBy(rows, (r) => Math.max(0, -(r.variance || 0)));
@@ -307,9 +383,11 @@ export function OpeningExpand({ openings, fromDate, toDate }) {
         { label: "Checks", num: true, render: (r) => `${r.checks}/${r.checksTotal}` },
       ]} rows={[...rows].reverse().filter((r) => !focus || r.day === focus.id)}>
       {!rows.length ? <NoData message="No daily opening recorded" /> : (
-        <Panes>
+        <Panes four>
           <Pane title="Cash float counted, per day"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} valFmt={inr} bars={[{ key: "float", label: "Cash float", color: "#1dd1a1" }]} /></Pane>
           <Pane title="Gas balance & overnight electricity, per day"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "gas", label: "Gas (kg)", color: "#ff9f43" }, { key: "eb", label: "EB overnight", color: "#f6c945" }]} /></Pane>
+          <Pane title="Checklist completion, per day"><ExpandBars data={chk.perDay} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} /></Pane>
+          <Pane title="Checks done vs not done (by priority)"><ExpandDonut data={chk.slices} total={chk.total} center={`${chk.pct}%`} label="done" noun="Checks" src="check" focus={focus} onPick={setFocus} /></Pane>
         </Panes>
       )}
     </ChartExpand>
@@ -323,7 +401,7 @@ export function WasteCard({ waste, fromDate, toDate, navigate, onExpand }) {
   const s = waste;
   const up = s && s.changePct != null && s.changePct > 0;
   return (
-    <Card title="Waste management" period={periodText(fromDate, toDate)} onClick={() => navigate("/waste/report")} onExpand={onExpand}>
+    <Card title="Food waste" period={periodText(fromDate, toDate)} onClick={() => navigate("/waste/report")} onExpand={onExpand}>
       {loading ? <ChartLoader /> : s === null ? <div className="dx-empty">Waste data is not available.</div> : !s.entries ? <div className="dx-empty">No waste logged for these dates.</div> : (
         <>
           <div className="dx-stats">
@@ -411,7 +489,7 @@ const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
 const dimmed = (focus, src, id) => !!focus && focus.src === src && String(focus.id).toLowerCase() !== String(id).toLowerCase();
 const shortDay = (d) => { const x = startOf(d); return `${x.getDate()}/${x.getMonth() + 1}`; };
 
-function Donut({ data, total, label, noun, src, onPick }) {
+function Donut({ data, total, label, noun, src, onPick, center }) {
   return (
     <div className="dx-donut-wrap">
       <div className="dx-donut">
@@ -426,7 +504,7 @@ function Donut({ data, total, label, noun, src, onPick }) {
                 ? <ChartTip active><TipBox title={payload[0].payload.label} accent={payload[0].payload.color} rows={[[noun, payload[0].payload.value], ["Share", `${Math.round((payload[0].payload.value / (total || 1)) * 100)}%`]]} /></ChartTip> : null)} />
           </PieChart>
         </ResponsiveContainer>
-        <div className="dx-donut-center"><b>{total}</b><span>{label}</span></div>
+        <div className="dx-donut-center"><b>{center != null ? center : total}</b><span>{label}</span></div>
       </div>
       <ul className="dx-donut-legend">
         {data.map((d) => (<li key={d.key} style={onPick ? { cursor: "pointer" } : undefined} onClick={onPick ? (e) => { stop(e); onPick({ id: d.key, label: d.label, src }, e); } : undefined}><i style={{ background: d.color }} /><span>{d.label}</span><b>{d.value}</b></li>))}
@@ -611,10 +689,10 @@ const sumBy = (rows, fn) => r2(rows.reduce((t, x) => t + fn(x), 0));
 const num0 = (v) => Number(v) || 0;
 
 /** Left pane / right pane inside the chart area of an expanded view. */
-const Panes = ({ children }) => <div className="dx-expand-multi">{children}</div>;
+const Panes = ({ children, four }) => <div className={`dx-expand-multi${four ? " dx-multi-4" : ""}`}>{children}</div>;
 const Pane = ({ title, children }) => <div className="dx-expand-pane"><h6>{title}</h6><div className="dx-expand-pane-fill">{children}</div></div>;
 
-function ExpandDonut({ data, total, label, noun, src, focus, onPick }) {
+function ExpandDonut({ data, total, label, noun, src, focus, onPick, center }) {
   return (
     <div className="dx-expand-donut">
       <div className="dx-expand-donut-chart">
@@ -629,7 +707,7 @@ function ExpandDonut({ data, total, label, noun, src, focus, onPick }) {
                 ? <ChartTip active><TipBox title={payload[0].payload.label} accent={payload[0].payload.color} rows={[[noun, payload[0].payload.value], ["Share", `${Math.round((payload[0].payload.value / (total || 1)) * 100)}%`]]} /></ChartTip> : null)} />
           </PieChart>
         </ResponsiveContainer>
-        <div className="dx-donut-center"><b>{total}</b><span>{label}</span></div>
+        <div className="dx-donut-center"><b>{center != null ? center : total}</b><span>{label}</span></div>
       </div>
       <ul className="dx-donut-legend dx-expand-donut-legend">
         {data.map((d) => (<li key={d.key} style={{ cursor: "pointer", opacity: dimmed(focus, src, d.key) ? 0.4 : 1 }} onClick={() => onPick({ id: d.key, label: d.label, src })}><i style={{ background: d.color }} /><span>{d.label}</span><b>{d.value}</b></li>))}
@@ -746,6 +824,7 @@ const closingDay = (c) => {
 
 export function ClosingExpand({ closings, isToday, opsDay, fromDate, toDate }) {
   const [focus, setFocus] = useFocus();
+  const chk = useMemo(() => checkModel(closings), [closings]);
   const rows = useMemo(() => [...(closings || [])].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(closingDay), [closings]);
   const latest = rows[rows.length - 1];
   const label = isToday ? `Yesterday · ${opsDay}` : fromDate === toDate ? fromDate : `${fromDate} → ${toDate}`;
@@ -765,7 +844,7 @@ export function ClosingExpand({ closings, isToday, opsDay, fromDate, toDate }) {
         { label: "Cash variance", num: true, render: (r) => <span className={r.variance < 0 ? "dx-bad" : r.variance > 0 ? "dx-good" : ""}>{inr(r.variance)}</span> },
       ]} rows={[...rows].reverse().filter((r) => !focus || r.day === focus.id)}>
       {!rows.length ? <NoData message="No daily closing recorded" /> : (
-        <Panes>
+        <Panes four>
           <Pane title="Collected by mode, per day">
             <ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} valFmt={inr}
               bars={[{ key: "cash", label: "Cash", color: "#1dd1a1", stackId: "c" }, { key: "upi", label: "GPay / UPI", color: "#54a0ff", stackId: "c" }, { key: "card", label: "Card", color: "#a78bfa", stackId: "c" }, { key: "other", label: "Other", color: "#d1d5db", stackId: "c" }]} />
@@ -773,6 +852,8 @@ export function ClosingExpand({ closings, isToday, opsDay, fromDate, toDate }) {
           <Pane title="Electricity units, per day">
             <ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "eb", label: "EB units", color: "#f6c945" }]} />
           </Pane>
+          <Pane title="Checklist completion, per day"><ExpandBars data={chk.perDay} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} /></Pane>
+          <Pane title="Checks done vs not done (by priority)"><ExpandDonut data={chk.slices} total={chk.total} center={`${chk.pct}%`} label="done" noun="Checks" src="check" focus={focus} onPick={setFocus} /></Pane>
         </Panes>
       )}
     </ChartExpand>

@@ -6,6 +6,7 @@ import { useToast } from "../../useToast";
 import { useVenue } from "../../context/VenueContext";
 import { Badge, Btn, DataTable, Field, Modal, PageHead, SearchBox, Select, Toolbar, errText, qty, useDebounced, usePagedList, useOpenParam, useRef_, ExportBtn } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const TYPES = ["ingredient", "raw_material", "packaging", "beverage", "cleaning", "other"];
 const label = (t) => t.replace("_", " ");
 const EMPTY = {
@@ -125,8 +126,8 @@ export default function InventoryItems() {
   const { hasModulePermission } = useAuth();
   const { toast } = useToast();
   const canWrite = hasModulePermission("inventoryItems", "write");
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [status, setStatus] = usePageState("status", "");
   const [itemType, setItemType] = useState("");
   const q = useDebounced(search);
   const list = usePagedList("/inventory/items", { search: q, status, itemType });

@@ -8,6 +8,7 @@ import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, DateInput, Field, Modal, PageHead, SearchBox, Select, Toolbar, dateShort, errText, money, qty, useDebounced, usePagedList, useOpenParam, useRowFilters, useRef_, ExportBtn } from "../pi-shared/InvUi";
 import { History, KeyVals, LineEditor, ReasonDialog, StatusBadge, linesPayload, statusLabel } from "../pi-shared/PurchUi";
 
+import { usePageState } from "../../utils/pageState";
 const OPEN = ["sent", "responses_received", "evaluation"];
 const STATUSES = ["draft", "sent", "responses_received", "evaluation", "awarded", "closed", "cancelled"];
 
@@ -18,8 +19,8 @@ export default function Rfqs() {
   const nav = useNavigate();
   const canWrite = hasModulePermission("purchaseRfq", "write");
   const canPo = hasModulePermission("purchaseOrders", "write");
-  const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
+  const [status, setStatus] = usePageState("status", "");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/purchase/rfqs", { status, search: dSearch });
   const rf = useRowFilters(list.rows, { date: "deadline", dateLabel: "Reply", future: true });

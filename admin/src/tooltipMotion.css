@@ -1,0 +1,43 @@
+/**
+ * tooltipMotion.css — one smooth enter / exit motion for every custom tooltip in the admin panel.
+ *   Bootstrap tooltips (every title="…" is upgraded to one), the table hover tooltip (.inv-tip),
+ *   the Sidebar / Combo [title] pseudo tooltips, the Topbar chip tooltip and the chart (recharts) tooltips.
+ * Fade + a short slide from the side the tooltip opens towards, on an ease-out curve; reduced-motion users get a plain fade.
+ */
+:root { --tip-ease: cubic-bezier(0.22, 1, 0.36, 1); --tip-dur: 0.22s; }
+
+/* Bootstrap tooltips: the popper positions .tooltip itself, so the motion is on .tooltip-inner */
+.tooltip { transition: opacity var(--tip-dur) var(--tip-ease) !important; }
+.tooltip .tooltip-inner { transition: transform var(--tip-dur) var(--tip-ease); transform: translateY(5px) scale(0.96); transform-origin: center bottom; }
+.tooltip.bs-tooltip-bottom .tooltip-inner, .tooltip.bs-tooltip-auto[data-popper-placement^="bottom"] .tooltip-inner { transform: translateY(-5px) scale(0.96); transform-origin: center top; }
+.tooltip.bs-tooltip-start .tooltip-inner, .tooltip.bs-tooltip-auto[data-popper-placement^="left"] .tooltip-inner { transform: translateX(5px) scale(0.96); transform-origin: right center; }
+.tooltip.bs-tooltip-end .tooltip-inner, .tooltip.bs-tooltip-auto[data-popper-placement^="right"] .tooltip-inner { transform: translateX(-5px) scale(0.96); transform-origin: left center; }
+.tooltip.show .tooltip-inner { transform: none; }
+
+/* Table hover tooltip (InvUi TipCell) */
+/* Portal tooltips (mounted / unmounted by React): they animate IN with the keyframe below. Using the individual
+   translate / scale properties means it composes with each tooltip's own positioning transform instead of replacing it.
+   They animate OUT via a "ghost" copy made by tooltipMotion.js when the real element is removed. */
+.inv-tip, .dx-tip:not(.dx-tip-static), .dx-tip-float, .evt-pre-call-tooltip, .evt-res-call-tooltip, .cat-addr-tooltip, .cat-items-tooltip,
+.chip-tooltip--portal, .waste-tip, .k-tooltip { animation: tipIn var(--tip-dur) var(--tip-ease) both !important; }
+@keyframes tipIn { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+.tip-ghost { pointer-events: none !important; animation: tipOut 0.12s ease-in forwards !important; }
+@keyframes tipOut { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 3px; } }
+
+/* [title] pseudo tooltips (collapsed sidebar, combo offers) */
+.sidebar-link[title]:hover::after { animation: tipSlideRight var(--tip-dur) var(--tip-ease) both; }
+@keyframes tipSlideRight { from { opacity: 0; transform: translateY(-50%) translateX(-6px); } to { opacity: 1; transform: translateY(-50%) translateX(0); } }
+
+/* Topbar chip tooltip: already transitions; use the same curve and a little scale */
+.chip-tooltip { transition: opacity var(--tip-dur) var(--tip-ease), transform var(--tip-dur) var(--tip-ease) !important; }
+
+/* Chart tooltips (recharts): the wrapper glides between points; the card fades / rises in */
+.recharts-tooltip-wrapper { transition: transform 0.18s var(--tip-ease), opacity var(--tip-dur) var(--tip-ease) !important; }
+.recharts-tooltip-wrapper > * { animation: tipIn var(--tip-dur) var(--tip-ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip .tooltip-inner { transform: none !important; transition: opacity 0.12s linear !important; }
+  .sidebar-link[title]:hover::after, .recharts-tooltip-wrapper > *, .tip-ghost { animation: none !important; }
+  .inv-tip, .dx-tip, .dx-tip-float, .evt-pre-call-tooltip, .evt-res-call-tooltip, .cat-addr-tooltip, .cat-items-tooltip, .chip-tooltip--portal, .waste-tip, .k-tooltip { animation-name: tipFade !important; }
+  @keyframes tipFade { from { opacity: 0; } to { opacity: 1; } }
+}

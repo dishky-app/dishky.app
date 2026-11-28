@@ -28,15 +28,16 @@ import closeIcon from "../icon/close-icon.png";
 import "./ModalCSS.css";
 import "./Todo.css";
 
+import { usePageState } from "../utils/pageState";
 const PERIODS = ["daily", "weekly", "monthly"];
 const EMPTY_FORM = { title: "", notes: "", period: "daily", dueDate: "" };
 
 const Todo = () => {
   const navigate = useNavigate();
   const [todos, setTodos] = useState([]);
-  const [periodFilter, setPeriodFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [search, setSearch] = useState("");
+  const [periodFilter, setPeriodFilter] = usePageState("periodFilter", "all");
+  const [statusFilter, setStatusFilter] = usePageState("statusFilter", "all");
+  const [search, setSearch] = usePageState("search", "");
   const [isLoading, setIsLoading] = useState(true);
 
   const [, setShowModal] = useState(false);
@@ -120,8 +121,8 @@ const Todo = () => {
     setSearch("");
   };
 
-  const [reportCollapsed, setReportCollapsed] = useState(false);
-  const [filtersCollapsed, setFiltersCollapsed] = useState(false);
+  const [reportCollapsed, setReportCollapsed] = usePageState("reportCollapsed", false);
+  const [filtersCollapsed, setFiltersCollapsed] = usePageState("filtersCollapsed", false);
 
   return (
     <div className="details-container">

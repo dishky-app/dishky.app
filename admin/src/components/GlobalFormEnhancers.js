@@ -40,9 +40,10 @@ function guardValue(el) {
   const type = (el.getAttribute("type") || "").toLowerCase();
   if (!GUARDED_TYPES.includes(type)) return v;
   const hint = hintOf(el);
-  if (type === "tel" || /(^|[^a-z])(mobile|phone|whatsapp)([^a-z]|$)/.test(hint)) return v.replace(/\D/g, "").slice(0, MOBILE_LEN);
+  // a search box is free text even when its placeholder lists "phone" ("Search name, code, phone…") — only a real phone field is digits-only
+  const isSearch = type === "search" || /search/.test(hint) || el.classList.contains("search-input");
+  if (type === "tel" || (!isSearch && /(^|[^a-z])(mobile|phone|whatsapp)([^a-z]|$)/.test(hint))) return v.replace(/\D/g, "").slice(0, MOBILE_LEN);
   let out = v;
-  const isSearch = type === "search" || /search/.test(hint);
   if (!isSearch && /(^|[^a-z])name([^a-z]|$)/.test(hint) && !/user ?name|file ?name|e-?mail|slug|password/.test(hint)) out = titleCase(out);
   const words = out.replace(/\s+/g, " ").trim();
   if (words.split(" ").filter(Boolean).length > MAX_WORDS) out = (out.match(/^\s*(?:\S+\s+){4}\S+\s?/) || [out])[0]; // first 5 words (+ the space after them)

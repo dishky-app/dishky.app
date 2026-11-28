@@ -32,6 +32,7 @@ import "./Payments.css";
 import "./TrialDishes.css";
 import "./ModalCSS.css";
 
+import { usePageState } from "../utils/pageState";
 const CARDS = [
   { key: "total", label: "Total Trials", filter: "", color: "#111" },
   { key: "pending", label: "Pending", filter: "pending", color: "#ca8a04" },
@@ -57,20 +58,20 @@ export default function TrialDishes({ adminData }) {
   const [meta, setMeta] = useState(null);
   const [summary, setSummary] = useState(null);
   const [staff, setStaff] = useState([]);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
 
   // filters
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [debouncedSearch, setDebouncedSearch] = usePageState("debouncedSearch", "");
+  const [status, setStatus] = usePageState("status", "");
   const [priority, setPriority] = useState("");
   const [category, setCategory] = useState("");
   const [chef, setChef] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
-  const [preset, setPreset] = useState("");
+  const [fromDate, setFromDate] = usePageState("fromDate", "");
+  const [toDate, setToDate] = usePageState("toDate", "");
+  const [preset, setPreset] = usePageState("preset", "");
 
-  const [sortConfig, setSortConfig] = useState({ key: "createdAt", direction: "desc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: "createdAt", direction: "desc" });
   const handleSort = (key) => {
     if (!key) return;
     setSortConfig((p) => (p.key === key ? { key, direction: p.direction === "asc" ? "desc" : "asc" } : { key, direction: "asc" }));

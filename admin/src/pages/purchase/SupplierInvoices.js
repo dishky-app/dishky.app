@@ -9,6 +9,7 @@ import { History, KeyVals, LineEditor, ReasonDialog, StatusBadge, linesPayload, 
 import { DocAutofill, bestMatch, similarity, pickUnit, numStr } from "../pi-shared/docExtract";
 import { downloadInvoicePdf } from "../pi-shared/docPdf";
 
+import { usePageState } from "../../utils/pageState";
 const MATCH_TONE = { matched: "green", variance: "amber", unmatched: "red" };
 const LINE_TEXT = { ok: "OK", not_on_po: "Not on the order", not_received: "Nothing received yet", over_billed: "Billed more than received", price_high: "Price above the order", tax_mismatch: "GST rate differs from the order" };
 const FLAG_TEXT = { no_purchase_order: "Not linked to a purchase order", line_variance: "One or more lines differ from the order or receipts", stated_total_mismatch: "Total on the paper invoice differs from the calculated total" };
@@ -21,10 +22,10 @@ export default function SupplierInvoices() {
   const canWrite = hasModulePermission("purchaseInvoices", "write");
   const canApprove = hasModulePermission("purchaseApprovals", "write");
   const canPay = hasModulePermission("purchasePayments", "write");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = usePageState("status", "");
   const [match, setMatch] = useState("");
   const [overdue, setOverdue] = useState(false);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/finance/invoices", { status, match, search: dSearch, ...(overdue ? { overdue: "true" } : {}) });
   const rf = useRowFilters(list.rows, { supplier: "supplierName", date: "invoiceDate", dateLabel: "Invoice" });

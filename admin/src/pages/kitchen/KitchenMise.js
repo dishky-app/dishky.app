@@ -20,6 +20,7 @@ import { fmtTime as sharedFmtTime } from "../../utils/dateUtils";
 
 import "./KitchenMise.css";
 
+import { usePageState } from "../../utils/pageState";
 /*
   DATA SHAPE (kitchenMise in db.json):
   {
@@ -46,12 +47,12 @@ export default function KitchenMise({ adminData, setAdminData }) {
   const todayFmt = getTodayFormatted();
   const tasks = adminData.tasks?.kitchen || {};
 
-  const [miseSearch, setMiseSearch] = useState("");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [sectionFilters, setSectionFilters] = useState(new Set());
+  const [miseSearch, setMiseSearch] = usePageState("miseSearch", "");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [sectionFilters, setSectionFilters] = usePageState("sectionFilters", new Set());
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

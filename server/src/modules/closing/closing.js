@@ -24,6 +24,7 @@
 const express = require("express");
 const { getModel } = require("../../core/genericModel");
 const { asPlainString, safeErrorMessage } = require("../../core/validation");
+const { templateChecks, cleanChecks, missingReasons } = require("./checklistItems");
 
 const DEFAULT_CHECKS = [
   "All gas cylinder regulators closed",
@@ -106,7 +107,7 @@ async function build(Model, body, { venueId, date, excludeId }) {
   cash.variance = r2(cash.cashInHand - cash.expectedCash); // + extra cash, − cash short
   cash.countedAny = c.cashInHand !== "" && c.cashInHand !== undefined && c.cashInHand !== null;
 
-  const checks = (Array.isArray(body.checks) ? body.checks : DEFAULT_CHECKS.map((label) => ({ label, done: false }))).slice(0, 60).map((x) => ({ label: str(x.label, 120), done: !!x.done })).filter((x) => x.label);
+  const checks = Array.isArray(body.checks) ? cleanChecks(body.checks) : await templateChecks(venueId, "closing");
   return { closedAt, cylinders, electricity, tally, cash, checks, notes: str(body.notes, 2000), closedBy: str(body.closedBy, 80) };
 }
 
@@ -144,7 +145,7 @@ function buildRouter({ requireAuth, requireRole, logAudit, emitChange }) {
         date, venueId, cylinderTypes: CYL_TYPES,
         cylinders: latest ? (latest.cylinders || []).map(blankCyl) : [],
         electricity: latest ? (latest.electricity || []).map((m) => ({ label: m.label, serviceNo: m.serviceNo || "", reading: "", previousReading: m.reading, previousDate: latest.date, meterReset: false })) : [],
-        checks: DEFAULT_CHECKS.map((label) => ({ label, done: false })),
+        checks: await templateChecks(venueId, "closing"),
       });
     } catch (err) { fail(res, err); }
   });
@@ -193,8 +194,8 @@ function buildRouter({ requireAuth, requireRole, logAudit, emitChange }) {
       const cur = await Model().findOne({ id: asPlainString(req.params.id), ...scopeFilter(req) }).lean();
       if (!cur) return res.status(404).json({ error: "Checklist not found" });
       if (cur.status !== "draft") return res.status(409).json({ error: "Already submitted", code: "LOCKED" });
-      const open = (cur.checks || []).filter((c) => !c.done).map((c) => c.label);
-      if (open.length) return res.status(400).json({ error: `Tick every closing check before submitting: ${open.join("; ")}`, code: "CHECKS_OPEN" });
+      const open = missingReasons(cur.checks).map((c) => c.label);
+      if (open.length) return res.status(400).json({ error: `Tick these closing checks or give the reason they were not done: ${open.join("; ")}`, code: "CHECKS_OPEN" });
       if (!cur.cash || !cur.cash.countedAny) return res.status(400).json({ error: "Enter the cash in hand before submitting", code: "CASH_REQUIRED" });
       const set = { status: "submitted", submittedAt: new Date().toISOString(), submittedBy: req.admin.id, submittedByName: req.admin.name };
       const r = await Model().updateOne({ id: cur.id, status: "draft" }, { $set: set });

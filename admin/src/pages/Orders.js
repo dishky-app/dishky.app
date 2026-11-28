@@ -1320,7 +1320,7 @@ const Orders = ({ adminData, setAdminData }) => {
     try {
       const res = await api.post("/payments/orders", { orderId, billNo, amount: Number(amount) });
       // qrImageContent is Razorpay's underlying upi://pay?... string —
-      // the thermal printer bridge (src/server.js) draws a QR from
+      // the thermal print server (print-bridge/print-server.js) draws a QR from
       // whatever string it's given via escpos's qrimage(), so this is
       // the one field it actually needs; qrImageUrl (the hosted PNG)
       // is for on-screen display only, see UpiQrSection above.

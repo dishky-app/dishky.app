@@ -36,6 +36,7 @@ import "./PreviewModal.css";
 import { fmtTime, fmtDateTime, fmtDate } from "../../utils/dateUtils";
 import { toTitleCase } from "../../utils/formUtils";
 
+import { usePageState } from "../../utils/pageState";
 /* ─── All 5 slot groups ─── */
 const SLOT_GROUPS = [
   { label: "Breakfast", key: "BF", short: "BF", start: "07:00", end: "10:00" },
@@ -180,7 +181,7 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   const navigate = useNavigate();
 
   /* ── Call history tooltip ── */
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [callTooltipId, setCallTooltipId] = useState(null);
   const [callTooltipPos, setCallTooltipPos] = useState({ top: 0, left: 0 });
   const callWrapRefs = useRef({});
@@ -271,8 +272,8 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
 
-  const [sortField, setSortField] = useState("date");
-  const [sortDir, setSortDir] = useState("asc");
+  const [sortField, setSortField] = usePageState("sortField", "date");
+  const [sortDir, setSortDir] = usePageState("sortDir", "asc");
   const handleSort = (field) => {
     if (sortField === field) setSortDir(d => d === "asc" ? "desc" : "asc");
     else { setSortField(field); setSortDir("asc"); }

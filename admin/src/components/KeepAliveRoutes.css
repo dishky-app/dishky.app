@@ -1,0 +1,9 @@
+/* KeepAliveRoutes.css — page switching must be instant.
+   A hidden page uses visibility:hidden. `visibility` is animatable, so any element in it that has a
+   `transition` covering it (49 rules in this app use `transition: all`) would keep showing for the whole
+   transition time after the page is hidden — that is the "old page ghosting over the new page" glitch.
+   Returning pages also changed size between hidden (absolute) and active (display: contents) layout, and
+   `transition: all` animated that. So: no transitions inside a page while it is hidden, and for the two
+   frames after it flips between hidden and shown. Normal in-page hover/focus transitions are untouched. */
+.ka-hidden, .ka-hidden *, .ka-hidden *::before, .ka-hidden *::after,
+.ka-instant, .ka-instant *, .ka-instant *::before, .ka-instant *::after { transition: none !important; }

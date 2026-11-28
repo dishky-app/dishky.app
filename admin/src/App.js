@@ -3,127 +3,140 @@
  * Root router, global state, socket listener
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import SsoLanding from "./pages/SsoLanding";
 import PlanBanner from "./components/PlanBanner";
+import KeepAliveRoutes from "./components/KeepAliveRoutes";
 
 import api from "./api";
 import socket from "./socket";
 
 import { useAuth } from "./context/AuthContext";
 import { useToast } from "./useToast";
+import { buildLoginReminders } from "./utils/loginReminders";
+import { fetchLoginDigest } from "./utils/loginDigest";
 import useGlobalTooltips from "./hooks/useGlobalTooltips";
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
-import Dashboard from "./pages/Dashboard";
-import Ingredients from "./pages/Ingredients";
-import Dishes from "./pages/Dishes";
-import Categories from "./pages/Categories";
-import IngredientDetails from "./pages/IngredientDetails";
-import DishDetails from "./pages/DishDetails";
-import Payments from "./pages/Payments";
-import PaymentDetails from "./pages/PaymentDetails";
-import Stocks from "./pages/Stocks";
-import Suppliers from "./pages/purchase/Suppliers";
-import InventoryItems from "./pages/inventory/InventoryItems";
-import StorageLocations from "./pages/inventory/StorageLocations";
-import StockOverview from "./pages/inventory/StockOverview";
-import StockLedger from "./pages/inventory/StockLedger";
-import PurchaseOrders from "./pages/purchase/PurchaseOrders";
-import PurchaseSettings from "./pages/purchase/PurchaseSettings";
-import GoodsReceipts from "./pages/purchase/GoodsReceipts";
-import SupplierReturns from "./pages/purchase/SupplierReturns";
-import SupplierMemoDesk from "./pages/purchase/SupplierMemoDesk";
-import SupplierInvoices from "./pages/purchase/SupplierInvoices";
-import SupplierPayments from "./pages/purchase/SupplierPayments";
-import PurchaseReports from "./pages/purchase/PurchaseReports";
-import InventoryAlerts from "./pages/inventory/InventoryAlerts";
-import StockAudits from "./pages/inventory/StockAudits";
-import CreditAccounts from "./pages/purchase/CreditAccounts";
-import PurchaseRecordDetails from "./pages/purchase/PurchaseRecordDetails";
-import InventoryRecordDetails from "./pages/inventory/InventoryRecordDetails";
-import ComboOffers from "./pages/ComboOffers";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ForcePasswordReset from "./pages/ForcePasswordReset";
-import Profile from "./pages/Profile";
-import Todo from "./pages/Todo";
-import Favourites from "./pages/Favourites";
-import FavouriteDetails from "./pages/FavouriteDetails";
-import Orders from "./pages/Orders";
-import OrderDetails from "./pages/OrderDetails";
-import Offers from "./pages/Offers";
-import OfferDetails from "./pages/OfferDetails";
-import Users from "./pages/Users";
-import UserDetails from "./pages/UserDetails";
-import LoyaltySettings from "./pages/LoyaltySettings";
-import Venues from "./pages/Venues";
-import Permissions from "./pages/Permissions";
 import { SupportList, SupportDetail } from "./pages/Support";
-import CategoryCards from "./pages/CategoryCards";
-import AuditLogs from "./pages/AuditLogs";
-import AuditLogDetails from "./pages/AuditLogDetails";
-import Documents from "./pages/Documents";
-import Memos from "./pages/Memos";
-import TrialDishes from "./pages/TrialDishes";
-import TrialDishDetails from "./pages/TrialDishDetails";
-import MemoDetails from "./pages/MemoDetails";
-import BankAccount from "./pages/BankAccount";
-import DocumentDetails from "./pages/DocumentDetails";
 
 import { useVenue } from "./context/VenueContext";
 
 import "./App.css"; //admin panel
 
 // EVENTS
-import Reservations from "./pages/events/Reservations";
-import ReservationDetails from "./pages/events/ReservationDetails";
-import Celebrations from "./pages/events/Celebrations";
-import CelebrationDetails from "./pages/events/CelebrationDetails";
-import PreBookings from "./pages/events/PreBookings";
-import PreBookingDetails from "./pages/events/PreBookingDetails";
-import Catering from "./pages/events/Catering";
-import CateringDetails from "./pages/events/CateringDetails";
-import Events from "./pages/events/Events";
 
 // STAFFS
-import Staffs from "./pages/staffs/Staffs";
-import StaffChat from "./pages/staffs/StaffChat";
-import StaffDetails from "./pages/staffs/StaffDetails";
-import StaffAttendance from "./pages/staffs/StaffAttendance";
-import StaffSalary from "./pages/staffs/StaffSalary";
-import StaffCareer from "./pages/staffs/StaffCareer";
-import StaffTraining from "./pages/staffs/StaffTraining";
-import Attenders from "./pages/staffs/Attenders";
-import DailyClosing from "./pages/closing/DailyClosing";
-import DailyOpening from "./pages/closing/DailyOpening";
-import ChecklistDetails from "./pages/closing/ChecklistDetails";
-import WasteManagement from "./pages/waste/WasteManagement";
-import WasteDetails from "./pages/waste/WasteDetails";
-import AllWaste from "./pages/waste/AllWaste";
 
 // KMS
-import KitchenRecipe from "./pages/kitchen/KitchenRecipe";
-import KitchenGrooming from "./pages/kitchen/KitchenGrooming";
-import KitchenMise from "./pages/kitchen/KitchenMise";
-import KitchenAssign from "./pages/kitchen/KitchenAssign";
-import KitchenReports from "./pages/kitchen/KitchenReports";
-import TableManagement from "./pages/service/TableManagement";
-import KitchenActivityLog from "./pages/kitchen/KitchenActivityLog";
-import KitchenSchedules from "./pages/kitchen/KitchenSchedules";
 
 //SMS
-import ServiceAssign from "./pages/service/ServiceAssign";
-import ServiceGrooming from "./pages/service/ServiceGrooming";
-import ServiceMise from "./pages/service/ServiceMise";
-import ServiceReports from "./pages/service/ServiceReports";
-import ServiceActivityLog from "./pages/service/ServiceActivityLog";
-import ServiceSchedules from "./pages/service/ServiceSchedules";
 
 import ThemeSettings from "./ThemeSettings";
 import PageLoader from "./components/PageLoader";
-import NotFound from "./pages/NotFound";
+
+
+// Route pages are code-split: each page downloads the first time it is opened instead of everything
+// being in the initial bundle (the admin bundle was ~2.9 MB / 790 kB gzip before this).
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Ingredients = lazy(() => import("./pages/Ingredients"));
+const Dishes = lazy(() => import("./pages/Dishes"));
+const Categories = lazy(() => import("./pages/Categories"));
+const IngredientDetails = lazy(() => import("./pages/IngredientDetails"));
+const DishDetails = lazy(() => import("./pages/DishDetails"));
+const Payments = lazy(() => import("./pages/Payments"));
+const PaymentDetails = lazy(() => import("./pages/PaymentDetails"));
+const Stocks = lazy(() => import("./pages/Stocks"));
+const Suppliers = lazy(() => import("./pages/purchase/Suppliers"));
+const InventoryItems = lazy(() => import("./pages/inventory/InventoryItems"));
+const StorageLocations = lazy(() => import("./pages/inventory/StorageLocations"));
+const StockOverview = lazy(() => import("./pages/inventory/StockOverview"));
+const StockLedger = lazy(() => import("./pages/inventory/StockLedger"));
+const PurchaseOrders = lazy(() => import("./pages/purchase/PurchaseOrders"));
+const PurchaseSettings = lazy(() => import("./pages/purchase/PurchaseSettings"));
+const GoodsReceipts = lazy(() => import("./pages/purchase/GoodsReceipts"));
+const SupplierReturns = lazy(() => import("./pages/purchase/SupplierReturns"));
+const SupplierMemoDesk = lazy(() => import("./pages/purchase/SupplierMemoDesk"));
+const SupplierInvoices = lazy(() => import("./pages/purchase/SupplierInvoices"));
+const SupplierPayments = lazy(() => import("./pages/purchase/SupplierPayments"));
+const PurchaseReports = lazy(() => import("./pages/purchase/PurchaseReports"));
+const InventoryAlerts = lazy(() => import("./pages/inventory/InventoryAlerts"));
+const StockAudits = lazy(() => import("./pages/inventory/StockAudits"));
+const CreditAccounts = lazy(() => import("./pages/purchase/CreditAccounts"));
+const PurchaseRecordDetails = lazy(() => import("./pages/purchase/PurchaseRecordDetails"));
+const InventoryRecordDetails = lazy(() => import("./pages/inventory/InventoryRecordDetails"));
+const ComboOffers = lazy(() => import("./pages/ComboOffers"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Todo = lazy(() => import("./pages/Todo"));
+const Favourites = lazy(() => import("./pages/Favourites"));
+const FavouriteDetails = lazy(() => import("./pages/FavouriteDetails"));
+const Orders = lazy(() => import("./pages/Orders"));
+const OrderDetails = lazy(() => import("./pages/OrderDetails"));
+const Offers = lazy(() => import("./pages/Offers"));
+const OfferDetails = lazy(() => import("./pages/OfferDetails"));
+const Users = lazy(() => import("./pages/Users"));
+const UserDetails = lazy(() => import("./pages/UserDetails"));
+const LoyaltySettings = lazy(() => import("./pages/LoyaltySettings"));
+const Venues = lazy(() => import("./pages/Venues"));
+const Permissions = lazy(() => import("./pages/Permissions"));
+const CategoryCards = lazy(() => import("./pages/CategoryCards"));
+const AuditLogs = lazy(() => import("./pages/AuditLogs"));
+const AuditLogDetails = lazy(() => import("./pages/AuditLogDetails"));
+const Documents = lazy(() => import("./pages/Documents"));
+const WebsiteBuilder = lazy(() => import("./pages/cms/WebsiteBuilder"));
+const EmailTemplates = lazy(() => import("./pages/cms/EmailTemplates"));
+const WebsiteEditor = lazy(() => import("./pages/cms/WebsiteEditor"));
+const EmailEditor = lazy(() => import("./pages/cms/EmailEditor"));
+const TemplateDetails = lazy(() => import("./pages/cms/TemplateDetails"));
+const Memos = lazy(() => import("./pages/Memos"));
+const TrialDishes = lazy(() => import("./pages/TrialDishes"));
+const TrialDishDetails = lazy(() => import("./pages/TrialDishDetails"));
+const MemoDetails = lazy(() => import("./pages/MemoDetails"));
+const BankAccount = lazy(() => import("./pages/BankAccount"));
+const DocumentDetails = lazy(() => import("./pages/DocumentDetails"));
+const Reservations = lazy(() => import("./pages/events/Reservations"));
+const ReservationDetails = lazy(() => import("./pages/events/ReservationDetails"));
+const Celebrations = lazy(() => import("./pages/events/Celebrations"));
+const CelebrationDetails = lazy(() => import("./pages/events/CelebrationDetails"));
+const PreBookings = lazy(() => import("./pages/events/PreBookings"));
+const PreBookingDetails = lazy(() => import("./pages/events/PreBookingDetails"));
+const Catering = lazy(() => import("./pages/events/Catering"));
+const CateringDetails = lazy(() => import("./pages/events/CateringDetails"));
+const Events = lazy(() => import("./pages/events/Events"));
+const Staffs = lazy(() => import("./pages/staffs/Staffs"));
+const StaffChat = lazy(() => import("./pages/staffs/StaffChat"));
+const StaffDetails = lazy(() => import("./pages/staffs/StaffDetails"));
+const StaffAttendance = lazy(() => import("./pages/staffs/StaffAttendance"));
+const StaffSalary = lazy(() => import("./pages/staffs/StaffSalary"));
+const StaffCareer = lazy(() => import("./pages/staffs/StaffCareer"));
+const StaffTraining = lazy(() => import("./pages/staffs/StaffTraining"));
+const Attenders = lazy(() => import("./pages/staffs/Attenders"));
+const DailyClosing = lazy(() => import("./pages/closing/DailyClosing"));
+const DailyOpening = lazy(() => import("./pages/closing/DailyOpening"));
+const ChecklistDetails = lazy(() => import("./pages/closing/ChecklistDetails"));
+const WasteManagement = lazy(() => import("./pages/waste/WasteManagement"));
+const WasteDetails = lazy(() => import("./pages/waste/WasteDetails"));
+const AllWaste = lazy(() => import("./pages/waste/AllWaste"));
+const MoneyShortage = lazy(() => import("./pages/waste/MoneyShortage"));
+const KitchenRecipe = lazy(() => import("./pages/kitchen/KitchenRecipe"));
+const KitchenGrooming = lazy(() => import("./pages/kitchen/KitchenGrooming"));
+const KitchenMise = lazy(() => import("./pages/kitchen/KitchenMise"));
+const KitchenAssign = lazy(() => import("./pages/kitchen/KitchenAssign"));
+const KitchenReports = lazy(() => import("./pages/kitchen/KitchenReports"));
+const TableManagement = lazy(() => import("./pages/service/TableManagement"));
+const KitchenActivityLog = lazy(() => import("./pages/kitchen/KitchenActivityLog"));
+const KitchenSchedules = lazy(() => import("./pages/kitchen/KitchenSchedules"));
+const ServiceAssign = lazy(() => import("./pages/service/ServiceAssign"));
+const ServiceGrooming = lazy(() => import("./pages/service/ServiceGrooming"));
+const ServiceMise = lazy(() => import("./pages/service/ServiceMise"));
+const ServiceReports = lazy(() => import("./pages/service/ServiceReports"));
+const ServiceActivityLog = lazy(() => import("./pages/service/ServiceActivityLog"));
+const ServiceSchedules = lazy(() => import("./pages/service/ServiceSchedules"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Hard input limiter (chars + words)
 export const allowTextInput = (
@@ -159,7 +172,8 @@ function App() {
   const { toast } = useToast();
   const navigate = useNavigate();
   useGlobalTooltips();
-  const { isAuthenticated, isLoading: isAuthLoading, admin, isSuperAdmin: isSuperAdminUser } = useAuth();
+  const { isAuthenticated, isLoading: isAuthLoading, admin, isSuperAdmin: isSuperAdminUser, subscription } = useAuth();
+  const subscriptionRef = useRef(null); subscriptionRef.current = subscription;
   const { venueParam, venueId: activeVenueId, isLoading: isVenueLoading } = useVenue();
   const [isAppLoading, setIsAppLoading] = useState(false);
   const [connectionError, setConnectionError] = useState(false);
@@ -408,6 +422,31 @@ function App() {
     }, 3000);
     return () => clearTimeout(retryTimer);
   }, [isAuthenticated, connectionError]);
+
+  /* ---------------- Login reminder toasts ----------------
+     A few seconds after the admin signs in (once per login, once data has loaded) we show the reminders
+     that matter today: bookings and what starts soon, out-of-stock / low-stock / expiring ingredients,
+     bookings waiting for confirmation and open orders. The full list lives in utils/loginReminders.js. */
+  const adminDataRef = useRef(adminData);
+  adminDataRef.current = adminData;
+  useEffect(() => {
+    const KEY = "dishky-login-reminders";
+    if (!isAuthenticated) { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } return undefined; }
+    try { if (sessionStorage.getItem(KEY)) return undefined; } catch { /* ignore */ }
+    const timers = [];
+    const t = setTimeout(() => {
+      try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
+      // reminders from data already loaded + reminders that need a few extra requests (billing, payments, support, bills, checklists, website…)
+      fetchLoginDigest({ api, subscription: subscriptionRef.current, isSuperAdmin: isSuperAdminUser, adminData: adminDataRef.current })
+        .catch(() => [])
+        .then((extra) => {
+          const base = buildLoginReminders(adminDataRef.current).map((r, i) => ({ ...r, p: 1.5 + i / 100 })); // bookings & stock sit just after billing
+          [...extra, ...base].sort((a, b) => a.p - b.p).slice(0, 8).forEach((r, i) => timers.push(setTimeout(() => toast[r.type](r.message, "permanent"), i * 900)));
+        });
+    }, 3500);
+    return () => { clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
 
   /* ---------------- Document reminder check (Super Admin only) ----------------
      On login, check for compliance documents (Documents page) whose reminder
@@ -768,7 +807,7 @@ function App() {
               label={connectionError ? "Reconnecting to the server…" : "Connecting to the server…"}
             />
           )}
-          <Routes>
+          <KeepAliveRoutes>
             <Route
               path="/"
               element={
@@ -1035,6 +1074,7 @@ function App() {
             <Route path="/waste/all" element={<AllWaste />} />
             <Route path="/waste/all/:wasteId" element={<WasteDetails />} />
             <Route path="/waste/report" element={<WasteManagement />} />
+            <Route path="/waste/shortage" element={<MoneyShortage />} />
             <Route path="/daily-opening" element={<DailyOpening />} />
             <Route path="/daily-opening/:id" element={<ChecklistDetails kind="opening" />} />
             <Route path="/daily-closing" element={<DailyClosing />} />
@@ -1148,6 +1188,12 @@ function App() {
             <Route path="/audit-logs" element={<AuditLogs />} />
             <Route path="/audit-logs/:id" element={<AuditLogDetails />} />
 
+            <Route path="/website" element={<WebsiteBuilder />} />
+            <Route path="/email-templates" element={<EmailTemplates />} />
+            <Route path="/website/editor" element={<WebsiteEditor />} />
+            <Route path="/email-templates/:id" element={<TemplateDetails kind="email" />} />
+            <Route path="/email-templates/:id/edit" element={<EmailEditor />} />
+            <Route path="/website/templates/:id" element={<TemplateDetails kind="website" />} />
             <Route path="/documents" element={<Documents sortConfig={sortConfig} handleSort={handleSort} />} />
             <Route path="/documents/:docId" element={<DocumentDetails />} />
             <Route path="/memos" element={<Memos adminData={adminData} sortConfig={sortConfig} handleSort={handleSort} />} />
@@ -1158,7 +1204,7 @@ function App() {
 
             <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="*" element={<NotFound />} />
-          </Routes>
+          </KeepAliveRoutes>
         </div>
       </div>
     </div>

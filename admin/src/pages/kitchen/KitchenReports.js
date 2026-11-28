@@ -20,6 +20,7 @@ import {
   CartesianGrid
 } from "recharts";
 
+import { usePageState } from "../../utils/pageState";
 /* ─── Palette ─────────────────────────────────────────── */
 const K = {
   orange: "#ff9f43", amber: "#f0a500", green: "#1dd1a1",
@@ -155,10 +156,10 @@ const KitchenReports = ({ adminData = {} }) => {
 
   const roundTo = (v, d = 2) => Math.round((Number(v) + Number.EPSILON) * 10 ** d) / 10 ** d;
   const [activePie, setActivePie] = useState(null);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [reportFrom, setReportFrom] = useState("");
-  const [reportTo, setReportTo] = useState("");
-  const [reportPreset, setReportPreset] = useState("all");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [reportFrom, setReportFrom] = usePageState("reportFrom", "");
+  const [reportTo, setReportTo] = usePageState("reportTo", "");
+  const [reportPreset, setReportPreset] = usePageState("reportPreset", "all");
 
   const today = todayStr();
 

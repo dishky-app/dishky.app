@@ -1,11 +1,13 @@
 /** InventoryAlerts.js — live alert board: stock, expiry, overdue orders and invoices, failed consumption. Computed on the server on every load. */
 import React, { useCallback, useEffect, useState } from "react";
 import api from "../../api";
+import PageLoader from "../../components/PageLoader";
 import { useAuth } from "../../context/AuthContext";
 import { useVenue } from "../../context/VenueContext";
 import { useToast } from "../../useToast";
 import { Btn, DataTable, PageHead, SearchBox, Tabs, Toolbar, dateShort, errText, money, qty, ExportBtn } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 // [key, KPI label, tone, filter-pill label]
 const SECTIONS = [
   ["outOfStock", "Out of stock", "red", "Out of stock"], ["expired", "Expired stock", "red", "Expired stock"], ["consumptionIssues", "Orders that could not be fully deducted", "amber", "Deduction issues"],
@@ -50,8 +52,8 @@ export default function InventoryAlerts() {
     ...(cols[key] || []).map(([k, label, render]) => ({ key: k, label, render })),
     ...(key === "consumptionIssues" && canWrite ? [{ key: "x", label: "", render: (r) => <Btn type="button" kind="plain" sm onClick={() => resolve(r.id)}>Resolve</Btn> }] : []),
   ];
-  const [search, setSearch] = useState("");
-  const [section, setSection] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [section, setSection] = usePageState("section", "");
   const match = (rows) => (search.trim() ? rows.filter((r) => JSON.stringify(r).toLowerCase().includes(search.trim().toLowerCase())) : rows);
   // one table: the filter pill picks which alert list it shows (defaults to the first type that has anything in it)
   const active = data ? (section || (SECTIONS.find(([k]) => data[k]?.length) || SECTIONS[0])[0]) : "";
@@ -64,6 +66,7 @@ export default function InventoryAlerts() {
         <Btn type="button" kind="plain" onClick={load} disabled={loading}>Refresh</Btn>
       </PageHead>
       {error && <div className="inv-banner" role="alert">{error}</div>}
+      {loading && !data && !error && <PageLoader page label="Loading inventory alerts…" />}
       {data && (
         <>
           <div className="inv-stack">

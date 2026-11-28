@@ -100,6 +100,35 @@ const paymentSchema = new mongoose.Schema(
       default: "PENDING",
     },
     failureReason: { type: String, default: null }, // set when status is FAILED — Razorpay's own description, or a bank/user-side note
+
+    // Full transaction detail, copied from Razorpay's payment entity (webhook or "Sync with Razorpay")
+    gatewayStatus: { type: String, default: null }, // Razorpay's own status: created / authorized / captured / refunded / failed
+    razorpayOrderId: { type: String, default: null }, // order_...
+    referenceId: { type: String, default: null }, // bank reference — UPI RRN / bank transaction id (what the customer's UPI app shows as "UPI Ref No")
+    upiTransactionId: { type: String, default: null },
+    contact: { type: String, default: null },
+    email: { type: String, default: null },
+    bank: { type: String, default: null },
+    wallet: { type: String, default: null },
+    cardNetwork: { type: String, default: null },
+    cardLast4: { type: String, default: null },
+    international: { type: Boolean, default: false },
+    captured: { type: Boolean, default: null },
+    fee: { type: Number, default: null }, // Razorpay fee, rupees
+    tax: { type: Number, default: null }, // GST on the fee, rupees
+    amountRefunded: { type: Number, default: 0 },
+    refundStatus: { type: String, default: null },
+    errorCode: { type: String, default: null },
+    errorSource: { type: String, default: null }, // customer / bank / business / gateway
+    errorStep: { type: String, default: null }, // payment_authentication / payment_authorization …
+    errorReason: { type: String, default: null },
+    errorDescription: { type: String, default: null },
+    gatewayCreatedAt: { type: Date, default: null }, // when Razorpay recorded the payment
+    expiresAt: { type: Date, default: null }, // when the QR / link auto-closes
+    closeReason: { type: String, default: null },
+    lastSyncedAt: { type: Date, default: null },
+    acquirerData: { type: mongoose.Schema.Types.Mixed, default: null },
+    events: { type: [new mongoose.Schema({ event: String, eventId: String, status: String, note: String, at: { type: Date, default: Date.now } }, { _id: false })], default: [] }, // webhook / sync timeline, newest last
     confirmedAt: { type: Date, default: null }, // when the webhook marked this PAID
     venueId: { type: String, default: null },
     createdBy: { type: String, default: null }, // admin who opened the bill/generated the QR
@@ -118,6 +147,45 @@ function safePayment(doc) {
   const obj = doc.toObject ? doc.toObject() : { ...doc };
   delete obj._id;
   return obj;
+}
+
+const rupees = (paise) => (paise == null || paise === "" || Number.isNaN(Number(paise)) ? null : Math.round(Number(paise)) / 100);
+const clip = (v) => (v == null ? null : String(v).slice(0, 500));
+
+/** Copies everything useful from a Razorpay payment entity onto our record (never touches status — callers decide that). */
+function applyPaymentEntity(local, e) {
+  if (!e || typeof e !== "object") return;
+  const a = e.acquirer_data || {};
+  if (e.id) local.razorpayPaymentId = e.id;
+  local.gatewayStatus = e.status || local.gatewayStatus;
+  local.razorpayOrderId = e.order_id || local.razorpayOrderId;
+  local.method = e.method || local.method;
+  local.vpa = e.vpa || local.vpa;
+  local.referenceId = clip(a.rrn || a.upi_transaction_id || a.bank_transaction_id || a.auth_code || local.referenceId);
+  local.upiTransactionId = clip(a.upi_transaction_id || local.upiTransactionId);
+  local.contact = clip(e.contact || local.contact);
+  local.email = clip(e.email || local.email);
+  local.bank = clip(e.bank || local.bank);
+  local.wallet = clip(e.wallet || local.wallet);
+  if (e.card) { local.cardNetwork = clip(e.card.network); local.cardLast4 = clip(e.card.last4); }
+  if (typeof e.international === "boolean") local.international = e.international;
+  if (typeof e.captured === "boolean") local.captured = e.captured;
+  if (e.fee != null) local.fee = rupees(e.fee);
+  if (e.tax != null) local.tax = rupees(e.tax);
+  if (e.amount_refunded != null) local.amountRefunded = rupees(e.amount_refunded) || 0;
+  local.refundStatus = e.refund_status || local.refundStatus;
+  if (e.created_at) local.gatewayCreatedAt = new Date(e.created_at * 1000);
+  if (e.error_code || e.error_description) {
+    local.errorCode = clip(e.error_code); local.errorSource = clip(e.error_source); local.errorStep = clip(e.error_step);
+    local.errorReason = clip(e.error_reason); local.errorDescription = clip(e.error_description);
+  }
+  if (Object.keys(a).length) local.acquirerData = a;
+}
+
+function pushEvent(local, event, { eventId, status, note } = {}) {
+  if (eventId && (local.events || []).some((x) => x.eventId === eventId)) return false; // duplicate delivery
+  local.events = [...(local.events || []).slice(-29), { event, eventId: eventId || null, status: status || local.status, note: note || null, at: new Date() }];
+  return true;
 }
 
 /**
@@ -242,6 +310,7 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
       let razorpayRefId;
       let qrImageUrl = "";
       let qrImageContent;
+      let expiresAtOut = new Date(closeBy * 1000);
 
       try {
         const qrCode = await razorpay.qrCode.create({
@@ -286,6 +355,7 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
         source = "link";
         razorpayRefId = link.id;
         qrImageContent = link.short_url;
+        expiresAtOut = link.expire_by ? new Date(link.expire_by * 1000) : null;
       }
 
       const doc = await Payment.create({
@@ -298,6 +368,8 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
         qrImageUrl,
         qrImageContent,
         status: "PENDING",
+        expiresAt: expiresAtOut,
+        events: [{ event: "created", status: "PENDING", note: source === "qr" ? "UPI QR generated" : "UPI payment link generated", at: new Date() }],
         venueId: orderVenueId,
         createdBy: req.admin?.id || null,
       });
@@ -418,6 +490,11 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
           { id: re },
           { razorpayQrId: re },
           { razorpayPaymentId: re },
+          { referenceId: re },
+          { razorpayOrderId: re },
+          { vpa: re },
+          { contact: re },
+          { failureReason: re },
         ];
       }
 
@@ -426,6 +503,47 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     } catch (err) {
       console.error("GET /payments", err);
       res.status(500).json({ error: safeErrorMessage(err) });
+    }
+  });
+
+  // POST /payments/:id/sync — ask Razorpay for the latest truth on this payment (use when a webhook was missed).
+  router.post("/:id/sync", ...paymentsRead, async (req, res) => {
+    try {
+      const local = await Payment.findOne({ id: req.params.id });
+      if (!local || !canAccessVenue(req, local.venueId)) return res.status(404).json({ error: "Payment record not found" });
+      const razorpay = await getRazorpayClient(req);
+      if (!razorpay) return res.status(503).json({ error: "Razorpay is not set up for this restaurant.", code: "PAYMENT_GATEWAY_NOT_CONFIGURED" });
+
+      let entity = null;
+      if (local.razorpayPaymentId) entity = await razorpay.payments.fetch(local.razorpayPaymentId);
+      else if (local.source === "qr") {
+        const list = await razorpay.qrCode.fetchAllPayments(local.razorpayQrId, { count: 10 });
+        const items = (list && list.items) || [];
+        entity = items.find((p) => p.status === "captured") || items[0] || null;
+      } else {
+        const link = await razorpay.paymentLink.fetch(local.razorpayQrId);
+        const p = link && link.payments && link.payments[0];
+        if (p && p.payment_id) entity = await razorpay.payments.fetch(p.payment_id);
+        else if (link && link.status === "expired" && local.status === "PENDING") { local.status = "FAILED"; local.failureReason = "Payment link expired before payment"; local.closeReason = "expired"; }
+      }
+      if (entity) {
+        applyPaymentEntity(local, entity);
+        if (entity.status === "captured" && local.status !== "PAID") {
+          local.status = "PAID"; local.confirmedAt = local.confirmedAt || new Date(); local.failureReason = null;
+          await setOrderPaymentStatus(getModel, emitChange, local.orderId, "completed");
+        } else if (entity.status === "failed" && local.status === "PENDING") {
+          local.status = "FAILED"; local.failureReason = entity.error_description || "Payment failed";
+        }
+      }
+      local.lastSyncedAt = new Date();
+      pushEvent(local, "synced", { note: entity ? `Razorpay says: ${entity.status}` : "No payment found at Razorpay yet" });
+      await local.save();
+      const result = safePayment(local);
+      emitChange && emitChange("payments", "updated", result);
+      res.json(result);
+    } catch (err) {
+      console.error("POST /payments/:id/sync", err?.error || err);
+      res.status(500).json({ error: err?.error?.description || safeErrorMessage(err) });
     }
   });
 
@@ -488,13 +606,16 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
         }
 
         const { event, payload } = req.body || {};
+        const eventId = req.headers["x-razorpay-event-id"] || null;
 
         if (event === "qr_code.credited" || event === "payment_link.paid") {
-          await handleQrCredited(payload, { emitChange, getModel, logAudit, req });
+          await handleQrCredited(payload, { emitChange, getModel, logAudit, req, event, eventId });
         } else if (event === "payment.failed") {
-          await handlePaymentFailed(payload, { emitChange, getModel, logAudit, req });
+          await handlePaymentFailed(payload, { emitChange, getModel, logAudit, req, event, eventId });
+        } else if (event === "payment.captured" || event === "payment.authorized" || event === "refund.processed" || event === "refund.created") {
+          await handleGatewayUpdate(payload, { emitChange, event, eventId });
         } else if (event === "qr_code.closed" || event === "payment_link.expired" || event === "payment_link.cancelled") {
-          await handleQrClosed(payload, { emitChange, getModel, logAudit, req });
+          await handleQrClosed(payload, { emitChange, getModel, logAudit, req, event, eventId });
         }
         // Any other event: acknowledge and ignore — Razorpay will retry
         // on non-200, so unhandled-but-harmless events must still 200.
@@ -528,7 +649,7 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     return null;
   }
 
-  async function handleQrCredited(payload, { emitChange, getModel, logAudit }) {
+  async function handleQrCredited(payload, { emitChange, getModel, logAudit, event, eventId }) {
     const local = await findPaymentForWebhook(payload);
     if (!local) {
       console.warn("credited webhook: no matching Payment record for", payload?.qr_code?.entity?.id || payload?.payment_link?.entity?.id);
@@ -543,10 +664,12 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     const paymentEntity = payload?.payment?.entity || {};
     local.status = "PAID";
     local.razorpayPaymentId = paymentEntity.id || null;
+    applyPaymentEntity(local, paymentEntity);
     local.method = paymentEntity.method || "upi";
-    local.vpa = paymentEntity.vpa || null;
     local.failureReason = null;
+    local.errorCode = local.errorSource = local.errorStep = local.errorReason = local.errorDescription = null;
     local.confirmedAt = new Date();
+    pushEvent(local, event || "qr_code.credited", { eventId, status: "PAID", note: `₹${local.amount} received${local.vpa ? ` from ${local.vpa}` : ""}` });
     await local.save();
 
     const result = safePayment(local);
@@ -560,7 +683,7 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     );
   }
 
-  async function handlePaymentFailed(payload, { emitChange, getModel, logAudit }) {
+  async function handlePaymentFailed(payload, { emitChange, getModel, logAudit, event, eventId }) {
     const local = await findPaymentForWebhook(payload);
     if (!local) return; // not every payment.failed event is for a QR payment of ours
 
@@ -568,12 +691,12 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
 
     const paymentEntity = payload?.payment?.entity || {};
     local.status = "FAILED";
-    local.razorpayPaymentId = paymentEntity.id || local.razorpayPaymentId;
-    local.method = paymentEntity.method || local.method;
+    applyPaymentEntity(local, paymentEntity);
     local.failureReason =
       paymentEntity.error_description ||
       (paymentEntity.error_source ? `${paymentEntity.error_source} error` : null) ||
       "Payment failed";
+    pushEvent(local, event || "payment.failed", { eventId, status: "FAILED", note: local.failureReason });
     await local.save();
 
     const result = safePayment(local);
@@ -584,7 +707,20 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     );
   }
 
-  async function handleQrClosed(payload, { emitChange, logAudit }) {
+  // payment.captured / authorized / refund.* — keeps fee, refund and reference details current without changing PAID / FAILED.
+  async function handleGatewayUpdate(payload, { emitChange, event, eventId }) {
+    const local = await findPaymentForWebhook(payload);
+    if (!local) return;
+    const entity = payload?.payment?.entity || null;
+    if (entity) applyPaymentEntity(local, entity);
+    const refund = payload?.refund?.entity;
+    const note = refund ? `Refund ${refund.status || ""} ₹${rupees(refund.amount)}` : null;
+    if (!pushEvent(local, event, { eventId, note })) return;
+    await local.save();
+    emitChange && emitChange("payments", "updated", safePayment(local));
+  }
+
+  async function handleQrClosed(payload, { emitChange, logAudit, event, eventId }) {
     const qrId = payload?.qr_code?.entity?.id || payload?.payment_link?.entity?.id;
     if (!qrId) return;
     const local = await Payment.findOne({ razorpayQrId: qrId });
@@ -601,6 +737,8 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
 
     local.status = "FAILED";
     local.failureReason = closeReason === "expired" ? "QR code expired before payment" : "QR code closed before payment";
+    local.closeReason = closeReason || "closed";
+    pushEvent(local, event || "qr_code.closed", { eventId, status: "FAILED", note: local.failureReason });
     await local.save();
 
     const result = safePayment(local);

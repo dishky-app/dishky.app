@@ -34,6 +34,7 @@ import "./PreviewModal.css";
 import { fmtTime, fmtDateTime, fmtDate } from "../../utils/dateUtils";
 import { toTitleCase } from "../../utils/formUtils";
 
+import { usePageState } from "../../utils/pageState";
 /* Get Together removed */
 const CELEBRATION_TYPES = [
   { label: "Birthday", value: "birthday" },
@@ -163,7 +164,7 @@ const Celebrations = ({ adminData, setAdminData, filters, patchFilters, onResetF
     inClass: "modal-anim-in",
     outClass: "modal-anim-out",
   });
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -172,8 +173,8 @@ const Celebrations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   const [callTooltipPos, setCallTooltipPos] = useState({ top: 0, left: 0 });
   const callWrapRefs = useRef({});
 
-  const [sortField, setSortField] = useState("createdAt");
-  const [sortDir, setSortDir] = useState("desc");
+  const [sortField, setSortField] = usePageState("sortField", "createdAt");
+  const [sortDir, setSortDir] = usePageState("sortDir", "desc");
   const handleSort = (field) => {
     if (sortField === field) setSortDir(d => d === "asc" ? "desc" : "asc");
     else { setSortField(field); setSortDir("asc"); }

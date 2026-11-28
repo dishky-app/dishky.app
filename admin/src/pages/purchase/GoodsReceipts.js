@@ -9,6 +9,7 @@ import { History, KeyVals, ReasonDialog, StatusBadge, statusLabel } from "../pi-
 import { downloadReceiptPdf } from "../pi-shared/docPdf";
 import { DocAutofill, bestMatch, similarity, pickUnit, numStr } from "../pi-shared/docExtract";
 
+import { usePageState } from "../../utils/pageState";
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function GoodsReceipts() {
@@ -16,8 +17,8 @@ export default function GoodsReceipts() {
   const { venueId } = useVenue();
   const { toast } = useToast();
   const canWrite = hasModulePermission("purchaseReceiving", "write");
-  const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
+  const [status, setStatus] = usePageState("status", "");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/receiving/grns", { status, search: dSearch });
   const rf = useRowFilters(list.rows, { supplier: "supplierName", date: "receivedDate", dateLabel: "Received" });

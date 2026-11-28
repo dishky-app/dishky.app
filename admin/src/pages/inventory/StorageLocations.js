@@ -6,6 +6,7 @@ import { useVenue } from "../../context/VenueContext";
 import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, Field, Modal, PageHead, SearchBox, Select, Toolbar, errText, ExportBtn } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const TYPES = ["dry_store", "cold_room", "freezer", "kitchen", "bar", "receiving", "quarantine", "other"];
 const label = (t) => t.replace("_", " ");
 
@@ -55,9 +56,9 @@ export default function StorageLocations() {
       </span>) }] : []),
   ];
 
-  const [search, setSearch] = useState("");
-  const [typeF, setTypeF] = useState("");
-  const [statusF, setStatusF] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [typeF, setTypeF] = usePageState("typeF", "");
+  const [statusF, setStatusF] = usePageState("statusF", "");
   const shown = rows.filter((r) => (!typeF || r.type === typeF) && (!statusF || r.status === statusF) &&
     (!search.trim() || `${r.code} ${r.name}`.toLowerCase().includes(search.trim().toLowerCase())));
 

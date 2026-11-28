@@ -2,3 +2,9 @@
 .pw-eye-btn:hover { color: #111; }
 .pw-eye-btn svg { width: 18px; height: 18px; }
 input[data-pw-eye] { padding-right: 40px !important; }
+
+/* the browser's own show-password / clear icons would double up with the app's eye button */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none !important; }
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-contacts-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; position: absolute; right: 0; }

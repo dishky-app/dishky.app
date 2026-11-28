@@ -22,11 +22,13 @@ import CustomDropdown from "../components/CustomDropdown";
 import { FilterBar } from "../components/FilterBar";
 import PageLoader from "../components/PageLoader";
 import Button3D from "../components/Button3D";
+import { exportToExcel } from "../utils/excelUtils";
 import useInfiniteScroll from "../components/useInfiniteScroll";
 import InfiniteScrollLoader, { InfiniteScrollOverlay } from "../components/InfiniteScrollLoader";
 
 import "./Payments.css";
 
+import { usePageState } from "../utils/pageState";
 const STATUS_OPTIONS = ["PENDING", "PAID", "FAILED"];
 
 const STATUS_BADGE_CLASS = {
@@ -42,14 +44,14 @@ const Payments = () => {
   const [payments, setPayments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFiltering, setIsFiltering] = useState(false);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const firstLoadDone = React.useRef(false);
 
-  const [search, setSearch] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
-  const [preset, setPreset] = useState("");
-  const [status, setStatus] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [fromDate, setFromDate] = usePageState("fromDate", "");
+  const [toDate, setToDate] = usePageState("toDate", "");
+  const [preset, setPreset] = usePageState("preset", "");
+  const [status, setStatus] = usePageState("status", "");
 
   const load = async () => {
     if (!firstLoadDone.current) setIsLoading(true);
@@ -101,6 +103,25 @@ const Payments = () => {
   const failedCount = payments.filter(p => p.status === "FAILED").length;
   const paidTotal = payments.filter(p => p.status === "PAID").reduce((sum, p) => sum + (p.amount || 0), 0);
 
+  const failedTotal = payments.filter(p => p.status === "FAILED").reduce((sum, p) => sum + (p.amount || 0), 0);
+  const feeTotal = payments.filter(p => p.status === "PAID").reduce((sum, p) => sum + (p.fee || 0) + (p.tax || 0), 0);
+  const inr = (v) => `₹${Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+  const handleExport = () => {
+    const ok = exportToExcel({
+      rows: payments.map((p) => ({
+        "Transaction ID": p.razorpayPaymentId || "", "Reference ID (UPI RRN)": p.referenceId || "", "Payment Record": p.id, "Razorpay QR / Link ID": p.razorpayQrId || "", "Razorpay Order ID": p.razorpayOrderId || "",
+        "Order ID": p.orderId, "Bill No": p.billNo ?? "", Status: p.status, "Gateway Status": p.gatewayStatus || "", Amount: p.amount, "Fee": p.fee ?? "", "GST on Fee": p.tax ?? "", Refunded: p.amountRefunded || 0,
+        Method: p.method || "", "Payer VPA": p.vpa || "", Bank: p.bank || "", Contact: p.contact || "", Email: p.email || "",
+        "Failure Reason": p.failureReason || "", "Error Code": p.errorCode || "", "Error Source": p.errorSource || "", "Error Step": p.errorStep || "", "Error Message": p.errorDescription || "",
+        Created: p.createdAt ? new Date(p.createdAt).toLocaleString("en-IN") : "", Paid: p.confirmedAt ? new Date(p.confirmedAt).toLocaleString("en-IN") : "",
+      })),
+      sheetName: "Payments",
+      fileName: `payments_${new Date().toISOString().slice(0, 10)}.xlsx`,
+    });
+    if (!ok) toast.warning("No payments to export");
+  };
+
   const { displayLimit, sentinelRef, containerRef, hasMore, isLoadingMore } =
     useInfiniteScroll(payments.length, 30);
 
@@ -137,6 +158,7 @@ const Payments = () => {
           </div>
           <div className="pay-header-actions">
             <Button3D variant="cancel" onClick={load} disabled={isFiltering}>Refresh</Button3D>
+            <Button3D onClick={handleExport}>Export</Button3D>
           </div>
         </div>
       </div>
@@ -161,8 +183,16 @@ const Payments = () => {
             <div className="pay-kpi-label">Failed</div>
           </div>
           <div className="pay-kpi" style={{ borderTopColor: "#16a34a" }}>
-            <div className="pay-kpi-val" style={{ color: "#16a34a" }}>₹{paidTotal.toLocaleString("en-IN")}</div>
+            <div className="pay-kpi-val" style={{ color: "#16a34a" }}>{inr(paidTotal)}</div>
             <div className="pay-kpi-label">Collected</div>
+          </div>
+          <div className="pay-kpi" style={{ borderTopColor: "#dc2626" }}>
+            <div className="pay-kpi-val" style={{ color: "#dc2626" }}>{inr(failedTotal)}</div>
+            <div className="pay-kpi-label">Failed amount</div>
+          </div>
+          <div className="pay-kpi" style={{ borderTopColor: "#6b7280" }}>
+            <div className="pay-kpi-val" style={{ color: "#374151" }}>{inr(feeTotal)}</div>
+            <div className="pay-kpi-label">Razorpay fees</div>
           </div>
         </div>
 
@@ -170,7 +200,7 @@ const Payments = () => {
         <FilterBar
           search={search}
           onSearchChange={setSearch}
-          searchPlaceholder=" Search order ID, payment ID…"
+          searchPlaceholder=" Search order, transaction or reference ID…"
           dateRange={{
             from: fromDate,
             to: toDate,
@@ -201,36 +231,45 @@ const Payments = () => {
         <table>
           <thead>
             <tr>
-              <th>Payment ID</th>
-              <th>Order ID</th>
+              <th>Transaction ID</th>
+              <th>Reference ID</th>
+              <th>Order</th>
               <th>Date</th>
               <th>Amount</th>
-              <th>Method</th>
-              <th>VPA</th>
+              <th>Method / Payer</th>
               <th>Status</th>
+              <th>Failure cause</th>
               <th className="icon-width">Actions</th>
             </tr>
           </thead>
           <tbody>
             {payments.length === 0 ? (
-              <EmptyRow colSpan={8} message="No payments found" />
+              <EmptyRow colSpan={9} message="No payments found" />
             ) : (
               payments.slice(0, displayLimit).map((p) => (
                 <tr key={p.id}>
                   <td>
-                    <span className="clickable" onClick={() => navigate(`/payments/${p.id}`, { state: { payment: p } })}>
-                      {p.id}
+                    <span className="clickable pay-mono" onClick={() => navigate(`/payments/${p.id}`, { state: { payment: p } })}>
+                      {p.razorpayPaymentId || p.id}
                     </span>
                   </td>
-                  <td>{p.orderId}</td>
+                  <td className="pay-mono">{p.referenceId || "—"}</td>
+                  <td>{p.orderId}{p.billNo ? ` · Bill ${p.billNo}` : ""}</td>
                   <td>{formatDisplayDate(p.createdAt)}</td>
-                  <td>₹{Number(p.amount || 0).toLocaleString("en-IN")}</td>
-                  <td>{p.method || "—"}</td>
-                  <td>{p.vpa || "—"}</td>
+                  <td>{inr(p.amount)}</td>
+                  <td>{p.method ? p.method.toUpperCase() : "—"}{p.vpa ? <small className="pay-sub">{p.vpa}</small> : null}</td>
                   <td>
                     <span className={`pay-status-badge ${STATUS_BADGE_CLASS[p.status] || ""}`}>
                       {p.status}
                     </span>
+                  </td>
+                  <td className="pay-cause">
+                    {p.status === "FAILED" ? (
+                      <>
+                        <span>{p.failureReason || p.errorDescription || "Payment failed"}</span>
+                        {(p.errorCode || p.errorSource) && <small className="pay-sub">{[p.errorCode, p.errorSource, p.errorStep].filter(Boolean).join(" · ")}</small>}
+                      </>
+                    ) : "—"}
                   </td>
                   <td className="icon-width">
                     <Button3D variant="cancel" onClick={() => navigate(`/payments/${p.id}`, { state: { payment: p } })}>
@@ -240,7 +279,7 @@ const Payments = () => {
                 </tr>
               ))
             )}
-            <InfiniteScrollLoader sentinelRef={sentinelRef} hasMore={hasMore} colSpan={8} />
+            <InfiniteScrollLoader sentinelRef={sentinelRef} hasMore={hasMore} colSpan={9} />
           </tbody>
         </table>
         <InfiniteScrollOverlay isLoading={isLoadingMore || isFiltering} label={isFiltering ? "Updating…" : undefined} />

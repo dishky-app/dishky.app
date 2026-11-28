@@ -5,16 +5,17 @@ import api from "../../api";
 import { useVenue } from "../../context/VenueContext";
 import { Badge, Btn, DataTable, DateInput, PageHead, Tabs, Toolbar, dateShort, errText, money, qty, ExportBtn, localToday } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const RISK = { stockout_before_delivery: ["red", "Runs out before delivery"], stockout_within_horizon: ["amber", "Runs out in the period"], ok: ["green", "OK"] };
 const CONF = { high: "green", medium: "amber", low: "grey" };
 
 export default function DemandForecast() {
   const { venueId, venueParam } = useVenue();
   const nav = useNavigate();
-  const [tab, setTab] = useState("forecast");
+  const [tab, setTab] = usePageState("tab", "forecast");
   const [fc, setFc] = useState({ rows: [], loading: true, error: "", note: "" });
   const [us, setUs] = useState({ rows: [], loading: true, error: "", meta: null });
-  const [range, setRange] = useState({ from: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), to: new Date().toISOString().slice(0, 10) });
+  const [range, setRange] = usePageState("range", { from: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), to: new Date().toISOString().slice(0, 10) });
 
   const loadFc = useCallback(() => {
     setFc((s) => ({ ...s, loading: true, error: "" }));

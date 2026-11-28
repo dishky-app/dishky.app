@@ -150,23 +150,21 @@ export const ChartExpand = ({ title, subtitle, legend = [], stats = [], columns 
         )}
       </div>
       {showTable && hasTable && (
-        <div className="dx-pop" onClick={() => setShowTable(false)}>
-          <div className="dx-pop-card" role="dialog" aria-label="Detailed breakdown" onClick={(e) => e.stopPropagation()}>
-            <div className="dx-pop-head">
-              <h5>Detailed breakdown{focus ? <em> · {focus.label || focus.id}</em> : null}</h5>
-              <button type="button" className="dx-pop-x" aria-label="Close breakdown" onClick={() => setShowTable(false)}>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" /></svg>
-              </button>
-            </div>
-            {rows.length === 0 ? <NoData message="No data for this selection" /> : (
-              <div className="dx-expand-tablewrap">
-                <table className="dx-expand-table">
-                  <thead><tr>{columns.map((c) => <th key={c.label} className={c.num ? "dx-num" : ""}>{c.label}</th>)}</tr></thead>
-                  <tbody>{rows.map((r, i) => <tr key={i}>{columns.map((c) => <td key={c.label} className={c.num ? "dx-num" : ""}>{c.render(r, i)}</td>)}</tr>)}</tbody>
-                </table>
-              </div>
-            )}
+        <div className="dx-pop-card" role="dialog" aria-label="Detailed breakdown">
+          <div className="dx-pop-head">
+            <h5>Detailed breakdown{focus ? <em> · {focus.label || focus.id}</em> : null}</h5>
+            <button type="button" className="dx-pop-x" aria-label="Close breakdown" onClick={() => setShowTable(false)}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" /></svg>
+            </button>
           </div>
+          {rows.length === 0 ? <NoData message="No data for this selection" /> : (
+            <div className="dx-expand-tablewrap">
+              <table className="dx-expand-table">
+                <thead><tr>{columns.map((c) => <th key={c.label} className={c.num ? "dx-num" : ""}>{c.label}</th>)}</tr></thead>
+                <tbody>{rows.map((r, i) => <tr key={i}>{columns.map((c) => <td key={c.label} className={c.num ? "dx-num" : ""}>{c.render(r, i)}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </div>

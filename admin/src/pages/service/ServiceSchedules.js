@@ -29,6 +29,7 @@ import { sortArray } from "../../App";
 import "./ServiceSchedules.css";
 
 
+import { usePageState } from "../../utils/pageState";
 const fmt = (d) => {
   const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
@@ -81,19 +82,19 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
   const { toast } = useToast();
 
   const [, setOpenDropdown] = useState(null);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [statusFilter, setStatusFilter] = useState(location.state?.status || "");
-  const [searchText, setSearchText] = useState("");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [statusFilter, setStatusFilter] = usePageState("statusFilter", location.state?.status || "");
+  const [searchText, setSearchText] = usePageState("searchText", "");
   const today = format(new Date(), "yyyy-MM-dd");
 
-  const [fromDate, setFromDate] = useState(today);
-  const [toDate, setToDate] = useState(today);
-  const [activePreset, setActivePreset] = useState("Today");
+  const [fromDate, setFromDate] = usePageState("fromDate", today);
+  const [toDate, setToDate] = usePageState("toDate", today);
+  const [activePreset, setActivePreset] = usePageState("activePreset", "Today");
   const [, setShow] = useState(false);
   const scheduleModal = useAnimatedModal("serviceSchedules-add");
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
-  const [sortConfig, setSortConfig] = useState({ key: "date", direction: "asc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: "date", direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>
@@ -153,30 +154,33 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
 
     const activity = adminData?.serviceActivity || [];
     const deletedIds = [];
+    const archived = [];
 
+    // Automatic housekeeping: runs quietly. A schedule the server no longer has (404) is simply dropped from the screen;
+    // only the ones this call actually deleted are copied to the activity log, so nothing is archived twice.
     for (const item of expired) {
       try {
-        await api.delete(`/serviceSchedules/${item.id}`);
+        await api.delete(`/serviceSchedules/${item.id}`, { silent: true, confirmed: true });
+        archived.push(item);
         deletedIds.push(item.id);
-      } catch {
-        toast.error(`Failed to delete schedule ${item.id}.`);
-        deletedIds.push(item.id);
+      } catch (e) {
+        if (e && e.response && e.response.status === 404) deletedIds.push(item.id);
       }
     }
 
-    for (const item of expired) {
+    const logged = [];
+    for (const item of archived) {
       try {
-        await api.post("/serviceActivity", item);
-      } catch {
-        toast.error("Failed to archive schedule.");
-      }
+        await api.post("/serviceActivity", item, { silent: true });
+        logged.push(item);
+      } catch { /* the schedule stays out of the list; the log entry is retried never — nothing to tell the user */ }
     }
 
-    // Remove expired from local state regardless of API delete outcome
+    // Remove the expired ones from local state (deleted now, or already gone from the server)
     setAdminData(prev => ({
       ...prev,
       serviceSchedules: (prev.serviceSchedules || []).filter(i => !deletedIds.includes(i.id)),
-      serviceActivity: [...activity, ...expired]
+      serviceActivity: [...activity, ...logged]
     }));
   };
 

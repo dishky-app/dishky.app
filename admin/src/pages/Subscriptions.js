@@ -57,29 +57,30 @@ import "./Subscriptions.css";
 import "./ModalCSS.css";
 import { toTitleCase } from "../utils/formUtils";
 
+import { usePageState } from "../utils/pageState";
 const Subscriptions = ({ adminData, setAdminData }) => {
   // ── Hooks
 
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("subscriptions"); // "subscriptions" | "members"
+  const [activeTab, setActiveTab] = usePageState("activeTab", "subscriptions"); // "subscriptions" | "members"
   const { containerRef: pageTabPillsRef, thumbStyle: pageTabThumbStyle } = useTabLiquid(activeTab);
   const [, setShowModal] = useState(false);
   const subscriptionModal = useAnimatedModal("subscriptions-add");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [formErrors, setFormErrors] = useState({});
 
-  const [subscriptionSearch, setSubscriptionSearch] = useState("");
-  const [memberSearch, setMemberSearch] = useState("");
+  const [subscriptionSearch, setSubscriptionSearch] = usePageState("subscriptionSearch", "");
+  const [memberSearch, setMemberSearch] = usePageState("memberSearch", "");
 
   // Status/plan-type filters, per tab. Subscriptions owns its own local
   // sortConfig per table (not App.js's shared one) so switching tabs, or
   // visiting from another sorted page, never leaves a stale sort key that
   // silently no-ops here — same reasoning Orders.js documents for its own
   // page-local sort state.
-  const [subStatusFilter, setSubStatusFilter] = useState("all");
-  const [subPlanFilter, setSubPlanFilter] = useState("all");
-  const [subSortConfig, setSubSortConfig] = useState({ key: "startDate", direction: "desc" });
+  const [subStatusFilter, setSubStatusFilter] = usePageState("subStatusFilter", "all");
+  const [subPlanFilter, setSubPlanFilter] = usePageState("subPlanFilter", "all");
+  const [subSortConfig, setSubSortConfig] = usePageState("subSortConfig", { key: "startDate", direction: "desc" });
   const handleSubSort = useCallback((key) => {
     setSubSortConfig(prev => {
       if (prev.key === key) return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
@@ -87,8 +88,8 @@ const Subscriptions = ({ adminData, setAdminData }) => {
     });
   }, []);
 
-  const [memberStatusFilter, setMemberStatusFilter] = useState("all");
-  const [memberSortConfig, setMemberSortConfig] = useState({ key: "latestStartDate", direction: "desc" });
+  const [memberStatusFilter, setMemberStatusFilter] = usePageState("memberStatusFilter", "all");
+  const [memberSortConfig, setMemberSortConfig] = usePageState("memberSortConfig", { key: "latestStartDate", direction: "desc" });
   const handleMemberSort = useCallback((key) => {
     setMemberSortConfig(prev => {
       if (prev.key === key) return { key, direction: prev.direction === "asc" ? "desc" : "asc" };

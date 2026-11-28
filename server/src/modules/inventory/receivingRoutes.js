@@ -346,7 +346,7 @@ function buildReceivingRouter({ requireAuth, requirePerm, hasPermission, scopeFi
         itemId: r.itemId, itemName: items.get(r.itemId)?.name || "", unit: items.get(r.itemId)?.baseUnit || "", locationId: r.locationId, locationName: locs.get(r.locationId)?.name || "",
         batchNo: r.batchNo, expiryDate: r.expiryDate, quarantined: P.fromMilli(r.quarantinedMilli), unitCost: P.fromMicro(r.unitCostMicro), value: P.fromPaise(P.valuePaise(r.quarantinedMilli, r.unitCostMicro)),
       })),
-      note: "Release or write off quarantined stock from Stock Overview; return it to the supplier from Supplier Returns.",
+      note: "Release or write off quarantined stock from Stock Overview; return it to the supplier from Goods Return.",
     });
   }));
 

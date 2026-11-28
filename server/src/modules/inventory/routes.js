@@ -242,8 +242,12 @@ function buildRouter({ requireAuth, requirePerm, scopeFilter, scopeVenueForCreat
     const q = {};
     const status = str(req.query.status, 20);
     if (status) q.status = status;
-    const search = str(req.query.search, 80);
-    if (search) q.$or = ["name", "code", "contactPerson", "phone", "gstin"].map((f) => ({ [f]: { $regex: esc(search), $options: "i" } }));
+    const search = str(req.query.search, 80).replace(/\s+/g, " ");
+    if (search) {
+      // every word must match at least one of the fields; phone numbers also match when typed without spaces / dashes
+      const fields = ["name", "code", "contactPerson", "phone", "whatsapp", "email", "gstin", "pan", "city", "state"];
+      q.$and = search.split(" ").map((w) => ({ $or: fields.map((f) => ({ [f]: { $regex: esc(w), $options: "i" } })) }));
+    }
     const [rows, total] = await Promise.all([
       M.Supplier.find(q).sort({ name: 1 }).skip(skip).limit(limit).lean(),
       M.Supplier.countDocuments(q),

@@ -43,6 +43,7 @@ import useRoleTitles from "./useRoleTitles";
 
 import "./StaffModules.css";
 
+import { usePageState } from "../../utils/pageState";
 const currentMonth = () => new Date().toISOString().slice(0, 7); // "YYYY-MM"
 
 const monthLabel = (ym) => {
@@ -63,10 +64,10 @@ export default function StaffSalary({ adminData, setAdminData }) {
   const historyModal = useAnimatedModal("staffSalary-history");
   const incrementModal = useAnimatedModal("staffSalary-increment");
   const [staffList, setStaffList] = useState(adminData.staff);
-  const [salarySearch, setSalarySearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState(""); // "", "hasAdvance", "hasDeduction", "hasBonus"
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [salarySearch, setSalarySearch] = usePageState("salarySearch", "");
+  const [roleFilter, setRoleFilter] = usePageState("roleFilter", "");
+  const [statusFilter, setStatusFilter] = usePageState("statusFilter", ""); // "", "hasAdvance", "hasDeduction", "hasBonus"
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [form, setForm] = useState({
     advance: 0,
     deduction: 0,

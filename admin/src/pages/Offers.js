@@ -28,25 +28,26 @@ import CollapseSection from "../components/CollapseSection";
 
 import "./Offers.css";
 
+import { usePageState } from "../utils/pageState";
 const Offers = ({ adminData, setAdminData }) => {
   // ── Hooks
 
   const { toast } = useToast();
   const [, setShowModal] = useState(false);
   const offerModal = useAnimatedModal("offers-add");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [formErrors, setFormErrors] = useState({});
   const navigate = useNavigate();
 
   // Filter states
-  const [offerSearch, setOfferSearch] = useState("");
-  const [offerStatusFilters, setOfferStatusFilters] = useState(new Set());
+  const [offerSearch, setOfferSearch] = usePageState("offerSearch", "");
+  const [offerStatusFilters, setOfferStatusFilters] = usePageState("offerStatusFilters", new Set());
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
-  const [offerDatePreset, setOfferDatePreset] = useState("today");
-  const [offerFromDate, setOfferFromDate] = useState(todayStr());
-  const [offerToDate, setOfferToDate] = useState(todayStr());
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [offerDatePreset, setOfferDatePreset] = usePageState("offerDatePreset", "today");
+  const [offerFromDate, setOfferFromDate] = usePageState("offerFromDate", todayStr());
+  const [offerToDate, setOfferToDate] = usePageState("offerToDate", todayStr());
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

@@ -11,6 +11,7 @@ import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, Field, Modal, PageHead, Select, Toolbar, dateTime, errText, money, qty, usePagedList, useOpenParam, useRowFilters, useRef_, ExportBtn } from "../pi-shared/InvUi";
 import { History, ReasonDialog, StatusBadge } from "../pi-shared/PurchUi";
 
+import { usePageState } from "../../utils/pageState";
 function NewAudit({ locations, onClose, onDone }) {
   const { venueParam } = useVenue();
   const { toast } = useToast();
@@ -111,7 +112,7 @@ function AuditSheet({ id, onClose, onChanged }) {
 export default function StockAudits() {
   const { hasModulePermission } = useAuth();
   const canWrite = hasModulePermission("stockAudits", "write");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = usePageState("status", "");
   const list = usePagedList("/automation/audits", { status });
   const rf = useRowFilters(list.rows, { date: "createdAt", dateLabel: "Opened" });
   const locations = useRef_("/inventory/locations", {});

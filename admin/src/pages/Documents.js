@@ -32,6 +32,7 @@ import InfiniteScrollLoader, { InfiniteScrollOverlay } from "../components/Infin
 import "./Documents.css";
 import "./ModalCSS.css";
 
+import { usePageState } from "../utils/pageState";
 export const DOCUMENT_DEPARTMENTS = ["FSSAI", "Sanitary Inspection", "Food Inspection", "Fire Inspection", "GST"];
 
 const EMPTY_FORM = { name: "", department: "", date: "", toDate: "", reminderDate: "", reminderDateEdited: false, fileName: "", fileType: "", fileData: "" };
@@ -67,9 +68,9 @@ const Documents = ({ sortConfig, handleSort }) => {
 
   const [documents, setDocuments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [search, setSearch] = useState("");
-  const [departmentFilter, setDepartmentFilter] = useState("");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [search, setSearch] = usePageState("search", "");
+  const [departmentFilter, setDepartmentFilter] = usePageState("departmentFilter", "");
 
   const [, setShowForm] = useState(false);
   const docFormModal = useAnimatedModal("documents-add");

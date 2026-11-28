@@ -26,6 +26,7 @@ import useAnimatedModal from "../hooks/useAnimatedModal";
 import "./Ingredients.css";
 import "./ModalCSS.css";
 
+import { usePageState } from "../utils/pageState";
 const EMPTY_FORM = {
   id: "",
   name: "",
@@ -56,7 +57,7 @@ const Ingredients = ({ adminData, setAdminData, onAdd, onUpdate, onDelete, toCam
 
   const [, setShowForm] = useState(false);
   const ingredientFormModal = useAnimatedModal("ingredients-addEdit");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
   const [formData, setFormData] = useState(EMPTY_FORM);
@@ -77,7 +78,7 @@ const Ingredients = ({ adminData, setAdminData, onAdd, onUpdate, onDelete, toCam
     clearIngredientFormFields();
   };
 
-  const [ingredientSearch, setIngredientSearch] = useState("");
+  const [ingredientSearch, setIngredientSearch] = usePageState("ingredientSearch", "");
 
   const sortedIngredients = useMemo(
     () => sortArray(adminData.ingredients, sortConfig),

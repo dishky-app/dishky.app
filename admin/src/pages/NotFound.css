@@ -1,5 +1,5 @@
 /* NotFound.css — 404 page ("4 · empty plate · 4") */
-.nf-page { display: flex; align-items: center; justify-content: center; min-height: 0; }
+.nf-page { position: fixed; inset: 0; z-index: 3000; background: #fff; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: auto; }
 .nf-card { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 520px; padding: 24px; }
 
 .nf-code { display: flex; align-items: flex-end; justify-content: center; gap: clamp(2px, 1vw, 10px); }

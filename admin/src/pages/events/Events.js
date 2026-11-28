@@ -41,6 +41,7 @@ import {
 } from "../../utils/eventConfig";
 import { toTitleCase } from "../../utils/formUtils";
 
+import { usePageState } from "../../utils/pageState";
 // ─── helpers ────────────────────────────────────────────────────────────────
 const generateId = (name) =>
   `evt_${name.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -139,7 +140,7 @@ const Events = ({ adminData, setAdminData, filters, patchFilters }) => {
 
   const [, setShowForm] = useState(false);
   const formModal = useAnimatedModal("events-createEdit");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editFormStep, setEditFormStep] = useState(1);
   const [formData, setFormData] = useState(EMPTY_FORM);
@@ -154,8 +155,8 @@ const Events = ({ adminData, setAdminData, filters, patchFilters }) => {
     outClass: "modal-anim-out",
   });
   const [addGuestAtt, setAddGuestAtt] = useState({ male: 0, female: 0, third: 0, kids: 0, seniors: 0, physicallyChallenged: 0 });
-  const [bookView, setBookView] = useState("families");
-  const [openFamilies, setOpenFamilies] = useState(() => new Set());
+  const [bookView, setBookView] = usePageState("bookView", "families");
+  const [openFamilies, setOpenFamilies] = usePageState("openFamilies", () => new Set());
   const addBookingModal = useAnimatedModal("events-addBooking");
   const [bookingForm, setBookingForm] = useState(EMPTY_BOOKING_FORM);
   const [bookingErrors, setBookingErrors] = useState({});
@@ -163,8 +164,8 @@ const Events = ({ adminData, setAdminData, filters, patchFilters }) => {
   const [addGuestSaving, setAddGuestSaving] = useState(false);
 
   // Booking table sorting — local only, no need to persist
-  const [bookSortKey, setBookSortKey] = useState("bookedAt");
-  const [bookSortDir, setBookSortDir] = useState("desc");
+  const [bookSortKey, setBookSortKey] = usePageState("bookSortKey", "bookedAt");
+  const [bookSortDir, setBookSortDir] = usePageState("bookSortDir", "desc");
 
   const fileInputRef = useRef();
 

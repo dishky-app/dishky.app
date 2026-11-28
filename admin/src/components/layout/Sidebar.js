@@ -1,61 +1,91 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { NavLink, useLocation } from "react-router-dom";
 import "./Sidebar.css";
-import dashboardIcon from "../../icon/dashboard.png";
-import categoriesIcon from "../../icon/categories.png";
-import dishesIcon from "../../icon/dishes.png";
-import ingredientsIcon from "../../icon/ingredients.png";
-import stocksIcon from "../../icon/stocks.png";
-import comboIcon from "../../icon/combo.png";
-import favouritesIcon from "../../icon/favourites.png";
-import ordersIcon from "../../icon/orders.png";
-import paymentsIcon from "../../icon/payments.png";
-import todoIcon from "../../icon/todo.png";
-import memosIcon from "../../icon/memos.png";
-import eventsIcon from "../../icon/events.png";
-import reservationsIcon from "../../icon/reservations.png";
-import celebrationsIcon from "../../icon/celebrations.png";
-import preBookingsIcon from "../../icon/pre-bookings.png";
-import cateringIcon from "../../icon/catering.png";
-import usersIcon from "../../icon/users.png";
-import allUsersIcon from "../../icon/all-users.png";
-import loyaltySettingsIcon from "../../icon/loyalty-settings.png";
-import staffIcon from "../../icon/staff.png";
-import allStaffIcon from "../../icon/all-staff.png";
-import attendanceIcon from "../../icon/attendance.png";
-import salaryIcon from "../../icon/salary.png";
-import careerIcon from "../../icon/career.png";
-import trainingIcon from "../../icon/training.png";
-import kitchenIcon from "../../icon/kitchen.png";
-import recipeIcon from "../../icon/recipe.png";
-import groomingIcon from "../../icon/grooming.png";
-import staffAssigningIcon from "../../icon/staff-assigning.png";
-import miseCleaningIcon from "../../icon/mise-cleaning.png";
-import activityLogIcon from "../../icon/activity-log.png";
-import schedulesIcon from "../../icon/schedules.png";
-import reportsIcon from "../../icon/reports.png";
-import serviceIcon from "../../icon/service.png";
-import serviceGroomingIcon from "../../icon/service-grooming.png";
-import serviceStaffAssigningIcon from "../../icon/service-staff-assigning.png";
-import serviceMiseCleaningIcon from "../../icon/service-mise-cleaning.png";
-import serviceActivityLogIcon from "../../icon/service-activity-log.png";
-import serviceSchedulesIcon from "../../icon/service-schedules.png";
-import tablesIcon from "../../icon/tables.png";
-import serviceReportsIcon from "../../icon/service-reports.png";
-import offersIcon from "../../icon/offers.png";
-import venuesIcon from "../../icon/venues.png";
-import rolesResponsibilitiesIcon from "../../icon/roles-responsibilities.png";
-import categoryCardsIcon from "../../icon/category-cards.png";
-import auditLogsIcon from "../../icon/audit-logs.png";
-import documentsIcon from "../../icon/documents.png";
-import bankAccountsIcon from "../../icon/bank-accounts.png";
-import themeSettingsIcon from "../../icon/theme-settings.png";
-import supportIcon from "../../icon/chat.png"; // Support & Complaints (no dedicated icon in the old set)
+import dashboardIcon from "../../icon/sidebar/dashboard.png";
+import categoriesIcon from "../../icon/sidebar/categories.png";
+import dishesIcon from "../../icon/sidebar/dishes.png";
+import ingredientsIcon from "../../icon/sidebar/ingredients.png";
+import stocksIcon from "../../icon/sidebar/stocks.png";
+import comboIcon from "../../icon/sidebar/combo.png";
+import favouritesIcon from "../../icon/sidebar/favourites.png";
+import ordersIcon from "../../icon/sidebar/orders.png";
+import paymentsIcon from "../../icon/sidebar/payments.png";
+import todoIcon from "../../icon/sidebar/todo.png";
+import memosIcon from "../../icon/sidebar/memos.png";
+import eventsIcon from "../../icon/sidebar/events.png";
+import reservationsIcon from "../../icon/sidebar/reservations.png";
+import celebrationsIcon from "../../icon/sidebar/celebrations.png";
+import preBookingsIcon from "../../icon/sidebar/pre-bookings.png";
+import cateringIcon from "../../icon/sidebar/catering.png";
+import usersIcon from "../../icon/sidebar/users.png";
+import allUsersIcon from "../../icon/sidebar/all-users.png";
+import loyaltySettingsIcon from "../../icon/sidebar/loyalty-settings.png";
+import staffIcon from "../../icon/sidebar/staff.png";
+import allStaffIcon from "../../icon/sidebar/all-staff.png";
+import attendanceIcon from "../../icon/sidebar/attendance.png";
+import salaryIcon from "../../icon/sidebar/salary.png";
+import careerIcon from "../../icon/sidebar/career.png";
+import trainingIcon from "../../icon/sidebar/training.png";
+import kitchenIcon from "../../icon/sidebar/kitchen.png";
+import recipeIcon from "../../icon/sidebar/recipe.png";
+import groomingIcon from "../../icon/sidebar/grooming.png";
+import staffAssigningIcon from "../../icon/sidebar/staff-assigning.png";
+import miseCleaningIcon from "../../icon/sidebar/mise-cleaning.png";
+import activityLogIcon from "../../icon/sidebar/activity-log.png";
+import schedulesIcon from "../../icon/sidebar/schedules.png";
+import reportsIcon from "../../icon/sidebar/reports.png";
+import serviceIcon from "../../icon/sidebar/service.png";
+import serviceGroomingIcon from "../../icon/sidebar/service-grooming.png";
+import serviceStaffAssigningIcon from "../../icon/sidebar/service-staff-assigning.png";
+import serviceMiseCleaningIcon from "../../icon/sidebar/service-mise-cleaning.png";
+import serviceActivityLogIcon from "../../icon/sidebar/service-activity-log.png";
+import serviceSchedulesIcon from "../../icon/sidebar/service-schedules.png";
+import tablesIcon from "../../icon/sidebar/tables.png";
+import serviceReportsIcon from "../../icon/sidebar/service-reports.png";
+import offersIcon from "../../icon/sidebar/offers.png";
+import venuesIcon from "../../icon/sidebar/venues.png";
+import rolesResponsibilitiesIcon from "../../icon/sidebar/roles-responsibilities.png";
+import categoryCardsIcon from "../../icon/sidebar/category-cards.png";
+import auditLogsIcon from "../../icon/sidebar/audit-logs.png";
+import documentsIcon from "../../icon/sidebar/documents.png";
+import bankAccountsIcon from "../../icon/sidebar/bank-accounts.png";
+import themeSettingsIcon from "../../icon/sidebar/theme-settings.png";
+import supportIcon from "../../icon/sidebar/chat.png"; // Support & Complaints (no dedicated icon in the old set)
+import allWasteIcon from "../../icon/sidebar/all-waste.png";
+import creditAccountsIcon from "../../icon/sidebar/credit-accounts.png";
+import dailyClosingIcon from "../../icon/sidebar/daily-closing.png";
+import dailyOpeningIcon from "../../icon/sidebar/daily-opening.png";
+import wasteReportIcon from "../../icon/sidebar/waste-report.png";
+import emailTemplatesIcon from "../../icon/sidebar/email-templates.png";
+import eventIconIcon from "../../icon/sidebar/event-icon.png";
+import goodsReceiptsIcon from "../../icon/sidebar/goods-receipts.png";
+import goodsReturnIcon from "../../icon/sidebar/goods-return.png";
+import inventoryItemsIcon from "../../icon/sidebar/inventory-items.png";
+import moneyShortageIcon from "../../icon/sidebar/money-shortage.png";
+import notificationIcon from "../../icon/sidebar/notification.png";
+import orderIconIcon from "../../icon/sidebar/order-icon.png";
+import orderIconsIcon from "../../icon/sidebar/order-icons.png";
+import purchaseOrdersIcon from "../../icon/sidebar/purchase-orders.png";
+import purchaseReportsIcon from "../../icon/sidebar/purchase-reports.png";
+import staffIconIcon from "../../icon/sidebar/staff-icon.png";
+import stockAuditsIcon from "../../icon/sidebar/stock-audits.png";
+import stockIconIcon from "../../icon/sidebar/stock-icon.png";
+import stockOverviewIcon from "../../icon/sidebar/stock-overview.png";
+import storageLocationsIcon from "../../icon/sidebar/storage-locations.png";
+import supplierInvoicesIcon from "../../icon/sidebar/supplier-invoices.png";
+import supplierMemosIcon from "../../icon/sidebar/supplier-memos.png";
+import supplierPaymentsIcon from "../../icon/sidebar/supplier-payments.png";
+import themeIconIcon from "../../icon/sidebar/theme-icon.png";
+import trialDishesIcon from "../../icon/sidebar/trial-dishes.png";
+import wasteShortageIcon from "../../icon/sidebar/waste-shortage.png";
+import websiteIcon from "../../icon/sidebar/website.png";
+import suppliersIcon from "../../icon/sidebar/suppliers.png";
 import logo from "../../icon/logo.png";
 import logoShrink from "../../icon/logo-shrink.png";
 import React, { useState, useMemo } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useCategoryCards } from "../../context/CategoryCardsContext";
+import { clearPageState } from "../../utils/pageState";
 
 const BASE_MENU = [
   { label: "Dashboard", path: "/", icon: dashboardIcon },
@@ -70,50 +100,51 @@ const BASE_MENU = [
   { label: "Favourites", path: "/favourites", icon: favouritesIcon, module: "favourites" },
   {
     label: "Checklist",
-    icon: memosIcon,
+    icon: orderIconIcon,
     children: [
-      { label: "Daily Opening", path: "/daily-opening", icon: memosIcon },
-      { label: "Daily Closing", path: "/daily-closing", icon: memosIcon },
+      { label: "Daily Opening", path: "/daily-opening", icon: dailyOpeningIcon },
+      { label: "Daily Closing", path: "/daily-closing", icon: dailyClosingIcon },
     ],
   },
   {
-    label: "Waste Management",
-    icon: stocksIcon,
+    label: "Waste & Shortage",
+    icon: wasteShortageIcon,
     children: [
-      { label: "All Waste", path: "/waste/all", icon: stocksIcon },
-      { label: "Report", path: "/waste/report", icon: stocksIcon },
+      { label: "All Waste", path: "/waste/all", icon: allWasteIcon },
+      { label: "Waste Report", path: "/waste/report", icon: wasteReportIcon },
+      { label: "Money Shortage", path: "/waste/shortage", icon: moneyShortageIcon },
     ],
   },
   {
     label: "Purchase",
-    icon: ordersIcon,
+    icon: orderIconsIcon,
     children: [
-      { label: "Suppliers", path: "/purchase/suppliers", icon: usersIcon, module: "suppliers" },
-      { label: "Purchase Orders", path: "/purchase/orders", icon: ordersIcon, module: "purchaseOrders" },
-      { label: "Goods Receipts", path: "/purchase/receipts", icon: stocksIcon, module: "purchaseReceiving" },
-      { label: "Supplier Returns", path: "/purchase/returns", icon: stocksIcon, module: "purchaseReturns" },
-      { label: "Supplier Memos", path: "/purchase/memos", icon: ordersIcon, module: "purchaseMemos" },
-      { label: "Supplier Invoices", path: "/purchase/invoices", icon: paymentsIcon, module: "purchaseInvoices" },
-      { label: "Supplier Payments", path: "/purchase/payments", icon: paymentsIcon, module: "purchasePayments" },
-      { label: "Credit Accounts", path: "/purchase/credit", icon: paymentsIcon, module: "purchasePayments" },
-      { label: "Purchase Reports", path: "/purchase/reports", icon: reportsIcon, module: "purchaseReports" },
-      //{ label: "Purchase Settings", path: "/purchase/settings", icon: reportsIcon, module: "purchaseSettings" },
+      { label: "Suppliers", path: "/purchase/suppliers", icon: suppliersIcon, module: "suppliers" },
+      { label: "Purchase Orders", path: "/purchase/orders", icon: purchaseOrdersIcon, module: "purchaseOrders" },
+      { label: "Goods Receipts", path: "/purchase/receipts", icon: goodsReceiptsIcon, module: "purchaseReceiving" },
+      { label: "Goods Return", path: "/purchase/returns", icon: goodsReturnIcon, module: "purchaseReturns" },
+      { label: "Supplier Memos", path: "/purchase/memos", icon: supplierMemosIcon, module: "purchaseMemos" },
+      { label: "Supplier Invoices", path: "/purchase/invoices", icon: supplierInvoicesIcon, module: "purchaseInvoices" },
+      { label: "Supplier Payments", path: "/purchase/payments", icon: supplierPaymentsIcon, module: "purchasePayments" },
+      { label: "Credit Accounts", path: "/purchase/credit", icon: creditAccountsIcon, module: "purchasePayments" },
+      { label: "Purchase Reports", path: "/purchase/reports", icon: purchaseReportsIcon, module: "purchaseReports" },
+      //{ label: "Purchase Settings", path: "/purchase/settings", icon: themeSettingsIcon, module: "purchaseSettings" },
     ],
   },
   {
     label: "Inventory",
-    icon: stocksIcon,
+    icon: stockIconIcon,
     children: [
-      { label: "Inventory Items", path: "/inventory/items", icon: ingredientsIcon, module: "inventoryItems" },
-      { label: "Storage Locations", path: "/inventory/locations", icon: venuesIcon, module: "inventoryItems" },
-      { label: "Stock Overview", path: "/inventory/stock", icon: stocksIcon, module: "inventoryStock" },
-      { label: "Inventory Alerts", path: "/inventory/alerts", icon: stocksIcon, module: "inventoryAlerts" },
-      { label: "Stock Audits", path: "/inventory/audits", icon: reportsIcon, module: "stockAudits" },
+      { label: "Inventory Items", path: "/inventory/items", icon: inventoryItemsIcon, module: "inventoryItems" },
+      { label: "Storage Locations", path: "/inventory/locations", icon: storageLocationsIcon, module: "inventoryItems" },
+      { label: "Stock Overview", path: "/inventory/stock", icon: stockOverviewIcon, module: "inventoryStock" },
+      { label: "Inventory Alerts", path: "/inventory/alerts", icon: notificationIcon, module: "inventoryAlerts" },
+      { label: "Stock Audits", path: "/inventory/audits", icon: stockAuditsIcon, module: "stockAudits" },
     ],
   },
   { label: "To-Do", path: "/todo", icon: todoIcon },
   { label: "Memos", path: "/memos", icon: memosIcon, planModule: "memos" },
-  { label: "Trial Dishes", path: "/trial-dishes", icon: memosIcon, module: "trialDishes", planModule: "trialDishes" },
+  { label: "Trial Dishes", path: "/trial-dishes", icon: trialDishesIcon, module: "trialDishes", planModule: "trialDishes" },
   { label: "Support & Complaints", path: "/support", icon: supportIcon, module: "supportTickets", planModule: "supportTickets" },
   {
     label: "Events",
@@ -121,7 +152,7 @@ const BASE_MENU = [
     module: "events",
     cardKey: "events",
     children: [
-      { label: "Events", path: "/events", icon: eventsIcon },
+      { label: "Events", path: "/events", icon: eventIconIcon },
       { label: "Reservations", path: "/reservations", icon: reservationsIcon },
       { label: "Celebrations", path: "/celebrations", icon: celebrationsIcon },
       { label: "Pre Bookings", path: "/prebookings", icon: preBookingsIcon },
@@ -147,7 +178,7 @@ const BASE_MENU = [
       { label: "Salary", path: "/staff-salary", icon: salaryIcon },
       { label: "Career", path: "/staff-career", icon: careerIcon },
       { label: "Training", path: "/staff-training", icon: trainingIcon },
-      { label: "Attenders", path: "/attenders", icon: staffIcon },
+      { label: "Attenders", path: "/attenders", icon: staffIconIcon },
     ],
   },
   {
@@ -183,9 +214,11 @@ const BASE_MENU = [
   { label: "Roles and Responsibilities", path: "/permissions", icon: rolesResponsibilitiesIcon, superAdminOnly: true, planModule: "permissions" },
   { label: "Category Cards", path: "/category-cards", icon: categoryCardsIcon, superAdminOnly: true, planModule: "categoryCards" },
   { label: "Audit Logs", path: "/audit-logs", icon: auditLogsIcon, superAdminOnly: true, planModule: "auditLogs" },
+  { label: "Website", path: "/website", icon: websiteIcon, superAdminOnly: true, planModule: "cms" },
+  { label: "Email Templates", path: "/email-templates", icon: emailTemplatesIcon, superAdminOnly: true, planModule: "cms" },
   { label: "Documents", path: "/documents", icon: documentsIcon, superAdminOnly: true, planModule: "documents" },
   { label: "Bank Accounts", path: "/bank-account", icon: bankAccountsIcon, superAdminOnly: true, planModule: "bankAccount" },
-  { label: "Theme Settings", path: "/theme-settings", icon: themeSettingsIcon, superAdminOnly: true, planModule: "theme" },
+  { label: "Theme Settings", path: "/theme-settings", icon: themeIconIcon, superAdminOnly: true, planModule: "theme" },
 ];
 
 // Inline defaults so sub-link icons look right even before any CSS is added.
@@ -440,6 +473,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                             <NavLink
                               key={sub.path}
                               to={sub.path}
+                              onClick={() => clearPageState(sub.path)}
                               className={({ isActive }) =>
                                 `sidebar-sublink ${isActive ? "sublink-active" : ""}`
                               }
@@ -471,6 +505,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                               `sidebar-sublink ${isActive ? "sublink-active" : ""}`
                             }
                             onClick={() => {
+                              clearPageState(sub.path);
                               cancelClose();
                               setHoverMenu(null);
                             }}
@@ -490,6 +525,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onClick={() => clearPageState(item.path)}
                 className={({ isActive }) =>
                   `sidebar-link ${isActive ? "sidebar-link-active" : ""}`
                 }

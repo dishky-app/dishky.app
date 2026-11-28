@@ -114,10 +114,11 @@
     font-size: 20px;
     line-height: 1;
     color: #6c757d;
-    padding: 4px 12px;
+    padding: 4px 6px;
     align-self: flex-start;
     margin-top: 8px;
-    border-radius: 4px;
+    margin-right: 8px;
+    border-radius: 6px;
     transition: color 0.15s, background 0.15s;
     flex-shrink: 0;
 }
@@ -242,3 +243,42 @@
     font-weight: 600;
     letter-spacing: 0.01em;
 }
+
+/* ══════════════════════════════════════════════════════
+   FILLED TOAST COLOURS — solid background per type
+   success = green + white text · error = red + white text
+   warning = amber + dark text · info = blue + white text
+══════════════════════════════════════════════════════ */
+.bs-toast-success { background: #198754; }
+.bs-toast-error { background: #dc3545; }
+.bs-toast-warning { background: #ffc107; }
+.bs-toast-info { background: #0d6efd; }
+
+.bs-toast-success .bs-toast-body,
+.bs-toast-error .bs-toast-body,
+.bs-toast-info .bs-toast-body { color: #fff; }
+.bs-toast-warning .bs-toast-body { color: #1f1500; }
+
+.bs-toast-success .bs-toast-icon,
+.bs-toast-error .bs-toast-icon,
+.bs-toast-info .bs-toast-icon { color: #fff; }
+.bs-toast-warning .bs-toast-icon { color: #1f1500; }
+
+.bs-toast-success .bs-toast-accent { background: #0f5c3a; }
+.bs-toast-error .bs-toast-accent { background: #9f1d2a; }
+.bs-toast-info .bs-toast-accent { background: #0a4fb8; }
+.bs-toast-warning .bs-toast-accent { background: #c79100; }
+
+.bs-toast-success .bs-toast-progress,
+.bs-toast-error .bs-toast-progress,
+.bs-toast-info .bs-toast-progress { background: rgba(255, 255, 255, 0.55); }
+.bs-toast-warning .bs-toast-progress { background: rgba(31, 21, 0, 0.45); }
+
+.bs-toast-success .bs-toast-close,
+.bs-toast-error .bs-toast-close,
+.bs-toast-info .bs-toast-close { color: rgba(255, 255, 255, 0.85); }
+.bs-toast-success .bs-toast-close:hover,
+.bs-toast-error .bs-toast-close:hover,
+.bs-toast-info .bs-toast-close:hover { color: #fff; background: rgba(255, 255, 255, 0.18); }
+.bs-toast-warning .bs-toast-close { color: rgba(31, 21, 0, 0.7); }
+.bs-toast-warning .bs-toast-close:hover { color: #1f1500; background: rgba(0, 0, 0, 0.08); }

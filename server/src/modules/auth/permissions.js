@@ -75,7 +75,7 @@ const MODULES = {
   purchaseOrders: "Purchase Orders",
   purchaseSettings: "Purchase Settings (limits, approval policy)",
   purchaseReceiving: "Goods Receiving & Quarantine",
-  purchaseReturns: "Supplier Returns",
+  purchaseReturns: "Goods Return",
   purchaseMemos: "Supplier Memos (debit / credit notes, disputes, complaints)",
   purchaseInvoices: "Supplier Invoices & Matching",
   purchasePayments: "Supplier Payments",

@@ -29,6 +29,7 @@ import { sortArray } from "../../App";
 import "./KitchenSchedules.css";
 
 
+import { usePageState } from "../../utils/pageState";
 /* Period presets: [key, label]. "all" resolves to a wide-open range
    (rather than empty strings) because this page's filter uses
    d >= fromDate && d <= toDate directly. */
@@ -52,22 +53,22 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
   const { toast } = useToast();
   const location = useLocation();
 
-  const [statusFilters, setStatusFilters] = useState(() =>
+  const [statusFilters, setStatusFilters] = usePageState("statusFilters", () =>
     location.state?.status ? new Set([location.state.status]) : new Set()
   );
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
-  const [searchText, setSearchText] = useState("");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [searchText, setSearchText] = usePageState("searchText", "");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const today = todayStr();
-  const [fromDate, setFromDate] = useState(today);
-  const [toDate, setToDate] = useState(today);
-  const [activePreset, setActivePreset] = useState("today");
+  const [fromDate, setFromDate] = usePageState("fromDate", today);
+  const [toDate, setToDate] = usePageState("toDate", today);
+  const [activePreset, setActivePreset] = usePageState("activePreset", "today");
   const [, setShow] = useState(false);
   const scheduleModal = useAnimatedModal("kitchenSchedules-add");
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>
@@ -134,31 +135,33 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
 
     const activity = adminData?.kitchenActivity || [];
     const deletedIds = [];
+    const archived = [];
 
-    // correct
+    // Automatic housekeeping: runs quietly. A schedule the server no longer has (404) is simply dropped from the screen;
+    // only the ones this call actually deleted are copied to the activity log, so nothing is archived twice.
     for (const item of expired) {
       try {
-        await api.delete(`/kitchenSchedules/${item.id}`);
+        await api.delete(`/kitchenSchedules/${item.id}`, { silent: true, confirmed: true });
+        archived.push(item);
         deletedIds.push(item.id);
-      } catch {
-        toast.error(`Failed to delete schedule ${item.id}.`);
-        deletedIds.push(item.id);
+      } catch (e) {
+        if (e && e.response && e.response.status === 404) deletedIds.push(item.id);
       }
     }
 
-    for (const item of expired) {
+    const logged = [];
+    for (const item of archived) {
       try {
-        await api.post("/kitchenActivity", item);
-      } catch {
-        toast.error("Failed to archive schedule.");
-      }
+        await api.post("/kitchenActivity", item, { silent: true });
+        logged.push(item);
+      } catch { /* the schedule stays out of the list; the log entry is retried never — nothing to tell the user */ }
     }
 
-    // Remove expired from local state regardless of API delete outcome
+    // Remove the expired ones from local state (deleted now, or already gone from the server)
     setAdminData(prev => ({
       ...prev,
       kitchenSchedules: (prev.kitchenSchedules || []).filter(i => !deletedIds.includes(i.id)),
-      kitchenActivity: [...activity, ...expired]
+      kitchenActivity: [...activity, ...logged]
     }));
   };
 

@@ -17,6 +17,7 @@ import PageLoader from "../../components/PageLoader";
 import CustomDropdown from "../../components/CustomDropdown";
 import { CustomTimePicker } from "../../components/CustomTimePicker";
 import { missingFields, REQUIRED_MESSAGE } from "./checklistRules";
+import { ChecksList, needsReason, REASON_MESSAGE } from "./ChecklistItems";
 import editIcon from "../../icon/edit-icon.png";
 import deleteIcon from "../../icon/delete-icon.png";
 import "../IngredientDetails.css";
@@ -131,6 +132,7 @@ export default function ChecklistDetails({ kind }) {
   };
   const submit = async () => {
     if (isEditing && blocked()) return;
+    if (needsReason(local.checks).length) { setShowErr(true); setIsEditing(true); toast.error(REASON_MESSAGE); return; }
     setBusy(true);
     try {
       if (isEditing) await api.put(`/${kind}/${entry.id}`, payloadOf(kind, local));
@@ -280,11 +282,7 @@ export default function ChecklistDetails({ kind }) {
         )}
 
         <Sec title={`${word} Checks`}>
-          <div className="dc-checks">
-            {(ed ? local.checks : entry.checks).map((x, i) => (ed
-              ? <Chip key={i} on={x.done} onClick={() => setRow("checks", i, { done: !x.done })}>{x.done ? "✓ " : ""}{x.label}</Chip>
-              : <span key={i} className={`filter-pill dc-chip${x.done ? " active" : ""}`}>{x.done ? "✓ " : "✗ "}{x.label}</span>))}
-          </div>
+          <ChecksList checks={ed ? local.checks : entry.checks} locked={!ed} showErr={showErr} onChange={(i, patch) => setRow("checks", i, patch)} />
         </Sec>
 
         <Sec title="Notes">

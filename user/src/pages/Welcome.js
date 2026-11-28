@@ -214,26 +214,16 @@ const Welcome = ({ toCamelCase, setCurrentUser, fetchMenu }) => {
   var tabs = document.getElementsByClassName('openTab');
 
   function openTab(loginTab) {
-    // var i;
-    var x = document.getElementsById;
-    //console.log(loginTab);
     if (loginTab == 'Login') {
-      console.log(loginTab);
       document.getElementById('Login').style.display = "block";
       document.getElementById('Create').style.display = "none";
-      // document.elementFromPoint('Login').className = "welcome-btn welcome-btn-active";
-      //document.getElementsByClassName('welcome-btn').className = "welcome-btn welcome-btn-active";
 
     }
     if (loginTab == 'Create') {
-      console.log(loginTab);
       document.getElementById('Login').style.display = "none";
       document.getElementById('Create').style.display = "block";
 
     }
-    //alert(x);
-    //document.getElementById('Login').style.display = "block";
-    //alert(document.getElementById('Login'));
   }
 
 

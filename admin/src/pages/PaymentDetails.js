@@ -27,6 +27,8 @@ const STATUS_BADGE_CLASS = {
   FAILED: "pay-status-failed",
 };
 
+const inr = (v) => `₹${Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
 const PaymentDetails = () => {
   const { paymentId } = useParams();
   const navigate = useNavigate();
@@ -70,11 +72,11 @@ const PaymentDetails = () => {
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const res = await api.get(`/payments/${paymentId}`);
+      const res = await api.post(`/payments/${paymentId}/sync`, {}, { silent: true });
       setPayment(res.data);
-      toast.success("Status refreshed");
-    } catch {
-      toast.error("Failed to refresh status");
+      toast.success(`Synced with Razorpay${res.data.gatewayStatus ? ` — ${res.data.gatewayStatus}` : ""}`);
+    } catch (e) {
+      toast.error((e && e.response && e.response.data && e.response.data.error) || "Could not sync with Razorpay");
     } finally {
       setRefreshing(false);
     }
@@ -103,69 +105,76 @@ const PaymentDetails = () => {
         <span className={`pay-status-badge ${STATUS_BADGE_CLASS[payment.status] || ""}`}>
           {payment.status}
         </span>
-        {payment.status === "PENDING" && (
-          <Button3D variant="cancel" onClick={handleRefresh} disabled={refreshing}>
-            {refreshing ? "Refreshing…" : "Refresh Status"}
-          </Button3D>
-        )}
+        <Button3D variant="cancel" onClick={handleRefresh} disabled={refreshing}>
+          {refreshing ? "Syncing…" : "Sync with Razorpay"}
+        </Button3D>
       </div>
 
       <div className="details-body">
 
-        {payment.status === "FAILED" && payment.failureReason && (
+        {payment.status === "FAILED" && (
           <div className="section">
-            <div className="section-title"><span>Failure Reason</span></div>
-            <p className="pay-details-failure-box">{payment.failureReason}</p>
+            <div className="section-title"><span>Why it failed</span></div>
+            <div className="pay-details-failure-box">
+              <b>{payment.failureReason || payment.errorDescription || "Payment failed"}</b>
+              {payment.errorDescription && payment.errorDescription !== payment.failureReason && <div>{payment.errorDescription}</div>}
+              <div className="pay-fail-meta">
+                {[["Error code", payment.errorCode], ["Source", payment.errorSource], ["Step", payment.errorStep], ["Reason", payment.errorReason], ["Closed because", payment.closeReason]].filter(([, v]) => v).map(([k, v]) => <span key={k}>{k}: <b>{v}</b></span>)}
+              </div>
+            </div>
           </div>
         )}
 
-        <div className="horizontal-form-group">
-          <div className="section">
-            <div className="section-title"><span>Order</span></div>
-            <p>
-              <span className="clickable" onClick={() => navigate(`/orders`, { state: { highlightOrderId: payment.orderId } })}>
-                {payment.orderId}
-              </span>
-              {payment.billNo ? ` — Bill ${payment.billNo}` : ""}
-            </p>
-          </div>
-          <div className="section">
-            <div className="section-title"><span>Amount</span></div>
-            <p>₹{Number(payment.amount || 0).toLocaleString("en-IN")}</p>
-          </div>
-        </div>
-
-        <div className="horizontal-form-group">
-          <div className="section">
-            <div className="section-title"><span>Method</span></div>
-            <p>{payment.method ? payment.method.toUpperCase() : "—"}</p>
-          </div>
-          <div className="section">
-            <div className="section-title"><span>Payer VPA</span></div>
-            <p>{payment.vpa || "—"}</p>
-          </div>
-        </div>
-
-        <div className="horizontal-form-group">
-          <div className="section">
-            <div className="section-title"><span>Created</span></div>
-            <p>{formatDisplayDate(payment.createdAt)}</p>
-          </div>
-          <div className="section">
-            <div className="section-title"><span>Confirmed</span></div>
-            <p>{payment.confirmedAt ? formatDisplayDate(payment.confirmedAt) : "—"}</p>
-          </div>
-        </div>
-
         <div className="section">
-          <div className="section-title"><span>{payment.source === "link" ? "Razorpay Payment Link ID" : "Razorpay QR ID"}</span></div>
-          <p className="pay-details-mono">{payment.razorpayQrId}</p>
+          <div className="section-title"><span>Transaction</span></div>
+          <div className="pay-grid">
+            {[
+              ["Transaction ID (Razorpay payment)", payment.razorpayPaymentId, true],
+              ["Reference ID (UPI RRN)", payment.referenceId, true],
+              ["UPI transaction ID", payment.upiTransactionId, true],
+              [payment.source === "link" ? "Payment link ID" : "QR code ID", payment.razorpayQrId, true],
+              ["Razorpay order ID", payment.razorpayOrderId, true],
+              ["Payment record", payment.id, true],
+              ["Restaurant order", payment.orderId ? `${payment.orderId}${payment.billNo ? ` — Bill ${payment.billNo}` : ""}` : null],
+              ["Status", payment.status],
+              ["Gateway status", payment.gatewayStatus],
+              ["Amount", inr(payment.amount)],
+              ["Razorpay fee", payment.fee != null ? inr(payment.fee) : null],
+              ["GST on fee", payment.tax != null ? inr(payment.tax) : null],
+              ["Net settled", payment.status === "PAID" && payment.fee != null ? inr(payment.amount - payment.fee - (payment.tax || 0) - (payment.amountRefunded || 0)) : null],
+              ["Refunded", payment.amountRefunded ? inr(payment.amountRefunded) : null],
+              ["Refund status", payment.refundStatus],
+              ["Method", payment.method ? payment.method.toUpperCase() : null],
+              ["Payer VPA", payment.vpa],
+              ["Bank", payment.bank],
+              ["Wallet", payment.wallet],
+              ["Card", payment.cardNetwork ? `${payment.cardNetwork} ••${payment.cardLast4 || ""}` : null],
+              ["Payer phone", payment.contact],
+              ["Payer email", payment.email],
+              ["International", payment.international ? "Yes" : null],
+              ["Created", formatDisplayDate(payment.createdAt)],
+              ["Recorded by Razorpay", payment.gatewayCreatedAt ? new Date(payment.gatewayCreatedAt).toLocaleString("en-IN") : null],
+              ["Paid / confirmed", payment.confirmedAt ? new Date(payment.confirmedAt).toLocaleString("en-IN") : null],
+              ["QR / link expires", payment.expiresAt ? new Date(payment.expiresAt).toLocaleString("en-IN") : null],
+              ["Last synced", payment.lastSyncedAt ? new Date(payment.lastSyncedAt).toLocaleString("en-IN") : null],
+            ].filter(([, v]) => v !== null && v !== undefined && v !== "" && v !== "—").map(([k, v, mono]) => (
+              <div className="pay-field" key={k}><span>{k}</span><p className={mono ? "pay-details-mono" : ""}>{v}</p></div>
+            ))}
+          </div>
         </div>
 
-        {payment.razorpayPaymentId && (
+        {(payment.events || []).length > 0 && (
           <div className="section">
-            <div className="section-title"><span>Razorpay Payment ID</span></div>
-            <p className="pay-details-mono">{payment.razorpayPaymentId}</p>
+            <div className="section-title"><span>Timeline</span></div>
+            <ol className="pay-timeline">
+              {[...payment.events].reverse().map((e, i) => (
+                <li key={`${e.event}-${e.at}-${i}`}>
+                  <b>{e.event.replace(/[._]/g, " ")}</b>{e.status && <span className={`pay-status-badge ${STATUS_BADGE_CLASS[e.status] || ""}`}>{e.status}</span>}
+                  {e.note && <span className="pay-tl-note">{e.note}</span>}
+                  <small>{new Date(e.at).toLocaleString("en-IN")}</small>
+                </li>
+              ))}
+            </ol>
           </div>
         )}
 

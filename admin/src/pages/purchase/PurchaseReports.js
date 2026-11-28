@@ -5,6 +5,7 @@ import { useVenue } from "../../context/VenueContext";
 import { useToast } from "../../useToast";
 import { Btn, DataTable, DateInput, PageHead, Select, Tabs, Toolbar, dateShort, errText, money, qty, useRef_, ExportBtn , localToday } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const TABS = [["purchase-summary", "Purchases"], ["payables-aging", "Payables aging"], ["price-trend", "Price trend"], ["consumption-cost", "Usage & waste cost"], ["invoice-variance", "Invoice variances"]];
 const iso = (d) => d.toISOString().slice(0, 10);
 
@@ -14,11 +15,11 @@ export default function PurchaseReports() {
   const { venueParam, venueId } = useVenue();
   const { toast } = useToast();
   const items = useRef_("/inventory/items", { limit: 200 }, (d) => d.data);
-  const [tab, setTab] = useState("purchase-summary");
-  const [from, setFrom] = useState(iso(new Date(Date.now() - 30 * 864e5)));
-  const [to, setTo] = useState(iso(new Date()));
+  const [tab, setTab] = usePageState("tab", "purchase-summary");
+  const [from, setFrom] = usePageState("from", iso(new Date(Date.now() - 30 * 864e5)));
+  const [to, setTo] = usePageState("to", iso(new Date()));
   const [basis, setBasis] = useState("received");
-  const [groupBy, setGroupBy] = useState("supplier");
+  const [groupBy, setGroupBy] = usePageState("groupBy", "supplier");
   const [itemId, setItemId] = useState("");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

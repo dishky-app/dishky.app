@@ -1,9 +1,19 @@
 {
   "name": "dishky-print-bridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Connects a venue's receipt printer to the Dishky dashboard",
   "main": "bridge.js",
-  "scripts": { "start": "node bridge.js" },
-  "dependencies": { "socket.io-client": "^4.8.3" }
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node bridge.js",
+    "print-server": "node print-server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "escpos": "^3.0.0-alpha.6",
+    "escpos-network": "^3.0.0-alpha.5",
+    "express": "^4.19.2",
+    "socket.io-client": "^4.8.3"
+  }
 }

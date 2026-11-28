@@ -4,8 +4,10 @@ import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../useToast";
 import { compressImage } from "../../utils/imageCompress";
+import { ReasonDialog } from "../pi-shared/PurchUi";
 import { Badge, Btn, DataTable, Field, Modal, PageHead, SearchBox, Select, Toolbar, dateShort, errText, money, useDebounced, usePagedList, useOpenParam, ExportBtn } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const TONE = { active: "green", inactive: "grey", blocked: "red" };
 const TYPES = ["manufacturer", "wholesaler", "distributor", "retailer", "farmer", "service", "other"];
 const EMPTY = {
@@ -189,8 +191,8 @@ export default function Suppliers() {
   const { hasModulePermission } = useAuth();
   const { toast } = useToast();
   const canWrite = hasModulePermission("suppliers", "write");
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [search, setSearch] = usePageState("search", "");
+  const [status, setStatus] = usePageState("status", "");
   const q = useDebounced(search);
   const list = usePagedList("/inventory/suppliers", { search: q, status });
   const [editing, setEditing] = useState(null); // null | {} (new) | supplier
@@ -200,15 +202,13 @@ export default function Suppliers() {
     .catch(() => setCredit({}));
   useEffect(() => { loadCredit(); }, []);
 
-  const setSupplierStatus = async (s, next) => {
-    let reason = "";
-    if (next === "blocked") {
-      reason = window.prompt(`Why is ${s.name} being blocked? (required)`) || "";
-      if (!reason.trim()) return;
-    }
+  const [blocking, setBlocking] = useState(null); // supplier waiting for its block reason (popup)
+  const setSupplierStatus = async (s, next, reason = "") => {
+    if (next === "blocked" && !reason) { setBlocking(s); return; }
     try {
       await api.post(`/inventory/suppliers/${s.id}/status`, { status: next, reason });
       toast.success(`${s.name} is now ${next}`);
+      setBlocking(null);
       list.reload();
     } catch (e) { toast.error(errText(e)); }
   };
@@ -260,6 +260,7 @@ export default function Suppliers() {
         </Toolbar>
         <DataTable detail="purchase/suppliers" columns={columns} rows={list.rows} loading={list.loading} error={list.error} onRetry={list.reload} empty="No suppliers yet. Add your first supplier to start purchasing." more={list} />
       </div>
+      {blocking && <ReasonDialog title={`Block ${blocking.name}?`} label="Reason for blocking" confirmLabel="Block supplier" danger onClose={() => setBlocking(null)} onSubmit={(t) => setSupplierStatus(blocking, "blocked", t)} />}
       {editing && <SupplierForm supplier={editing.id ? editing : null} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); list.reload(); loadCredit(); }} />}
     </div>
   );

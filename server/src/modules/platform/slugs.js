@@ -17,7 +17,7 @@ const RESERVED_SLUGS = [
   "cookies", "help", "support", "docs", "blog", "status", "demo", "dashboard", "checkout", "sso",
   "assets", "static", "public", "brand", "favicon.ico", "robots.txt", "sitemap.xml", "manifest.json",
   "health", "socket.io", "r", "t", "s", "dishky", "root", "null", "undefined", "new", "settings",
-  "staff", "orders", "menu", "welcome", "foodcategory", "events", "profile", "thankyou",
+  "staff", "orders", "menu", "welcome", "foodcategory", "events", "profile", "thankyou", "cms",
 ];
 
 // First path segments of the customer app's own routes (used so a table number

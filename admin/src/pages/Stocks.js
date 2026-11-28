@@ -27,6 +27,7 @@ import { FilterBar } from "../components/FilterBar";
 
 import "./Stocks.css";
 
+import { usePageState } from "../utils/pageState";
 const toTwoDecimals = (value) =>
   Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
@@ -40,7 +41,7 @@ const Stocks = ({ adminData, setAdminData, handleSort, sortConfig }) => {
 
   const [, setShowEditModal] = useState(false);
   const stockEditModal = useAnimatedModal("stocks-edit");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [selectedIngredient, setSelectedIngredient] = useState(null);
   const [addStock, setAddStock] = useState("");
   const [pricePer100g, setPricePer100g] = useState("");
@@ -149,7 +150,7 @@ const Stocks = ({ adminData, setAdminData, handleSort, sortConfig }) => {
     return data;
   }, [adminData.ingredients, sortConfig]);
 
-  const [stockSearch, setStockSearch] = useState("");
+  const [stockSearch, setStockSearch] = usePageState("stockSearch", "");
 
   const { displayLimit, sentinelRef, containerRef, hasMore, isLoadingMore } =
     useInfiniteScroll(sortedIngredients.length, 30);

@@ -7,6 +7,7 @@ import { useToast } from "../../useToast";
 import { Btn, DataTable, DateInput, Field, Modal, PageHead, SearchBox, Select, Toolbar, dateShort, errText, money, qty, useDebounced, usePagedList, useOpenParam, useRowFilters, useRef_, ExportBtn } from "../pi-shared/InvUi";
 import { History, KeyVals, LineEditor, ReasonDialog, StatusBadge, linesPayload, statusLabel } from "../pi-shared/PurchUi";
 
+import { usePageState } from "../../utils/pageState";
 const STATUSES = ["draft", "pending_approval", "changes_requested", "approved", "rfq_issued", "ordered", "rejected", "cancelled"];
 const blank = () => ({ purpose: "", priority: "normal", requiredDate: "", department: "", notes: "", preferredSupplierId: "", lines: [] });
 
@@ -18,8 +19,8 @@ export default function PurchaseRequests() {
   const canApprove = hasModulePermission("purchaseApprovals", "write");
   const canRfq = hasModulePermission("purchaseRfq", "write");
   const canPo = hasModulePermission("purchaseOrders", "write");
-  const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
+  const [status, setStatus] = usePageState("status", "");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/purchase/requests", { status, search: dSearch });
   const rf = useRowFilters(list.rows, { date: "requiredDate", dateLabel: "Needed", future: true });

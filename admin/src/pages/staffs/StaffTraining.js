@@ -26,6 +26,7 @@ import useRoleTitles from "./useRoleTitles";
 
 import "./StaffModules.css";
 
+import { usePageState } from "../../utils/pageState";
 const typeColors = {
   Online: { bg: "#dbeafe", color: "#1e40af" },
   Training: { bg: "#d1fae5", color: "#065f46" },
@@ -44,11 +45,11 @@ export default function StaffTraining({ adminData, setAdminData }) {
   const [isLoading, setIsLoading] = useState(true);
   const [, setShowForm] = useState(false);
   const addTrainingModal = useAnimatedModal("staffTraining-add");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [selected, setSelected] = useState(null);
   const trainingDetailModal = useAnimatedModal("staffTraining-detail");
-  const [trainingSearch, setTrainingSearch] = useState("");
-  const [trainingTypeFilters, setTrainingTypeFilters] = useState(new Set());
+  const [trainingSearch, setTrainingSearch] = usePageState("trainingSearch", "");
+  const [trainingTypeFilters, setTrainingTypeFilters] = usePageState("trainingTypeFilters", new Set());
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
   const [form, setForm] = useState({

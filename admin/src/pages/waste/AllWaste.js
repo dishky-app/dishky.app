@@ -25,6 +25,7 @@ import { LiveDot, dateDMY, errText, money, qty, useItemOptions, useWasteLive, us
 import "../ModalCSS.css";
 import "./WasteManagement.css";
 
+import { usePageState } from "../../utils/pageState";
 const PRESETS = [["all", "All"], ["today", "Today"], ["week", "This Week"], ["month", "This Month"], ["lastMonth", "Last Month"]];
 
 export default function AllWaste() {
@@ -36,17 +37,17 @@ export default function AllWaste() {
   const { meta, reasonLabel, stageLabel, typeLabel } = useWasteMeta();
   const formModal = useAnimatedModal("waste-addEdit");
 
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [rows, setRows] = useState([]);
   const [state, setState] = useState({ loading: true, error: "" });
-  const [search, setSearch] = useState("");
-  const [q, setQ] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [preset, setPreset] = useState("all");
-  const [fReason, setFReason] = useState("");
-  const [fType, setFType] = useState("");
-  const [sortConfig, setSortConfig] = useState({ key: "date", direction: "desc" });
+  const [search, setSearch] = usePageState("search", "");
+  const [q, setQ] = usePageState("q", "");
+  const [from, setFrom] = usePageState("from", "");
+  const [to, setTo] = usePageState("to", "");
+  const [preset, setPreset] = usePageState("preset", "all");
+  const [fReason, setFReason] = usePageState("fReason", "");
+  const [fType, setFType] = usePageState("fType", "");
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: "date", direction: "desc" });
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
   const items = useItemOptions();

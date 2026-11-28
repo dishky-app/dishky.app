@@ -15,6 +15,7 @@ import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, DateInput, ExportBtn, Field, Modal, PageHead, SearchBox, Select, Toolbar, dateShort, errText, money, useDebounced, usePagedList, useOpenParam, useRef_, useRowFilters } from "../pi-shared/InvUi";
 import { History, KeyVals, ReasonDialog, StatusBadge, statusLabel } from "../pi-shared/PurchUi";
 
+import { usePageState } from "../../utils/pageState";
 export const MEMO_TYPES = [
   ["debit_note", "Debit note"], ["credit_note", "Credit note"], ["price_dispute", "Price dispute"], ["quantity_dispute", "Quantity dispute"],
   ["quality_complaint", "Quality complaint"], ["late_delivery", "Late delivery"], ["billing_error", "Billing error"], ["contract_note", "Agreed terms / contract note"], ["general", "General note"],
@@ -37,10 +38,10 @@ export default function SupplierMemoDesk() {
   const { toast } = useToast();
   const [sp, setSp] = useSearchParams();
   const canWrite = hasModulePermission("purchaseMemos", "write");
-  const [status, setStatus] = useState("");
-  const [type, setType] = useState("");
+  const [status, setStatus] = usePageState("status", "");
+  const [type, setType] = usePageState("type", "");
   const [priority, setPriority] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/receiving/memos", { status, memoType: type, priority, search: dSearch });
   const rf = useRowFilters(list.rows, { supplier: "supplierName", date: "createdAt", dateLabel: "Raised" });
@@ -67,7 +68,7 @@ export default function SupplierMemoDesk() {
     finally { setBusy(false); }
   }, [refresh, toast]);
 
-  const open = useCallback(async (id) => { try { setDetail((await api.get(`/receiving/memos/${id}`)).data); } catch (e) { toast.error(errText(e)); } }, [toast]);
+  const open = useCallback(async (id) => { try { setDetail((await api.get(`/receiving/memos/${id}`)).data); } catch (e) { toast.error(errText(e, "Could not open the memo")); } }, [toast]);
   useOpenParam(open);
 
   // documents of the chosen supplier that the memo can point at
@@ -91,8 +92,8 @@ export default function SupplierMemoDesk() {
 
   const save = async (ev) => {
     ev.preventDefault();
-    if (!form.supplierId) { setForm({ ...form, err: "Choose the supplier" }); return; }
-    if (!form.subject.trim()) { setForm({ ...form, err: "Give the memo a subject" }); return; }
+    if (!form.supplierId) { setForm({ ...form, err: "Choose the supplier" }); toast.warning("Choose the supplier for this memo"); return; }
+    if (!form.subject.trim()) { setForm({ ...form, err: "Give the memo a subject" }); toast.warning("Give the memo a subject"); return; }
     const body = { memoType: form.memoType, priority: form.priority, subject: form.subject.trim(), description: form.description, poId: form.poId, grnId: form.grnId, invoiceId: form.invoiceId, returnId: form.returnId, supplierRef: form.supplierRef, supplierContact: form.supplierContact, ownerName: form.ownerName, claimAmount: form.claimAmount, incidentDate: form.incidentDate || null, dueDate: form.dueDate || null };
     const r = await run(() => (form.id ? api.patch(`/receiving/memos/${form.id}`, body) : api.post("/receiving/memos", { ...body, supplierId: form.supplierId }, { params: { venueId } })), form.id ? "Memo updated" : "Memo raised");
     if (r) { setForm(null); setDetail(r.data); }
@@ -199,18 +200,18 @@ export default function SupplierMemoDesk() {
           )}
           <History entries={detail.history} />
           {canWrite && detail.status !== "cancelled" && (
-            <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) act("comment", { comment: note.trim() }, "Comment added"); }}>
+            <form onSubmit={(e) => { e.preventDefault(); if (!note.trim()) { toast.warning("Write a comment first"); return; } act("comment", { comment: note.trim() }, "Comment added"); }}>
               <Field label="Add a comment" full><textarea className="inv-textarea" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-              <Btn type="submit" kind="plain" sm disabled={busy || !note.trim()}>Post comment</Btn>
+              <Btn type="submit" kind="plain" sm disabled={busy}>Post comment</Btn>
             </form>
           )}
         </Modal>
       )}
-      {ask && <ReasonDialog {...ask} busy={busy} onClose={() => setAsk(null)} onSubmit={(t) => act(ask.path, { reason: t }, "Done")} />}
+      {ask && <ReasonDialog {...ask} busy={busy} onClose={() => setAsk(null)} onSubmit={(t) => act(ask.path, { reason: t }, ask.path === "cancel" ? "Memo cancelled" : "Memo reopened")} />}
       {resolve && (
         <Modal title={`Resolve ${detail ? detail.memoNo : "memo"}`} onClose={() => setResolve(null)}
           footer={<><Btn type="button" kind="plain" onClick={() => setResolve(null)}>Back</Btn>
-            <Btn type="button" kind="primary" disabled={busy} onClick={() => { if (!resolve.resolution.trim()) { setResolve({ ...resolve, err: "Describe how it was resolved" }); return; } act("resolve", { resolution: resolve.resolution.trim(), settlementMode: resolve.settlementMode, settledAmount: Number(resolve.settledAmount) || 0, settlementRef: resolve.settlementRef }, "Memo resolved"); }}>Mark resolved</Btn></>}>
+            <Btn type="button" kind="primary" disabled={busy} onClick={() => { if (!resolve.resolution.trim()) { setResolve({ ...resolve, err: "Describe how it was resolved" }); toast.warning("Describe how the memo was resolved"); return; } act("resolve", { resolution: resolve.resolution.trim(), settlementMode: resolve.settlementMode, settledAmount: Number(resolve.settledAmount) || 0, settlementRef: resolve.settlementRef }, "Memo resolved"); }}>Mark resolved</Btn></>}>
           <Field label="How was it resolved?" required error={resolve.err} full><textarea className="inv-textarea" maxLength={2000} value={resolve.resolution} onChange={(e) => setResolve({ ...resolve, resolution: e.target.value, err: "" })} /></Field>
           <Field label="Settlement"><Select value={resolve.settlementMode} onChange={(e) => setResolve({ ...resolve, settlementMode: e.target.value })}>{SETTLEMENTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
           {resolve.settlementMode !== "no_action" && <Field label="Amount settled (₹)"><input className="inv-input" inputMode="decimal" value={resolve.settledAmount} onChange={(e) => setResolve({ ...resolve, settledAmount: e.target.value })} /></Field>}

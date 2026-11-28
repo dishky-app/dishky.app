@@ -27,6 +27,7 @@ import { allowTextInput, EmptyRow, sortArray } from "../App";
 
 import "./AuditLogs.css";
 
+import { usePageState } from "../utils/pageState";
 const ACTION_LABELS = {
   login: "Login",
   logout: "Logout",
@@ -84,15 +85,15 @@ const AuditLogs = () => {
 
   const [logs, setLogs] = useState([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageState("page", 1);
   const [isLoading, setIsLoading] = useState(true); // first page of a filter set
   const [isLoadingMore, setIsLoadingMore] = useState(false); // subsequent pages
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
 
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [filters, setFilters] = usePageState("filters", DEFAULT_FILTERS);
   const patchFilters = (patch) => setFilters((p) => ({ ...p, ...patch }));
-  const [filtersCollapsed, setFiltersCollapsed] = useState(false);
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [filtersCollapsed, setFiltersCollapsed] = usePageState("filtersCollapsed", false);
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
 
   const handleSort = (key) => {
     setSortConfig((prev) =>

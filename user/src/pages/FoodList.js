@@ -289,7 +289,7 @@ const FoodList = ({ foodData, addToBag, handleBack, handleHome, currentUser, onT
                 Show more
               </Button3D>
 
-              <Button3D className="btn-3d red" onClick={handleAddToBag}>
+              <Button3D className="btn-3d red order-only" onClick={handleAddToBag}>
                 Add to Bag
               </Button3D>
             </div>

@@ -53,6 +53,8 @@ export const TOAST_DURATIONS = {
   permanent: Infinity,
 };
 const DEFAULT_DURATION = TOAST_DURATIONS.short;
+/* Toast kinds that auto-dismiss. All others (warning, info) have no timer and wait for the × button. */
+const TIMED_TYPES = new Set(["success", "error", "booking"]);
 
 const resolveDuration = (duration) => {
   if (duration === undefined || duration === null) return DEFAULT_DURATION;
@@ -205,7 +207,8 @@ export const ToastProvider = ({ children }) => {
     if (type === "error" && justCancelled()) return; // the person said No to a confirmation; "couldn't delete" would be wrong
     if (!extras.auto) lastManual.current = Date.now();
     const id = ++counter.current;
-    const durationMs = resolveDuration(duration);
+    // Only success, error and booking/order toasts dismiss themselves; every other kind (warning, info) stays until closed.
+    const durationMs = TIMED_TYPES.has(type) ? resolveDuration(duration) : Infinity;
     setToasts(p => [...p, { id, type, message, durationMs, ...extras }]);
 
     if (Number.isFinite(durationMs)) {

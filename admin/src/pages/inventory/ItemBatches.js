@@ -57,7 +57,7 @@ export default function ItemBatches({ item }) {
     <div className="horizontal-form-group">
       <div className="section" style={{ width: "100%" }}>
         <div className="section-title"><span>Batches</span></div>
-        <div style={{ padding: "0 0 10px" }}><ExportBtn rows={state.rows} columns={cols} name={`batches_${item.sku || item.id}`} sheet="Batches" /></div>
+        <div style={{ padding: "0 0 10px", display: "flex", justifyContent: "flex-end" }}><ExportBtn rows={state.rows} columns={cols} name={`batches_${item.sku || item.id}`} sheet="Batches" /></div>
         {state.error ? <div className="inv-error" role="alert">{state.error}</div> : (
           <div className="inv-tablewrap">
             <table className="data-table">

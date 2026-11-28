@@ -25,10 +25,12 @@ const rolesModule = require("./src/modules/auth/roles");
 const workPlanModule = require("./src/modules/workPlan/workPlan");
 const auditLogModule = require("./src/modules/auditLog/auditLog");
 const documentsModule = require("./src/modules/documents/documents");
+const cmsModule = require("./src/modules/cms/cms");
 const memosModule = require("./src/modules/memos/memos");
 const trialDishesModule = require("./src/modules/trialDishes/trialDishes");
 const closingModule = require("./src/modules/closing/closing");
 const openingModule = require("./src/modules/opening/opening");
+const checklistItemsModule = require("./src/modules/closing/checklistItems");
 const wasteModule = require("./src/modules/waste/waste");
 const { isThumbnailableDocument, generateFirstPageThumbnail } = require("./src/services/fileThumbnail");
 const { validateOptionalDataUrlFile, asPlainString, payloadShapeGuard, safeErrorMessage } = require("./src/core/validation");
@@ -282,12 +284,16 @@ app.use(cookieParser());
    PLATFORM API (dishky.com: owner accounts, plans, billing) — NOT tenant data.
    Mounted before the tenant middleware: it manages tenants themselves.
 ───────────────────────────────────────── */
+// A restaurant's own domain (verified in the CMS) serves its website; every other host falls straight through.
+app.use(cmsModule.buildDomainMiddleware());
 app.use("/platform", platformModule.buildRouter());
 // Dishky staff console (separate login, separate cookie, optional IP allow-list).
 app.use("/superadmin", require("./src/modules/platform/superadmin").buildRouter());
 // Developer Panel API (Dishky technical staff: own login, own cookie). Not tenant data.
 const supportRoutes = require("./src/modules/support/routes");
 app.use("/dev", supportRoutes.buildDevRouter());
+// Restaurant websites built in the admin CMS: <domain>/CMS/<their-website-name>. Public, no login, not tenant data.
+app.use("/CMS", cmsModule.buildPublicRouter());
 
 /* ─────────────────────────────────────────
    TENANT RESOLUTION + SUBSCRIPTION GATE
@@ -2783,6 +2789,11 @@ app.use(
   auditLogModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole })
 );
 app.use(
+  "/cms-admin",
+  requireModule("cms"),
+  cmsModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole, logAudit })
+);
+app.use(
   "/documents",
   requireModule("documents"),
   documentsModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole, logAudit, uploadLimiter })
@@ -2790,6 +2801,10 @@ app.use(
 app.use(
   "/closing",
   closingModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole, logAudit, emitChange })
+);
+app.use(
+  "/checklist-items",
+  checklistItemsModule.buildRouter({ requireAuth: requireAdminAuth, requireRole: requireAdminRole, logAudit, emitChange })
 );
 app.use(
   "/waste",

@@ -16,6 +16,7 @@ import { ChartLoader, DxLoadCtx, useLoadGrace, ChartExpand, ColorDot, ExpandBtn,
 import { useToast } from "../useToast";
 
 import "./Common.css";
+import "../Common.css"; // global filter-pill / button look — otherwise it only loads after another page (Orders) has been opened
 import "./SalesDashboard.css";
 import {
   PieChart, Pie, Cell, Sector,
@@ -32,10 +33,13 @@ import Button3D from "../components/Button3D";
 import CollapseChevron from "../components/CollapseChevron";
 import CollapseSection from "../components/CollapseSection";
 import WorkPlan from "./WorkPlan";
+import WasteOverview from "./waste/WasteOverview";
+import ShortageOverview from "./waste/ShortageOverview";
 import { useTabLiquid } from "../hooks/useTabLiquid";
-import { useDashboardData, DxTip, TipBox, ChartTip, SalesSplitTip, profitOf, ClosingCard, OpeningCard, WasteCard, MemosCard, TicketsCard, MoneyShortageCard, MemosExpand, TicketsExpand, ClosingExpand, OpeningExpand, WasteExpand, ShortageExpand } from "./DashboardInsights";
+import { useDashboardData, DxTip, TipBox, ChartTip, SalesSplitTip, profitOf, ClosingCard, OpeningCard, MemosCard, TicketsCard, MemosExpand, TicketsExpand, ClosingExpand, OpeningExpand, ShortageExpand } from "./DashboardInsights";
 import "./DashboardInsights.css";
 
+import { usePageState } from "../utils/pageState";
 const COLORS = ["#ff9f43", "#54a0ff", "#FFD700", "#1dd1a1", "#00FFFF", "#e93c3c", "#FFFF00", "#FF8AFF"];
 const STAFF_PALETTE = ["#4361ee", "#06d6a0", "#ffd166", "#ef476f", "#7209b7", "#4cc9f0", "#f72585", "#3a0ca3"];
 
@@ -277,9 +281,9 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
 
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("sales");
+  const [activeTab, setActiveTab] = usePageState("activeTab", "sales");
   const { containerRef: tabPillsRef, thumbStyle: tabThumbStyle } = useTabLiquid(activeTab);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   // Which chart is open in the expanded view: null | "category" | "trend" | "stock" | "attendance" | "salary" | "grooming"
   const ex = useExpand();
   const expanded = ex.expanded;
@@ -290,15 +294,15 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
   const [activeIndex, setActiveIndex] = useState(null);
   const [activeSalIdx, setActiveSalIdx] = useState(null);
   const today = todayStr();
-  const [fromDate, setFromDate] = useState(today);
-  const [toDate, setToDate] = useState(today);
-  const [modeFilters, setModeFilters] = useState(new Set());
-  const [statusFilters, setStatusFilters] = useState(new Set());
+  const [fromDate, setFromDate] = usePageState("fromDate", today);
+  const [toDate, setToDate] = usePageState("toDate", today);
+  const [modeFilters, setModeFilters] = usePageState("modeFilters", new Set());
+  const [statusFilters, setStatusFilters] = usePageState("statusFilters", new Set());
 
   // ── Handlers
 
   const toggleFilter = (setter, val) => setter(prev => { const n = new Set(prev); n.has(val) ? n.delete(val) : n.add(val); return n; });
-  const [datePreset, setDatePreset] = useState("today");
+  const [datePreset, setDatePreset] = usePageState("datePreset", "today");
   // The Staff tab shows THIS MONTH until the user picks a range on the Sales filters, then it follows that range.
   const [, setRangeTouched] = useState(false);
 
@@ -664,7 +668,6 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
     if (expanded === "memos") return <MemosExpand memos={dx.memos} fromDate={fromDate} toDate={toDate} />;
     if (expanded === "tickets") return <TicketsExpand tickets={dx.tickets} fromDate={fromDate} toDate={toDate} />;
     if (expanded === "closing") return <ClosingExpand closings={closingRows} isToday={dx.isToday} opsDay={dx.opsDay} fromDate={fromDate} toDate={toDate} />;
-    if (expanded === "waste") return <WasteExpand waste={dx.waste} fromDate={fromDate} toDate={toDate} />;
     if (expanded === "opening") return <OpeningExpand openings={dx.openings} fromDate={fromDate} toDate={toDate} />;
     if (expanded === "shortage") return <ShortageExpand closings={closingRows} isToday={dx.isToday} opsDay={dx.opsDay} />;
     if (expanded === "kitchen" || expanded === "service") return <ScheduleExpand kind={expanded} adminData={adminData} />;
@@ -762,31 +765,37 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
                 <h2 className="dashboard-title">Dashboard</h2>
               </div>
 
-              <div className="app-tab-pills" ref={tabPillsRef}>
+              <div className={`app-tab-pills${expanded ? " dx-tabs-locked" : ""}`} ref={tabPillsRef} aria-disabled={!!expanded} title={expanded ? "Shrink the chart to switch tabs" : undefined}>
                 <span className="app-tab-pill-liquid" style={tabThumbStyle} />
-                <button className={`app-tab-pill ${activeTab === "sales" ? "active" : ""}`} onClick={() => setActiveTab("sales")}>
+                <button className={`app-tab-pill ${activeTab === "sales" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("sales")}>
                   Sales
                 </button>
-                <button className={`app-tab-pill ${activeTab === "staff" ? "active" : ""}`} onClick={() => setActiveTab("staff")}>
+                <button className={`app-tab-pill ${activeTab === "staff" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("staff")}>
                   Staff
                 </button>
-                <button className={`app-tab-pill ${activeTab === "memos" ? "active" : ""}`} onClick={() => setActiveTab("memos")}>
+                <button className={`app-tab-pill ${activeTab === "memos" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("memos")}>
                   Complaints & Memos
                 </button>
-                <button className={`app-tab-pill ${activeTab === "closing" ? "active" : ""}`} onClick={() => setActiveTab("closing")}>
+                <button className={`app-tab-pill ${activeTab === "closing" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("closing")}>
                   Closing
                 </button>
-                <button className={`app-tab-pill ${activeTab === "schedules" ? "active" : ""}`} onClick={() => setActiveTab("schedules")}>
+                <button className={`app-tab-pill ${activeTab === "waste" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("waste")}>
+                  Waste
+                </button>
+                <button className={`app-tab-pill ${activeTab === "shortage" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("shortage")}>
+                  Money Shortage
+                </button>
+                <button className={`app-tab-pill ${activeTab === "schedules" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("schedules")}>
                   Schedules
                 </button>
-                <button className={`app-tab-pill ${activeTab === "workplan" ? "active" : ""}`} onClick={() => setActiveTab("workplan")}>
+                <button className={`app-tab-pill ${activeTab === "workplan" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("workplan")}>
                   Work Plan
                 </button>
               </div>
               {activeTab !== "workplan" && <Button3D onClick={handleExport}>Export</Button3D>}
             </div>
           </div>
-          <CollapseSection collapsed={headerCollapsed || !["sales", "memos", "closing"].includes(activeTab)}>
+          <CollapseSection collapsed={headerCollapsed || !["sales", "memos", "closing", "waste", "shortage"].includes(activeTab)}>
             <div className="dashboard-filter-date">
               <div className="dash-preset-btns">
                 {[["all", "All"], ["today", "Today"], ["weekly", "This Week"], ["monthly", "This Month"], ["lastMonth", "Last Month"]].map(([k, lbl]) => (
@@ -973,10 +982,34 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
       {activeTab === "closing" && (
         <div className="dashboard-scroll">
           <div className="dx-insights dx-insights-2">
-            <WasteCard waste={dx.waste} fromDate={fromDate} toDate={toDate} navigate={navigate} onExpand={(e, f) => ex.open("waste", e, f)} />
             <OpeningCard openings={dx.openings} fromDate={fromDate} toDate={toDate} navigate={navigate} onExpand={(e, f) => ex.open("opening", e, f)} />
             <ClosingCard closings={dx.isToday ? dx.opsClosings : dx.closings} isToday={dx.isToday} opsDay={dx.opsDay} fromDate={fromDate} toDate={toDate} navigate={navigate} onExpand={(e, f) => ex.open("closing", e, f)} />
-            <MoneyShortageCard closings={dx.isToday ? dx.opsClosings : dx.closings} isToday={dx.isToday} opsDay={dx.opsDay} fromDate={fromDate} toDate={toDate} navigate={navigate} onExpand={(e, f) => ex.open("shortage", e, f)} />
+          </div>
+        </div>
+      )}
+
+      {/* WASTE TAB — the Waste Report overview */}
+      {activeTab === "waste" && (
+        <div className="dashboard-scroll">
+          <div className="dx-waste-tab">
+            <div className="dx-waste-tab-head">
+              <h4>Food waste · {rangeLabel}</h4>
+              <button type="button" onClick={() => navigate("/waste/report")}>Open Waste Report →</button>
+            </div>
+            <WasteOverview summary={dx.waste} loading={dx.loading} error={!dx.loading && dx.waste === null ? "Waste data is not available." : ""} onRetry={() => setActiveTab("waste")} />
+          </div>
+        </div>
+      )}
+
+      {/* MONEY SHORTAGE TAB — same look as the Waste Report overview */}
+      {activeTab === "shortage" && (
+        <div className="dashboard-scroll">
+          <div className="dx-waste-tab">
+            <div className="dx-waste-tab-head">
+              <h4>Money shortage · {rangeLabel}</h4>
+              <button type="button" onClick={() => navigate("/waste/shortage")}>Open Money Shortage →</button>
+            </div>
+            <ShortageOverview closings={dx.loading && !(dx.isToday ? dx.opsClosings : dx.closings) ? null : (dx.isToday ? dx.opsClosings : dx.closings) || []} loading={dx.loading} onOpen={(r) => navigate(`/daily-closing/${r.id}`)} />
           </div>
         </div>
       )}

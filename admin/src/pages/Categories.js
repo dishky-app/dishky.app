@@ -24,6 +24,7 @@ import useAnimatedModal from "../hooks/useAnimatedModal";
 import "./Categories.css";
 import "./ModalCSS.css";
 
+import { usePageState } from "../utils/pageState";
 const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConfig }) => {
   // ── Hooks
 
@@ -66,7 +67,7 @@ const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConf
   const [subSizeDescription, setSubSizeDescription] = useState("");
   const [formErrors, setFormErrors] = useState({});
   const [editFormErrors, setEditFormErrors] = useState({});
-  const [openCategory, setOpenCategory] = useState(null);
+  const [openCategory, setOpenCategory] = usePageState("openCategory", null);
   const [editingSizeIndex, setEditingSizeIndex] = useState(null);
   const [editingSubIndex] = useState(null);
   const [editSizes, setEditSizes] = useState([]);

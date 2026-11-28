@@ -46,6 +46,7 @@ import CollapseChevron from "../components/CollapseChevron";
 import CollapseSection from "../components/CollapseSection";
 import { allowTextInput } from "../App";
 
+import { usePageState } from "../utils/pageState";
 /* Period presets: [key, label]. "all" resolves to a wide-open range
    (rather than empty strings) because this page's filter uses
    d >= fromDate && d <= toDate directly. */
@@ -65,11 +66,11 @@ const ActivityLog = ({ title, items = [], exportFilePrefix }) => {
   const { toast } = useToast();
   const today = todayStr();
 
-  const [fromDate, setFromDate] = useState("2000-01-01");
-  const [toDate, setToDate] = useState("2099-12-31");
-  const [activePreset, setActivePreset] = useState("all");
-  const [searchText, setSearchText] = useState("");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [fromDate, setFromDate] = usePageState("fromDate", "2000-01-01");
+  const [toDate, setToDate] = usePageState("toDate", "2099-12-31");
+  const [activePreset, setActivePreset] = usePageState("activePreset", "all");
+  const [searchText, setSearchText] = usePageState("searchText", "");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
 
   const filtered = useMemo(
     () =>

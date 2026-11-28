@@ -3,3 +3,23 @@
    All shared utilities are now in Common.css..........
 ═══════════════════════════════════════════════════════ */
 @import "./Common.css";
+/* ─────────────────────────────────────────────────────────────
+   Export buttons: always the right-most button of their row
+───────────────────────────────────────────────────────────── */
+.export-btn,
+.s-export-btn { order: 99; margin-left: auto; }
+.header-btn-container,
+.inv-head-actions,
+.td-header-actions { margin-left: auto; justify-content: flex-end; }
+
+/* ─────────────────────────────────────────────────────────────
+   Buttons inside table cells sit at the right edge of their column
+   (th.col-actions is set by utils/alignActionColumns.js for the matching header)
+───────────────────────────────────────────────────────────── */
+table td:has(button.modal-save-btn, button.modal-cancel-btn, button.modal-danger-btn),
+table th.col-actions,
+table td.col-actions { text-align: right; }
+table td:has(button.modal-save-btn, button.modal-cancel-btn, button.modal-danger-btn) > div:has(button),
+table td:has(button.modal-save-btn, button.modal-cancel-btn, button.modal-danger-btn) > span:has(button) { justify-content: flex-end; }
+table td.td-actions { text-align: right; }
+.table-actions { justify-content: flex-end; }

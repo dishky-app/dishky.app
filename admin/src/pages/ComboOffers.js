@@ -23,6 +23,7 @@ import { EmptyRow } from "../App";
 import "./ComboOffers.css";
 import PageLoader from "../components/PageLoader";
 
+import { usePageState } from "../utils/pageState";
 /* ─── helpers ─────────────────────────────────────────────── */
 const uid = () => `offer_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
@@ -159,7 +160,7 @@ const ComboOffers = () => {
 
   /* modal fields */
   const [slots, setSlots] = useState(() => Object.fromEntries(DEFAULT_SECTIONS.map(s => [s.key, null])));
-  const [activeTab, setActiveTab] = useState(DEFAULT_SECTIONS[0]?.key || "dishes");
+  const [activeTab, setActiveTab] = usePageState("activeTab", DEFAULT_SECTIONS[0]?.key || "dishes");
   const [discountVal, setDiscountVal] = useState("");
   const [offerType, setOfferType] = useState("PERCENT");
   const [offerLabel, setOfferLabel] = useState("");
@@ -175,7 +176,7 @@ const ComboOffers = () => {
   const [mapSaving, setMapSaving] = useState(false);
 
   /* ── sort ── */
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [sortConfig, setSortConfig] = usePageState("sortConfig", { key: null, direction: "asc" });
   const handleSort = (key) => {
     setSortConfig(prev =>
       prev.key === key

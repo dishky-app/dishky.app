@@ -7,6 +7,7 @@ import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, DateInput, Field, Modal, PageHead, SearchBox, Select, Toolbar, dateShort, errText, money, qty, useDebounced, usePagedList, useOpenParam, useRowFilters, useRef_, ExportBtn } from "../pi-shared/InvUi";
 import { History, KeyVals, LineEditor, ReasonDialog, StatusBadge, linesPayload, statusLabel } from "../pi-shared/PurchUi";
 
+import { usePageState } from "../../utils/pageState";
 const STATUSES = ["draft", "pending_approval", "approved", "rejected", "sent", "partially_received", "received", "closed", "cancelled"];
 const VIA = [["whatsapp", "WhatsApp"], ["email", "Email"], ["phone", "Phone"], ["in_person", "In person"], ["print", "Printed"]];
 
@@ -16,10 +17,10 @@ export default function PurchaseOrders() {
   const { toast } = useToast();
   const canWrite = hasModulePermission("purchaseOrders", "write");
   const canApprove = hasModulePermission("purchaseApprovals", "write");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = usePageState("status", "");
   const [overdue, setOverdue] = useState(false);
   const [supplierId, setSupplierId] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/purchase/orders", { status, supplierId, search: dSearch, ...(overdue ? { overdue: "true" } : {}) });
   const rf = useRowFilters(list.rows, { date: "orderDate", dateLabel: "Order" });

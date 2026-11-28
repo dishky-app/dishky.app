@@ -30,6 +30,7 @@ import { useTabLiquid } from "../hooks/useTabLiquid";
 import "./Common.css";
 import "./Permissions.css";
 
+import { usePageState } from "../utils/pageState";
 // Tabs shown in the filter bar. A module not listed here still renders
 // correctly; it just falls into "Other" instead of a named tab.
 const MODULE_TABS = [
@@ -63,10 +64,10 @@ const Permissions = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [dirty, setDirty] = useState({}); // `${roleTitle}::${module}` -> { canRead, canWrite }
   const [saving, setSaving] = useState(false);
-  const [selectedRole, setSelectedRole] = useState("all");
-  const [activeTab, setActiveTab] = useState("kms");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [search, setSearch] = useState("");
+  const [selectedRole, setSelectedRole] = usePageState("selectedRole", "all");
+  const [activeTab, setActiveTab] = usePageState("activeTab", "kms");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [search, setSearch] = usePageState("search", "");
 
   const load = async () => {
     try {
@@ -648,7 +649,7 @@ const RolesPanel = () => {
 };
 
 const RolesAndResponsibilities = () => {
-  const [view, setView] = useState("permissions"); // "permissions" | "roles"
+  const [view, setView] = usePageState("view", "permissions"); // "permissions" | "roles"
   const { containerRef: viewTabPillsRef, thumbStyle: viewTabThumbStyle } = useTabLiquid(view);
 
   return (

@@ -26,6 +26,7 @@ import "../Common.css";
 import "./KitchenRecipe.css";
 import { toTitleCase } from "../../utils/formUtils";
 
+import { usePageState } from "../../utils/pageState";
 const EMPTY_FORM = { name: "", description: "", ingredients: [] };
 
 export default function KitchenRecipe({ adminData, setAdminData }) {
@@ -36,9 +37,9 @@ export default function KitchenRecipe({ adminData, setAdminData }) {
   const recipeDetailModal = useAnimatedModal("kitchenRecipe-detail");
   const [, setShowForm] = useState(false);
   const addRecipeModal = useAnimatedModal("kitchenRecipe-add");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [recipeSearch, setRecipeSearch] = useState("");
+  const [recipeSearch, setRecipeSearch] = usePageState("recipeSearch", "");
   const [formErrors, setFormErrors] = useState({});
   const [modalTab, setModalTab] = useState("ingredients"); // "ingredients" | "procedure"
   const [selectedDishId, setSelectedDishId] = useState("");

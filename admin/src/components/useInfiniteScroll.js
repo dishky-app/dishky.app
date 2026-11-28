@@ -4,6 +4,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { usePageState } from "../utils/pageState";
 
 /**
  * useInfiniteScroll
@@ -20,7 +21,9 @@ import { useState, useRef, useEffect, useCallback } from "react";
  * }}
  */
 const useInfiniteScroll = (total, pageSize = 30, root = null) => {
-  const [displayLimit, setDisplayLimit] = useState(pageSize);
+  // remembered per page, so coming Back to a list shows the same rows that were scrolled in
+  const [displayLimit, setDisplayLimit] = usePageState(`infinite:${pageSize}`, pageSize);
+  const prevTotalRef = useRef(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const sentinelRef = useRef(null);
   const containerRef = useRef(null);
@@ -34,7 +37,11 @@ const useInfiniteScroll = (total, pageSize = 30, root = null) => {
   }, [pageSize]);
 
   // Reset when the total dataset changes (e.g. filter applied)
+  // (Skipped for the first value after mounting, and for the initial 0 → N data load, so a restored limit is kept.)
   useEffect(() => {
+    const prev = prevTotalRef.current;
+    prevTotalRef.current = total;
+    if (prev === null || prev === 0) return;
     setDisplayLimit(pageSize);
     setIsLoadingMore(false);
   }, [total, pageSize]);

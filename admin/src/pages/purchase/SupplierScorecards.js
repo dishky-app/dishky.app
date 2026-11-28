@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import api from "../../api";
 import { Badge, Btn, DataTable, PageHead, SearchBox, Select, Toolbar, errText, money, ExportBtn } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const TONE = { A: "green", B: "green", C: "amber", D: "red", unrated: "grey" };
 const pct = (v) => (v === null || v === undefined ? "—" : `${v}%`);
 
@@ -26,7 +27,7 @@ export default function SupplierScorecards() {
     { key: "returns", label: "Returns", num: true, render: (r) => (r.returns ? `${r.returns} (${money(r.returnValue)})` : "0") },
     { key: "disputedInvoices", label: "Disputed", num: true },
   ];
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = usePageState("search", "");
   const [grade, setGrade] = useState("");
   const shown = state.rows.filter((r) => (!grade || r.grade === grade) &&
     (!search.trim() || `${r.name} ${r.code}`.toLowerCase().includes(search.trim().toLowerCase())));

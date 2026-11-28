@@ -648,3 +648,26 @@
   box-sizing: border-box;
   overflow: hidden;
 }
+
+/* ── opening / closing checklist visuals ── */
+.dx-chk-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px; align-items: stretch; margin: 10px 0; }
+.dx-chk-donut, .dx-chk-bars { min-width: 0; }
+.dx-chk-bars { height: 190px; position: relative; }
+.dx-chk-open .dx-li-title { overflow-wrap: anywhere; }
+.dx-chk-reason { font-style: normal; color: #6b7280; font-size: 12px; }
+.dx-chk-ok { color: #16a34a; font-weight: 600; }
+.dx-chk-link { border: 0; background: #fff1f0; color: #dc2626; font-weight: 700; font-size: 12px; padding: 3px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.dx-chk-link:hover { background: #ffe0dd; }
+.dx-chk-banner { display: block; width: 100%; text-align: left; border: 1px dashed #f59e0b; background: #fffbeb; color: #92400e; font-weight: 600; font-size: 13px; padding: 9px 12px; border-radius: 10px; cursor: pointer; margin-bottom: 10px; }
+.dx-chk-banner:hover { background: #fef3c7; }
+.chk-pri { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+.chk-pri-high { background: #fee2e2; color: #b91c1c; }
+.chk-pri-medium { background: #fef3c7; color: #b45309; }
+.chk-pri-low { background: #e0f2fe; color: #0369a1; }
+@media (max-width: 700px) { .dx-chk-charts { grid-template-columns: minmax(0, 1fr); } }
+
+/* the Waste & Shortage tab: the waste overview (same look as the Waste Report page) sits above the money shortage card */
+.dx-waste-tab { display: flex; flex-direction: column; gap: 16px; }
+.dx-waste-tab-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dx-waste-tab-head h4 { margin: 0; font-size: 16px; }
+.dx-waste-tab-head button { border: 0; background: none; color: #2563eb; font-weight: 600; cursor: pointer; }

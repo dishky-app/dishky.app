@@ -43,6 +43,7 @@ import { toTitleCase } from "../../utils/formUtils";
 
 
 
+import { usePageState } from "../../utils/pageState";
 const EMPTY_FORM = {
   id: "",
   name: "",
@@ -113,11 +114,11 @@ export default function Staffs({
   const { isSuperAdmin, creatableRoleTitles, canManageStaffAccounts } = useAuth();
   const { venues, venueId: activeVenueId } = useVenue();
   const { roleTitles: jobRoles } = useRoleTitles(); // HR "Role" field options — from Roles and Responsibilities
-  const [pageTab, setPageTab] = useState("records"); // "records" | "accounts"
+  const [pageTab, setPageTab] = usePageState("pageTab", "records"); // "records" | "accounts"
   const { containerRef: pageTabPillsRef, thumbStyle: pageTabThumbStyle } = useTabLiquid(pageTab);
   const [, setShowModal] = useState(false);
   const staffModal = useAnimatedModal("staffs-addEdit");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [previewMode, setPreviewMode] = useState(false);
   const [createStep, setCreateStep] = useState(0); // 0 = Staff Details, 1 = Login Account, 2 = Preview
 
@@ -176,14 +177,14 @@ export default function Staffs({
   };
   const navigate = useNavigate();
   const location = useLocation();
-  const [workTypeFilters, setWorkTypeFilters] = useState(() =>
+  const [workTypeFilters, setWorkTypeFilters] = usePageState("workTypeFilters", () =>
     location.state?.workType ? new Set([location.state.workType]) : new Set()
   );
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
-  const [staffSearch, setStaffSearch] = useState("");
-  const [roleFilters, setRoleFilters] = useState(new Set());
-  const [branchFilters, setBranchFilters] = useState(() =>
+  const [staffSearch, setStaffSearch] = usePageState("staffSearch", "");
+  const [roleFilters, setRoleFilters] = usePageState("roleFilters", new Set());
+  const [branchFilters, setBranchFilters] = usePageState("branchFilters", () =>
     location.state?.venueId ? new Set([location.state.venueId]) : new Set()
   );
 

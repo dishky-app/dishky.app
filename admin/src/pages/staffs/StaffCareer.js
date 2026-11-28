@@ -27,6 +27,7 @@ import "./StaffModules.css";
 
 
 
+import { usePageState } from "../../utils/pageState";
 const roleColors = {
   Chef: { bg: "#fef3c7", color: "#92400e" },
   Waiter: { bg: "#dbeafe", color: "#1e40af" },
@@ -52,11 +53,11 @@ export default function StaffCareer() {
   const [isLoading, setIsLoading] = useState(true);
   const [, setShowForm] = useState(false);
   const addJobModal = useAnimatedModal("staffCareer-add");
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
   const [selected, setSelected] = useState(null);
   const jobDetailModal = useAnimatedModal("staffCareer-detail");
-  const [careerSearch, setCareerSearch] = useState("");
-  const [careerRoleFilters, setCareerRoleFilters] = useState(new Set());
+  const [careerSearch, setCareerSearch] = usePageState("careerSearch", "");
+  const [careerRoleFilters, setCareerRoleFilters] = usePageState("careerRoleFilters", new Set());
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
   const [form, setForm] = useState({ role: "", description: "", experience: "" });

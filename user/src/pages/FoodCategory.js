@@ -8,6 +8,7 @@ import eventFallbackImg from "../assets/events-fallback.png";
 import Button3D from "./shared/Button3D";
 import { fmtDate as fmtDateNumeric } from "../utils/dateUtils";
 import { handleImgFallback } from "../App";
+import { browseOnly } from "../browse";
 
 /* ═══════════════════════════════════════════════
    DATA HELPERS
@@ -628,7 +629,7 @@ const FoodCategory = ({ foodData, currentUser, categoryCards }) => {
     { id: "offers", name: "Offers", route: "/offers" },
     { id: "events", name: "Events & Bookings", route: "/events" },
   ].forEach((c) => {
-    if (!isCardEnabled(c.id)) return;
+    if (browseOnly || !isCardEnabled(c.id)) return; /* browse mode: no Crowd Picks / Combo / Offers / Events */
     categoriesToRender.push({ ...c, name: cardName(c.id, c.name), image: cardImage(c.id, eventFallbackImg) });
   });
 
@@ -644,7 +645,7 @@ const FoodCategory = ({ foodData, currentUser, categoryCards }) => {
 
       {/* ── Sticky top bar ── */}
       <div className="view-toggle">
-        <PromoCarousel items={promoItems} onCardClick={handlePromoClick} />
+        {!browseOnly && <PromoCarousel items={promoItems} onCardClick={handlePromoClick} />}
         <div className="view-toggle-btns">
           <Button3D
             className={`view-btn ${viewMode === "grid" ? "active" : ""}`}

@@ -25,6 +25,7 @@ import useAnimatedModal from "../hooks/useAnimatedModal";
 import "./Dishes.css";
 import "./ModalCSS.css";
 
+import { usePageState } from "../utils/pageState";
 // Meal slots a dish can be available in. A dish can belong to more than
 // one (e.g. a dish served at both lunch and dinner).
 export const SLOT_OPTIONS = [
@@ -40,9 +41,9 @@ const Dishes = ({ adminData, setAdminData, toCamelCase, handleSort, sortConfig }
 
   const { toast } = useToast();
   const [dishImagePreview, setDishImagePreview] = useState("");
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState([]);
-  const [categoryBarCollapsed, setCategoryBarCollapsed] = useState(false);
-  const [dishSearch, setDishSearch] = useState("");
+  const [selectedCategoryIds, setSelectedCategoryIds] = usePageState("selectedCategoryIds", []);
+  const [categoryBarCollapsed, setCategoryBarCollapsed] = usePageState("categoryBarCollapsed", false);
+  const [dishSearch, setDishSearch] = usePageState("dishSearch", "");
   const [editingDish, setEditingDish] = useState(null);
   const [, setEditingDishId] = useState(null);
   const [, setEditedPrice] = useState("");

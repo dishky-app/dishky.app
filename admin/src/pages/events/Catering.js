@@ -39,6 +39,7 @@ import "./EvtCommon.css";
 import { fmtTime, fmtDateTime, fmtDate } from "../../utils/dateUtils";
 import { toTitleCase } from "../../utils/formUtils";
 
+import { usePageState } from "../../utils/pageState";
 const SOURCE_OPTIONS = ["User App", "WhatsApp", "Phone", "In Person"];
 
 const SLOT_GROUPS = [
@@ -266,9 +267,9 @@ const Catering = ({ adminData, setAdminData, filters, patchFilters, onResetFilte
   const [callTooltipId, setCallTooltipId] = useState(null);
   const [callTooltipPos, setCallTooltipPos] = useState({ top: 0, left: 0 });
   const callWrapRefs = useRef({});
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [sortField, setSortField] = useState("createdAt");
-  const [sortDir, setSortDir] = useState("desc");
+  const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
+  const [sortField, setSortField] = usePageState("sortField", "createdAt");
+  const [sortDir, setSortDir] = usePageState("sortDir", "desc");
   const handleSort = (field) => {
     if (sortField === field) setSortDir(d => d === "asc" ? "desc" : "asc");
     else { setSortField(field); setSortDir("asc"); }

@@ -11,6 +11,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, DateInput, Field, Modal, PageHead, SearchBox, Select, Tabs, Toolbar, dateShort, errText, money, qty, useDebounced, usePagedList, useRef_, ExportBtn } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 const ROW_VIEWS = [
   ["all", "All stock"], ["available", "Available"], ["reserved", "Reserved"], ["quarantined", "Quarantined"],
   ["damaged", "Damaged"], ["expired", "Expired"], ["near_expiry", "Near expiry"],
@@ -106,10 +107,10 @@ export default function StockOverview() {
   const nav = useNavigate();
   const { hasModulePermission } = useAuth();
   const canWrite = hasModulePermission("inventoryStock", "write");
-  const [tab, setTab] = useState("items");
-  const [view, setView] = useState("");
-  const [rowView, setRowView] = useState("all");
-  const [search, setSearch] = useState("");
+  const [tab, setTab] = usePageState("tab", "items");
+  const [view, setView] = usePageState("view", "");
+  const [rowView, setRowView] = usePageState("rowView", "all");
+  const [search, setSearch] = usePageState("search", "");
   const q = useDebounced(search);
   const itemsList = usePagedList("/inventory/stock/items", { search: q, view });
   const rowsList = usePagedList("/inventory/stock", { search: q, view: rowView });

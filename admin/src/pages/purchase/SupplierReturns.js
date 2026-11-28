@@ -8,6 +8,7 @@ import { Badge, Btn, DataTable, Field, Modal, PageHead, SearchBox, Select, Tabs,
 import { ProofPicker, ReturnProofs } from "./ReturnProof";
 import { History, KeyVals, ReasonDialog, StatusBadge, statusLabel } from "../pi-shared/PurchUi";
 
+import { usePageState } from "../../utils/pageState";
 const CATS = ["damaged", "expired", "quality", "wrong_item", "short_shelf_life", "excess", "other"];
 
 export default function SupplierReturns() {
@@ -16,9 +17,9 @@ export default function SupplierReturns() {
   const { toast } = useToast();
   const canWrite = hasModulePermission("purchaseReturns", "write");
   const canApprove = hasModulePermission("purchaseApprovals", "write");
-  const [tab, setTab] = useState("returns");
-  const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
+  const [tab, setTab] = usePageState("tab", "returns");
+  const [status, setStatus] = usePageState("status", "");
+  const [search, setSearch] = usePageState("search", "");
   const dSearch = useDebounced(search);
   const list = usePagedList("/receiving/returns", { status, search: dSearch });
   const rf = useRowFilters(list.rows, { supplier: "supplierName" });
@@ -109,8 +110,8 @@ export default function SupplierReturns() {
   useOpenParam(open);
   return (
     <div className="inner-page inv-page">
-      <PageHead title="Supplier returns & quarantine" count={tab === "returns" ? `${list.total} return(s)` : undefined}>
-        {tab === "returns" ? <ExportBtn list={list} apply={rf.apply} columns={columns} name="supplier_returns" sheet="Supplier returns" /> : <ExportBtn rows={quar.rows} columns={qcols} name="quarantine" sheet="Quarantine" />}
+      <PageHead title="Goods return & quarantine" count={tab === "returns" ? `${list.total} return(s)` : undefined}>
+        {tab === "returns" ? <ExportBtn list={list} apply={rf.apply} columns={columns} name="supplier_returns" sheet="Goods return" /> : <ExportBtn rows={quar.rows} columns={qcols} name="quarantine" sheet="Quarantine" />}
         {canWrite && <Btn type="button" kind="primary" onClick={() => openForm({ poId: "", supplierId: "", reasonCategory: "quality", returnReason: "", notes: "", proofs: [], lines: [] })}>+ New return</Btn>}
       </PageHead>
       <div className="inv-stack">
@@ -124,7 +125,7 @@ export default function SupplierReturns() {
         </Toolbar>
       {tab === "returns" ? (
         <>
-          <DataTable detail="purchase/returns" columns={columns} rows={rf.filtered} loading={list.loading} error={list.error} onRetry={list.reload} empty="No supplier returns." more={list} />
+          <DataTable detail="purchase/returns" columns={columns} rows={rf.filtered} loading={list.loading} error={list.error} onRetry={list.reload} empty="No goods returns." more={list} />
         </>
       ) : (
         <>

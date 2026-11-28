@@ -296,7 +296,7 @@ const FoodListExpanded = ({ foodData, addToBag, handleHome, handleBack, currentU
                   transition={SOFT_SPRING}
                 >
                   <Button3D
-                    className="btn-3d green"
+                    className="btn-3d green order-only"
                     onClick={() => {
                       navigate("/food/customize", {
                         state: {
@@ -311,7 +311,7 @@ const FoodListExpanded = ({ foodData, addToBag, handleHome, handleBack, currentU
 
                   <Button3D
                     type="button"
-                    className="btn-3d red"
+                    className="btn-3d red order-only"
                     onClick={handleAddToBag}
                   >
                     Add to Bag

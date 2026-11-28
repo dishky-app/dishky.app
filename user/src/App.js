@@ -20,6 +20,8 @@ import FoodItem from "./pages/FoodItem";
 import IngredientDetail from "./pages/IngredientDetail";
 import ThankYou from "./pages/ThankYou";
 import FloatingBag from "./pages/FloatingBag";
+import { browseOnly, browseAllowed } from "./browse";
+import "./browse.css";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
 import MobileFooterNav from "./pages/MobileFooterNav";
@@ -447,6 +449,7 @@ function App() {
 
   // ─── Bag Actions ──────────────────────────────────────────────────────────
   const addToBag = (rawItem) => {
+    if (browseOnly) return; // browse-only mode: nothing can be ordered
     // An attender must pick a table first, otherwise there is no bag to add to.
     if (attenderCtl.isAttender && !attenderCtl.activeTab) {
       handleNavigate("/attender/tables");
@@ -607,7 +610,7 @@ function App() {
       <div className="App">
 
         {/* Floating Bag — hidden on event pages and the attender sign-in/table pages */}
-        {!EVENT_PATHS.includes(location.pathname) && !location.pathname.startsWith("/attender") && (
+        {!browseOnly && !EVENT_PATHS.includes(location.pathname) && !location.pathname.startsWith("/attender") && (
           <FloatingBag
             bag={bag}
             increaseQty={increaseQty}
@@ -632,7 +635,7 @@ function App() {
             those forms' own sticky header, so it gets a dedicated
             repositioning class there instead of sharing the default
             spot used everywhere else. */}
-        {isAuthenticatedUser &&
+        {!browseOnly && isAuthenticatedUser &&
           !["/", "/thank-you", "/profile"].includes(location.pathname) &&
           !location.pathname.startsWith("/attender") && (
             <button
@@ -704,8 +707,9 @@ function App() {
         */}
         <AnimatePresence mode="wait" initial={false}>
           <Routes location={location} key={location.pathname}>
+            {browseOnly && !browseAllowed(location.pathname) && <Route path="*" element={<Navigate to="/categories" replace />} />}
 
-            <Route path="/" element={<motion.div {...motionProps}><Welcome handleNavigate={handleNavigate} toCamelCase={toCamelCase} setCurrentUser={setCurrentUser} fetchMenu={fetchMenu} /></motion.div>} />
+            <Route path="/" element={browseOnly ? <Navigate to="/categories" replace /> : <motion.div {...motionProps}><Welcome handleNavigate={handleNavigate} toCamelCase={toCamelCase} setCurrentUser={setCurrentUser} fetchMenu={fetchMenu} /></motion.div>} />
 
             <Route path="/attender" element={<motion.div {...motionProps}><AttenderAuth attenderCtl={attenderCtl} onAuthed={handleAttenderAuthed} handleNavigate={handleNavigate} toCamelCase={toCamelCase} /></motion.div>} />
 
@@ -798,7 +802,7 @@ function App() {
 
         {/* Mobile bottom nav — CSS-hidden above 600px width, hidden on
             Welcome per request (every other page shows it). */}
-        {location.pathname !== "/" && !location.pathname.startsWith("/attender") && (
+        {!browseOnly && location.pathname !== "/" && !location.pathname.startsWith("/attender") && (
           <MobileFooterNav
             currentUser={currentUser}
             bag={bag}

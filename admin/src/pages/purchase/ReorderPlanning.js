@@ -7,6 +7,7 @@ import { useVenue } from "../../context/VenueContext";
 import { useToast } from "../../useToast";
 import { Badge, Btn, DataTable, PageHead, SearchBox, Select, Toolbar, errText, money, qty, ExportBtn } from "../pi-shared/InvUi";
 
+import { usePageState } from "../../utils/pageState";
 export default function ReorderPlanning() {
   const { hasModulePermission } = useAuth();
   const { venueId, venueParam } = useVenue();
@@ -57,9 +58,9 @@ export default function ReorderPlanning() {
     { key: "estTotal", label: "Est. value", num: true, render: (r) => money(Number(sel[r.itemId] || 0) * r.estUnitCost) },
   ];
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = usePageState("search", "");
   const [prio, setPrio] = useState("");
-  const [supF, setSupF] = useState("");
+  const [supF, setSupF] = usePageState("supF", "");
   const supOptions = [...new Set(rows.map((r) => r.supplier).filter(Boolean))].sort();
   const shown = rows.filter((r) => (!prio || r.priority === prio) && (!supF || r.supplier === supF) &&
     (!search.trim() || String(r.name || "").toLowerCase().includes(search.trim().toLowerCase())));

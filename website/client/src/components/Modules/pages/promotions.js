@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, MessageCircle, Send, Play } from "lucide-react";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, Photo, pad } from "./parts/kit.js";
+import { mk, mute, Sec, Block, HeroText, heroPad, TryDemo, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, Photo, pad } from "./parts/kit.js";
 import { journeyScenes } from "../ModuleBlocks.js";
 
 export default function PromotionsPage({ m }) {

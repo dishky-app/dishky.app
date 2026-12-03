@@ -103,6 +103,7 @@ const OrderDetails = ({ handleBack, handleHome, skeleton = false }) => {
       });
 
     return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
   const status = order?.status || "pending";

@@ -40,6 +40,9 @@ import { fmtTime, fmtDateTime, fmtDate } from "../../utils/dateUtils";
 import { toTitleCase } from "../../utils/formUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 const SOURCE_OPTIONS = ["User App", "WhatsApp", "Phone", "In Person"];
 
 const SLOT_GROUPS = [
@@ -150,7 +153,7 @@ const DishPicker = ({ menuData, selectedItems, setSelectedItems, guests }) => {
       ...i,
       totalPrice: (i.unitPrice || i.price || 0) * guestCount,
     })));
-  }, [guestCount]);
+  }, [guestCount, setSelectedItems]);
 
   const isSelected = (id) => selectedItems.some(i => i.id === id);
 
@@ -276,12 +279,13 @@ const Catering = ({ adminData, setAdminData, filters, patchFilters, onResetFilte
   };
 
 
-  const data = adminData?.cateringOrders || [];
+  const data = adminData?.cateringOrders || EMPTY_ARR;
 
   useEffect(() => {
     if (showCreate && !menuData) {
       api.get("/categories", { params: venueParam() }).then(res => setMenuData(res.data)).catch(() => setMenuData([]));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showCreate]);
 
   const filteredData = useMemo(() => {
@@ -567,6 +571,7 @@ const Catering = ({ adminData, setAdminData, filters, patchFilters, onResetFilte
 
       <div className="evt-header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

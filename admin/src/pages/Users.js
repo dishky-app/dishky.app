@@ -56,6 +56,7 @@ import { useVenue } from "../context/VenueContext";
 import "./Users.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 /* ── helpers ── */
 
 /** Days since a user's most recent (non-cancelled) order, or null if
@@ -255,6 +256,7 @@ const Users = ({ handleSort, sortConfig, users, setAdminData }) => {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Reveal } from "./parts/kit.js";
 
 const STATUS = [["Free", "#d6d6d6", "#0a0a0a"], ["Seated", "#f5553c", "#ffffff"], ["Ordered", "#f22c0e", "#0a0a0a"], ["Bill", "#e4290c", "#ffffff"]];
 const TABLES = [

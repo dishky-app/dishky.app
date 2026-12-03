@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq } from "./parts/kit.js";
 
 const ITEMS = [["Tomatoes", "#e5482d"], ["Rice", "#d8d8d8"], ["Paneer", "#eaeaea"], ["Oil", "#f33417"], ["Flour", "#ececec"], ["Spices", "#e4290c"]];
 const DISHES = { "Margherita": [30, 0, 0, 5, 25, 0], "Veg biryani": [10, 30, 15, 8, 0, 20], "Paneer tikka": [5, 0, 25, 6, 0, 18] };

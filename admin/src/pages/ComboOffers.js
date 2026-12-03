@@ -24,6 +24,7 @@ import "./ComboOffers.css";
 import PageLoader from "../components/PageLoader";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 /* ─── helpers ─────────────────────────────────────────────── */
 const uid = () => `offer_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
@@ -204,6 +205,7 @@ const ComboOffers = () => {
       if (typeof aVal === "string") return sortConfig.direction === "asc" ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
       return sortConfig.direction === "asc" ? aVal - bVal : bVal - aVal;
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offers, sortConfig]);
 
   const { displayLimit, sentinelRef, containerRef, hasMore, isLoadingMore } =
@@ -521,6 +523,7 @@ const ComboOffers = () => {
       {/* ── header ── */}
       <div className="header">
         <div className="header-title-with-count">
+          <PageBack />
           <h2 className="title">Combo Offers</h2>
           <span className="result-count">{sortedOffers.length} combo(s)</span>
         </div>

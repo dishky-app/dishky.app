@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal } from "./parts/kit.js";
 
 const STAGES = ["Applied", "Interview", "Offer", "Joined"];
 const LEVELS = [["Level 1", "Orientation"], ["Level 2", "Station basics"], ["Level 3", "Service skills"], ["Level 4", "Lead a shift"]];

@@ -30,6 +30,7 @@ import "./IngredientDetails.css";
 import "./Support.css";
 import "./SupportDetails.css";
 import "./ModalCSS.css";
+import { goBack } from "../utils/goBack";
 
 const fileIcon = (name = "") => (/\.(png|jpe?g|webp|gif)$/i.test(name) ? "📷" : /\.pdf$/i.test(name) ? "📄" : "📎");
 
@@ -115,7 +116,7 @@ export function SupportDetail() {
     return (
       <div className="details-container">
         <div className="details-header">
-          <button type="button" className="back-btn" aria-label="Back to Support & Complaints" onClick={() => navigate("/support")} />
+          <button type="button" className="back-btn" aria-label="Back to Support & Complaints" onClick={() => goBack(navigate, "/support")} />
           <h2>Ticket Not Found</h2>
         </div>
       </div>
@@ -159,7 +160,7 @@ export function SupportDetail() {
     <div className="details-container">
       {/* HEADER */}
       <div className="details-header">
-        <button type="button" className="back-btn" aria-label="Back to Support & Complaints" onClick={() => navigate("/support")} />
+        <button type="button" className="back-btn" aria-label="Back to Support & Complaints" onClick={() => goBack(navigate, "/support")} />
         <div>
           <h2>{t.ticketId} — {t.title}</h2>
           <div className="sp-header-meta">

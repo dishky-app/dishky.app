@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
 
 const HL = "linear-gradient(transparent 55%, #f56049 55% 92%, transparent 92%)";
 const TABS = ["All", "Documents", "Notes"];

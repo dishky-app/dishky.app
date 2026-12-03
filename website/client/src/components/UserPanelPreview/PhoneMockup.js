@@ -2,7 +2,6 @@ import Art from "../ui/Art.js";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { QrCode, ShoppingCart, CreditCard, Truck, ChevronLeft, ChevronRight } from "lucide-react";
-import { images } from "../../assets/images/imageUrls.js";
 import useReducedMotion from "../../hooks/useReducedMotion.js";
 
 const screens = [

@@ -27,6 +27,7 @@ import "../ModalCSS.css";
 import "../Todo.css"; // supplies the floating-label (.mat) styles used by page-level forms inside .details-container
 import "./inventory.css";
 
+import PageBack from "../../components/PageBack";
 export const money = (n) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(n) || 0);
 export const qty = (n) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 3 }).format(Number(n) || 0);
@@ -118,6 +119,7 @@ export function PageHead({ title, count, children }) {
   return (
     <div className="header" ref={ref}>
       <div className="header-title-row">
+        <PageBack />
         <div className="header-collapse-col">
           <button type="button" className="header-collapse-btn" onClick={() => setCollapsed((c) => !c)}
             data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title={collapsed ? "Expand filters" : "Collapse filters"} aria-expanded={!collapsed}>
@@ -143,7 +145,14 @@ function Collapsible({ children }) {
 
 /** Filter bar container; put SearchBox / Select / DateInput / Btn inside. */
 export function Toolbar({ children }) {
-  return <Collapsible><div className="filter-bar"><div className="filter-groups">{children}</div></div></Collapsible>;
+  // a <Select aria-label="Filter by status"> gets a "Status" filter-group-label in front of it, like every other filter bar
+  const labelled = React.Children.map(children, (c) => {
+    if (!React.isValidElement(c) || c.type !== Select) return c;
+    const al = c.props["aria-label"];
+    if (!al || c.props.label) return c;
+    return <div className="filter-group"><span className="filter-group-label">{String(al).replace(/^filter by\s+/i, "")}</span>{c}</div>;
+  });
+  return <Collapsible><div className="filter-bar"><div className="filter-groups">{labelled}</div></div></Collapsible>;
 }
 /** Tab switcher drawn with the filter pills used by every other page. tabs = [[key, label], ...] */
 export function Tabs({ tabs, value, onChange, inline = false }) {

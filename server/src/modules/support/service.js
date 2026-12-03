@@ -298,7 +298,6 @@ function summarizeNote(action, i) {
 async function postActionNotify({ before, after, action, r, actor, input }) {
   const t = after;
   const list = [];
-  const label = C.STATUS_LABEL[t.status];
   const tag = `${t.ticketId}`;
   if (r.publicNote) list.push(toReporter(t, "status", `${tag}: ${r.publicNote}`));
   switch (action) {

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title } from "./parts/kit.js";
 
 const PINS = [["Chennai", 76, 30, 82], ["Madurai", 52, 74, 64], ["Coimbatore", 22, 52, 71], ["Trichy", 56, 48, 58], ["Salem", 40, 34, 49]];
 

@@ -42,6 +42,7 @@ import {
 import { toTitleCase } from "../../utils/formUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 // ─── helpers ────────────────────────────────────────────────────────────────
 const generateId = (name) =>
   `evt_${name.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "")}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -791,6 +792,7 @@ const Events = ({ adminData, setAdminData, filters, patchFilters }) => {
       {/* PAGE HEADER */}
       <div className="evt-header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

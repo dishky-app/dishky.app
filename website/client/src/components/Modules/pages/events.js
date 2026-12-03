@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title } from "./parts/kit.js";
 
 const NIGHT = [["Doors", "6:30"], ["Welcome", "7:00"], ["Course one", "7:30"], ["Main", "8:30"], ["Dessert", "9:30"], ["Close", "10:30"]];
 

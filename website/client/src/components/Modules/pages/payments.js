@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Clock } from "lucide-react";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq } from "./parts/kit.js";
 
 const ROWS = [["Table 4", "UPI", "Paid"], ["Table 9", "Cash", "Paid"], ["Takeaway", "Card", "Pending"], ["Table 2", "UPI", "Paid"], ["Table 6", "Cash", "Pending"], ["Table 11", "Card", "Paid"]];
 const METHODS = ["All", "Cash", "UPI", "Card"];

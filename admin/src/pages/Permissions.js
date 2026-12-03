@@ -31,6 +31,7 @@ import "./Common.css";
 import "./Permissions.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 // Tabs shown in the filter bar. A module not listed here still renders
 // correctly; it just falls into "Other" instead of a named tab.
 const MODULE_TABS = [
@@ -224,6 +225,7 @@ const Permissions = () => {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"
@@ -265,6 +267,8 @@ const Permissions = () => {
               value={search}
               onChange={(e) => setSearch(allowTextInput(search, e.target.value, 100, 5))}
             />
+            <div className="filter-group">
+            <span className="filter-group-label">Role</span>
             <CustomDropdown
               value={selectedRole}
               onChange={setSelectedRole}
@@ -272,6 +276,7 @@ const Permissions = () => {
               placeholder="All roles"
               className="perm-role-filter"
             />
+            </div>
             {search && (
               <button className="ae-clear-filter" onClick={() => setSearch("")}>
                 Clear

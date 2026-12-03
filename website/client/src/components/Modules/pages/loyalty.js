@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Crown, Check } from "lucide-react";
 import { useInterval } from "../../ui/kit.js";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title } from "./parts/kit.js";
 
 const GOLD = "#f5573e";
 const TIERS = [["Regular", "Starts at the first visit."], ["Favourite", "Unlocked as visits add up."], ["Insider", "The top level, with the best offers."]];

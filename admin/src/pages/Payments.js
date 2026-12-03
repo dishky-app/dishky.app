@@ -29,6 +29,7 @@ import InfiniteScrollLoader, { InfiniteScrollOverlay } from "../components/Infin
 import "./Payments.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const STATUS_OPTIONS = ["PENDING", "PAID", "FAILED"];
 
 const STATUS_BADGE_CLASS = {
@@ -107,6 +108,18 @@ const Payments = () => {
   const feeTotal = payments.filter(p => p.status === "PAID").reduce((sum, p) => sum + (p.fee || 0) + (p.tax || 0), 0);
   const inr = (v) => `₹${Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
+  const [importing, setImporting] = useState(false);
+  const importFromRazorpay = async () => {
+    setImporting(true);
+    try {
+      const { data } = await api.post("/payments/import", { days: 30 });
+      toast.success(`Synced with Razorpay: ${data.added} new, ${data.updated} updated (last ${data.days} days)`);
+      load();
+    } catch (err) {
+      toast.error((err.response && err.response.data && err.response.data.error) || "Could not sync with Razorpay");
+    } finally { setImporting(false); }
+  };
+
   const handleExport = () => {
     const ok = exportToExcel({
       rows: payments.map((p) => ({
@@ -138,6 +151,7 @@ const Payments = () => {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"
@@ -154,9 +168,10 @@ const Payments = () => {
               <h2 className="title">Payments</h2>
               <span className="result-count">{totalCount} payment(s)</span>
             </div>
-            <p className="pay-subtitle">UPI payments verified via Razorpay</p>
+            <p className="pay-subtitle">All Razorpay payments — UPI QR bills and anything synced from your Razorpay account</p>
           </div>
           <div className="pay-header-actions">
+            <Button3D variant="cancel" onClick={importFromRazorpay} disabled={importing}>{importing ? "Syncing…" : "Sync from Razorpay"}</Button3D>
             <Button3D variant="cancel" onClick={load} disabled={isFiltering}>Refresh</Button3D>
             <Button3D onClick={handleExport}>Export</Button3D>
           </div>
@@ -239,12 +254,14 @@ const Payments = () => {
               <th>Method / Payer</th>
               <th>Status</th>
               <th>Failure cause</th>
+              <th>Error message</th>
+              <th>Fee</th>
               <th className="icon-width">Actions</th>
             </tr>
           </thead>
           <tbody>
             {payments.length === 0 ? (
-              <EmptyRow colSpan={9} message="No payments found" />
+              <EmptyRow colSpan={11} message="No payments found" />
             ) : (
               payments.slice(0, displayLimit).map((p) => (
                 <tr key={p.id}>
@@ -271,6 +288,8 @@ const Payments = () => {
                       </>
                     ) : "—"}
                   </td>
+                  <td className="pay-cause">{p.status === "FAILED" ? (p.errorDescription || p.closeReason || "—") : "—"}</td>
+                  <td>{p.fee != null ? inr((p.fee || 0) + (p.tax || 0)) : "—"}</td>
                   <td className="icon-width">
                     <Button3D variant="cancel" onClick={() => navigate(`/payments/${p.id}`, { state: { payment: p } })}>
                       View
@@ -279,7 +298,7 @@ const Payments = () => {
                 </tr>
               ))
             )}
-            <InfiniteScrollLoader sentinelRef={sentinelRef} hasMore={hasMore} colSpan={9} />
+            <InfiniteScrollLoader sentinelRef={sentinelRef} hasMore={hasMore} colSpan={11} />
           </tbody>
         </table>
         <InfiniteScrollOverlay isLoading={isLoadingMore || isFiltering} label={isFiltering ? "Updating…" : undefined} />

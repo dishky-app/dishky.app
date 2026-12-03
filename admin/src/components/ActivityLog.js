@@ -32,7 +32,7 @@
  * }
  */
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 
 
 import { DateRangeGroup, PillGroup } from "./FilterBar";
@@ -47,6 +47,7 @@ import CollapseSection from "../components/CollapseSection";
 import { allowTextInput } from "../App";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "./PageBack";
 /* Period presets: [key, label]. "all" resolves to a wide-open range
    (rather than empty strings) because this page's filter uses
    d >= fromDate && d <= toDate directly. */
@@ -116,6 +117,7 @@ const ActivityLog = ({ title, items = [], exportFilePrefix }) => {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

@@ -9,7 +9,7 @@ import Preloader from "./components/Preloader/Preloader.js";
 import useScrollAnimation from "./hooks/useScrollAnimation.js";
 import { pageTransition } from "./animations/transitions.js";
 import { ScrollTrigger } from "./animations/gsapSetup.js";
-import { glideToTop, scrollToHashOrTop, refreshTriggersSoon } from "./utils/scroll.js";
+import { scrollToHashOrTop, refreshTriggersSoon } from "./utils/scroll.js";
 
 import Home from "./pages/Home.js";
 import UserPanel from "./pages/UserPanel.js";

@@ -29,7 +29,7 @@ test("calc: three-way match flags quantity, price, tax and missing receipts", ()
   assert.ok(F.threeWayMatch({ invoice: mk(base, { statedTotalPaise: 5000 }), po }).flags.includes("stated_total_mismatch"));
 });
 
-let app, O, chef, venueId, sup, flour, loc, po, inv1, grnId;
+let app, O, chef, venueId, sup, flour, loc, po, inv1;
 test.before(async () => { app = await boot(); });
 test.after(async () => { await app.close(); });
 const pv = () => `?venueId=${venueId}`;
@@ -59,7 +59,6 @@ test("setup: PO of 100 kg, 60 kg received", async () => {
   po = p.data;
   await O.post(`/purchase/orders/${po.id}/submit`, {}); await O.post(`/purchase/orders/${po.id}/approve`, {}); await O.post(`/purchase/orders/${po.id}/send`, { via: "email" });
   const g = await O.post("/receiving/grns", { poId: po.id, locationId: loc.id, lines: [{ itemId: flour.id, delivered: 60, unit: "kg" }] });
-  grnId = g.data.id;
   assert.equal((await O.post(`/receiving/grns/${g.data.id}/post`, {})).status, 201);
 });
 

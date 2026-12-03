@@ -34,7 +34,7 @@ const useInfiniteScroll = (total, pageSize = 30, root = null) => {
   const reset = useCallback(() => {
     setDisplayLimit(pageSize);
     setIsLoadingMore(false);
-  }, [pageSize]);
+  }, [pageSize, setDisplayLimit]);
 
   // Reset when the total dataset changes (e.g. filter applied)
   // (Skipped for the first value after mounting, and for the initial 0 → N data load, so a restored limit is kept.)
@@ -44,7 +44,7 @@ const useInfiniteScroll = (total, pageSize = 30, root = null) => {
     if (prev === null || prev === 0) return;
     setDisplayLimit(pageSize);
     setIsLoadingMore(false);
-  }, [total, pageSize]);
+  }, [total, pageSize, setDisplayLimit]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;

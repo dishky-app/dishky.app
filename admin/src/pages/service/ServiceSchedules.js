@@ -30,6 +30,9 @@ import "./ServiceSchedules.css";
 
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 const fmt = (d) => {
   const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
@@ -104,7 +107,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
     );
   };
 
-  const list = adminData.serviceSchedules || [];
+  const list = adminData.serviceSchedules || EMPTY_ARR;
 
   const filteredList = useMemo(() => {
     const base = list.filter(item => {
@@ -184,6 +187,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
     }));
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { moveExpiredSchedules(); }, []);
   useEffect(() => { const close = () => setOpenDropdown(null); window.addEventListener("click", close); return () => window.removeEventListener("click", close); }, []);
 
@@ -227,6 +231,7 @@ export default function ServiceSchedules({ adminData, setAdminData }) {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

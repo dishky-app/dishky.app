@@ -1,0 +1,160 @@
+/* ═══════════════════════════════════════════════════════════════
+   Responsive.css — admin panel responsiveness layer
+   Imported LAST in App.js so it can refine every page stylesheet.
+   Breakpoints:  ≤1100 tablet-landscape · ≤900 tablet · ≤768 phone-landscape
+                 / small tablet (sidebar becomes a drawer) · ≤576 phone · ≤380 small phone
+═══════════════════════════════════════════════════════════════ */
+
+/* ── App shell ─────────────────────────────────────────────── */
+.app { height: 100vh; height: 100dvh; }
+.sidebar { height: 100vh; height: 100dvh; }
+
+.topbar-menu-btn {
+  display: none;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.topbar-menu-btn span { display: block; width: 18px; height: 2px; border-radius: 2px; background: #111827; }
+.topbar-menu-btn:active { background: #f3f4f6; }
+
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 768px) {
+  .topbar-menu-btn { display: inline-flex; }
+
+  /* sidebar → off-canvas drawer */
+  .sidebar.sidebar--drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1300;
+    max-width: 86vw;
+    transform: translateX(-104%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    box-shadow: none;
+  }
+  .sidebar.sidebar--drawer.is-drawer-open {
+    transform: translateX(0);
+    box-shadow: 0 0 48px rgba(15, 23, 42, 0.35);
+  }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1290;
+    background: rgba(15, 23, 42, 0.45);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+
+  .app-main.mobile { width: 100%; }
+  .page { padding: 14px 12px; }
+}
+
+@media (max-width: 480px) {
+  .page { padding: 12px 10px; }
+}
+
+/* ── Shared primitives on tablets / phones ────────────────────
+   Selectors are prefixed with .app so they win over page stylesheets
+   that are lazy-loaded after this file. */
+@media (max-width: 768px) {
+  /* the page body scrolls, so a list never gets squeezed into the few pixels left under a tall header + filter card */
+  .app .inner-page { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .app .table-wrapper,
+  .app .data-table-wrapper,
+  .app .orders-table-wrapper,
+  .app .kgroom-table-wrapper,
+  .app .att-scroll-wrap,
+  .app .att-table-wrap,
+  .app .card-grid-wrapper,
+  .app .career-grid-wrapper,
+  .app .table-mgmt-grid-wrapper { min-height: min(420px, 62dvh); flex-shrink: 0; }
+  .app .table-wrapper { border-radius: 14px; padding: 0 6px; }
+
+  /* page header: title block on top, actions below in a wrapping row */
+  .app .header { gap: 10px; margin-bottom: 12px; }
+  .app .header-title-row { min-width: 0; flex-wrap: wrap; align-items: center; }
+  .app .header-title-col { min-width: 0; flex: 1 1 150px; }
+  .app .header-title-with-count { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; }
+  .app .header-title-with-count .title { margin: 0; }
+  .app .header-btn-container { flex-direction: row; }
+  .app .pay-header-actions { margin-left: 0; flex: 1 0 100%; flex-wrap: wrap; }
+  .app .pay-subtitle { max-width: 100%; }
+  .app .header-btn-container { flex-wrap: wrap; gap: 8px; max-width: 100%; }
+  .app .title { font-size: 20px; }
+
+  /* filter card */
+  .app .filter-bar { padding: 10px; }
+  .app .filter-bar .filter-groups { flex-direction: column; align-items: stretch; gap: 10px; }
+  .app .filter-bar .filter-group { width: 100%; }
+  .app .filter-bar .mat-select,
+  .app .filter-bar .dishes-dropdown-wrapper { max-width: none; width: 100%; }
+  .app .filter-bar .search-input,
+  .app .filter-bar input[type="search"],
+  .app .filter-bar input[type="text"] { width: 100%; max-width: none; }
+
+  /* time / date pickers inside filter groups: full width like the other fields */
+  .app .filter-bar .orders-div-group { flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
+  .app .filter-bar .ctp-wrap,
+  .app .filter-bar .cdp-wrap { display: block; width: 100%; min-width: 0; max-width: none; }
+  .app .filter-bar .ctp-trigger-main { display: flex; width: 100%; }
+
+  /* forms */
+  .app .horizontal-form-group { flex-direction: column; align-items: stretch; gap: 8px; }
+  .app .horizontal-form-group > * { width: 100%; max-width: none; }
+
+  /* details pages */
+  .app .details-container { padding: 14px; border-radius: 12px; }
+  .app .details-header { flex-wrap: wrap; gap: 10px; }
+  .app .details-header h2 { font-size: 18px; }
+  .app .details-footer { flex-wrap: wrap; gap: 8px; }
+
+  /* text fields ≥16px so iOS does not zoom the page on focus */
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  .app select,
+  .app textarea { font-size: max(16px, 1em); }
+
+  /* comfortable touch targets */
+  .app .filter-pill { min-height: 34px; }
+}
+
+@media (max-width: 480px) {
+  .app .table-wrapper table th,
+  .app .table-wrapper table td { padding-left: 10px; padding-right: 10px; }
+}
+
+/* ── Modals (rendered through overlays, so selectors are not scoped to .app) ── */
+@media (max-width: 768px) {
+  html body .admin-modal {
+    min-height: auto;
+    height: auto;
+    max-height: calc(100dvh - 20px);
+  }
+  html body .admin-modal .admin-modal-body { max-height: none; }
+  html body .ingredient-modal,
+  html body .event-modal,
+  html body .qr-modal { max-width: calc(100vw - 16px); max-height: calc(100dvh - 20px); }
+  /* step tabs (Add Staff, events…) stay on one row instead of eating three rows of the modal */
+  html body .ecard { flex-wrap: nowrap; gap: 4px; padding: 5px; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+  html body .ecard .ebutton { min-width: 0; flex: 1 1 0; padding: 6px 4px; gap: 4px; justify-content: center; }
+  html body .ecard .eevt-step-num { width: 22px; height: 22px; min-width: 22px; font-size: 11px; }
+  html body .ecard .eevt-step-label { font-size: 10.5px; line-height: 1.15; text-align: left; }
+}

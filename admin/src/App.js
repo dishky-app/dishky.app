@@ -3,10 +3,11 @@
  * Root router, global state, socket listener
  */
 
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, lazy } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import SsoLanding from "./pages/SsoLanding";
 import PlanBanner from "./components/PlanBanner";
+import OrderFloat from "./components/OrderFloat";
 import KeepAliveRoutes from "./components/KeepAliveRoutes";
 
 import api from "./api";
@@ -38,6 +39,7 @@ import "./App.css"; //admin panel
 
 import ThemeSettings from "./ThemeSettings";
 import PageLoader from "./components/PageLoader";
+import "./Responsive.css"; // keep last: refines every page stylesheet at small widths
 
 
 // Route pages are code-split: each page downloads the first time it is opened instead of everything
@@ -91,7 +93,6 @@ const WebsiteBuilder = lazy(() => import("./pages/cms/WebsiteBuilder"));
 const EmailTemplates = lazy(() => import("./pages/cms/EmailTemplates"));
 const WebsiteEditor = lazy(() => import("./pages/cms/WebsiteEditor"));
 const EmailEditor = lazy(() => import("./pages/cms/EmailEditor"));
-const TemplateDetails = lazy(() => import("./pages/cms/TemplateDetails"));
 const Memos = lazy(() => import("./pages/Memos"));
 const TrialDishes = lazy(() => import("./pages/TrialDishes"));
 const TrialDishDetails = lazy(() => import("./pages/TrialDishDetails"));
@@ -178,6 +179,16 @@ function App() {
   const [isAppLoading, setIsAppLoading] = useState(false);
   const [connectionError, setConnectionError] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // phones / small tablets: the sidebar becomes an off-canvas drawer opened from the top bar
+  const MOBILE_NAV_MAX = 768;
+  const [isMobileNav, setIsMobileNav] = useState(() => typeof window !== "undefined" && window.innerWidth <= MOBILE_NAV_MAX);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useEffect(() => {
+    const onResize = () => setIsMobileNav(window.innerWidth <= MOBILE_NAV_MAX);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  useEffect(() => { if (!isMobileNav) setMobileNavOpen(false); }, [isMobileNav]);
   const [sortConfig, setSortConfig] = useState({
     key: "id",
     direction: "desc"
@@ -421,6 +432,7 @@ function App() {
       fetchAllData();
     }, 3000);
     return () => clearTimeout(retryTimer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, connectionError]);
 
   /* ---------------- Login reminder toasts ----------------
@@ -472,7 +484,7 @@ function App() {
     }).catch((err) => {
       console.error("Failed to check document reminders:", err);
     });
-  }, [isAuthenticated, isSuperAdminUser]);
+  }, [isAuthenticated, isSuperAdminUser, toast]);
 
   /* ---------------- SOCKET: join the authenticated "staff" room ----------------
      The server only sends full data-change payloads to sockets that prove an
@@ -679,7 +691,8 @@ function App() {
       socket.off("data-change", handleDataChange);
       socket.off("new-booking", handleNewBooking);
     };
-  }, [isAuthenticated]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, toast]);
 
   /* ---------------- INGREDIENT CRUD ---------------- */
   const addIngredient = async (ingredient) => {
@@ -789,16 +802,28 @@ function App() {
       <Sidebar
         isOpen={isSidebarOpen}
         setIsOpen={setIsSidebarOpen}
+        mobile={isMobileNav}
+        mobileOpen={mobileNavOpen}
+        onMobileClose={() => setMobileNavOpen(false)}
       />
+      {isMobileNav && (
+        <div
+          className={`sidebar-backdrop${mobileNavOpen ? " show" : ""}`}
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-      <div className={`app-main ${isSidebarOpen ? "expanded" : "collapsed"}`}>
+      <div className={`app-main ${isMobileNav ? "mobile" : isSidebarOpen ? "expanded" : "collapsed"}`}>
         <Topbar
+          onMenu={isMobileNav ? () => setMobileNavOpen(true) : null}
           admin={admin}
           adminData={adminData}
           setAdminData={setAdminData}
         />
 
         <PlanBanner />
+        <OrderFloat orders={adminData.orders} />
 
         <div className="page">
           {isAppLoading && (
@@ -1190,10 +1215,11 @@ function App() {
 
             <Route path="/website" element={<WebsiteBuilder />} />
             <Route path="/email-templates" element={<EmailTemplates />} />
-            <Route path="/website/editor" element={<WebsiteEditor />} />
-            <Route path="/email-templates/:id" element={<TemplateDetails kind="email" />} />
+            <Route path="/website/editor/:cid" element={<WebsiteEditor />} />
+            <Route path="/website/editor" element={<Navigate to="/website" replace />} />
+            <Route path="/email-templates/:id" element={<EmailTemplates />} />
             <Route path="/email-templates/:id/edit" element={<EmailEditor />} />
-            <Route path="/website/templates/:id" element={<TemplateDetails kind="website" />} />
+            <Route path="/website/templates/:id" element={<WebsiteBuilder />} />
             <Route path="/documents" element={<Documents sortConfig={sortConfig} handleSort={handleSort} />} />
             <Route path="/documents/:docId" element={<DocumentDetails />} />
             <Route path="/memos" element={<Memos adminData={adminData} sortConfig={sortConfig} handleSort={handleSort} />} />

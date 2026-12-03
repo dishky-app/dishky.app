@@ -26,6 +26,7 @@ import "./TableManagement.css";
 import "../ModalCSS.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const TableManagement = ({ adminData, setAdminData }) => {
   // ── Hooks
 
@@ -201,6 +202,7 @@ const TableManagement = ({ adminData, setAdminData }) => {
       <div className="header">
         <div className="filter-group">
           <div className="header-title-row">
+            <PageBack />
             <div className="header-collapse-col">
               <button
                 type="button"

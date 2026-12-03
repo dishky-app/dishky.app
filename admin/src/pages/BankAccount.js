@@ -24,6 +24,7 @@ import "./BankAccount.css";
 import "./ModalCSS.css";
 import { toTitleCase } from "../utils/formUtils";
 
+import PageBack from "../components/PageBack";
 const EMPTY_FORM = {
   accountHolderName: "",
   accountNumber: "",
@@ -150,6 +151,7 @@ const BankAccount = () => {
     <div className="inner-page ba-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-title-col">
             <div className="header-title-with-count">
               <h2 className="title">Bank Accounts</h2>

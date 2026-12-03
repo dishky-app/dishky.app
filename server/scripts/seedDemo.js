@@ -46,7 +46,6 @@ const id = (p) => `${p}_${crypto.randomBytes(5).toString("hex")}`;
 const nowLocal = () => new Date(Date.now() + OFFSET * 60000);
 const dateStr = (dayOffset = 0) => new Date(nowLocal().getTime() + dayOffset * 864e5).toISOString().slice(0, 10);
 const timeIn = (minutes) => { const d = new Date(nowLocal().getTime() + minutes * 60000); return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
-const fixed = (h, m = 0) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 
 const NAMES = ["Aarav Mehta", "Diya Nair", "Rohan Iyer", "Meera Kapoor", "Kabir Singh", "Ananya Rao", "Vikram Shah", "Isha Verma", "Arjun Pillai", "Sneha Reddy", "Farhan Qureshi", "Priya Menon"];
 const phone = (i) => `+91 98${String(40000000 + i * 137919).slice(0, 8)}`;

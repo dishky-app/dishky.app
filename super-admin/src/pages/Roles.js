@@ -19,7 +19,7 @@ export default function Roles() {
   const [cfg, setCfg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [, setSaved] = useState(false);
 
   const apply = (r) => { setData(r); setPerms(JSON.parse(JSON.stringify(r.rolePermissions))); setCfg(JSON.parse(JSON.stringify(r.config))); };
   useEffect(() => { api.staffRoles().then(apply).catch((e) => setError(e.message)); }, []);

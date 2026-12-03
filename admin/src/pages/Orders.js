@@ -38,6 +38,9 @@ import "./Orders.css";
 import "./ModalCSS.css";
 import "../Common.css";
 
+import PageBack from "../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 const SEVEN_MIN = 7 * 60 * 1000;
 const ONE_MIN = 60 * 1000;
 const DATE_STORAGE_KEY = "orders_date_filter";
@@ -1130,7 +1133,7 @@ const Orders = ({ adminData, setAdminData }) => {
   }, []);
   const { toast } = useToast();
   const navigate = useNavigate();
-  const orders = adminData.orders || [];
+  const orders = adminData.orders || EMPTY_ARR;
   const [activeOrderIds, setActiveOrderIds] = useState([]);
   const [pickupConfirm, setPickupConfirm] = useState(null);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -1182,6 +1185,7 @@ const Orders = ({ adminData, setAdminData }) => {
     else if (preset === "week") { const r = getWeekRange(); setFromDate(r.from); setToDate(r.to); }
     else if (preset === "month") { const r = getMonthRange(); setFromDate(r.from); setToDate(r.to); }
     else if (preset === "lastMonth") { const r = getLastMonthRange(); setFromDate(r.from); setToDate(r.to); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todayISO]);
 
   const toggleOrder = useCallback((orderId) => {
@@ -1292,20 +1296,24 @@ const Orders = ({ adminData, setAdminData }) => {
   ];
   const tableWrapperRef = useRef(null);
 
+  // Jump-to-row (from the top bar / the live-orders sheet): the filters in location.state are applied a render later, so
+  // keep trying after every render until the row exists (give up after 5 s), then scroll to it and blink it.
+  const pendingScroll = useRef(null);
   useEffect(() => {
     const id = location.state?.scrollToOrderId;
-    if (!id) return;
-
-    const el = orderRefs.current[id];
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("blink");
-
-      setTimeout(() => {
-        el.classList.remove("blink");
-      }, 900);
-    }
+    if (id) pendingScroll.current = { id, until: Date.now() + 5000 };
   }, [location.state]);
+  useEffect(() => {
+    const p = pendingScroll.current;
+    if (!p) return;
+    if (Date.now() > p.until) { pendingScroll.current = null; return; }
+    const el = orderRefs.current[p.id];
+    if (!el) return;
+    pendingScroll.current = null;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("blink");
+    setTimeout(() => { el.classList.remove("blink"); }, 1800);
+  });
 
   // Creates a UPI QR payment record for this bill and returns the
   // upi://pay deep-link to encode as the printed-receipt QR (the
@@ -1503,7 +1511,8 @@ const Orders = ({ adminData, setAdminData }) => {
       ...prev,
       orders: normalized
     }));
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setAdminData]);
 
   useEffect(() => {
 
@@ -1576,7 +1585,8 @@ const Orders = ({ adminData, setAdminData }) => {
 
     return () => clearInterval(interval);
 
-  }, [isOrdersPage]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOrdersPage, setAdminData]);
 
   useEffect(() => {
     localStorage.setItem(
@@ -1590,6 +1600,7 @@ const Orders = ({ adminData, setAdminData }) => {
 
     const { mode, status, fromDate: fd, toDate: td } = location.state;
 
+    if (location.state.resetFilters) { setFromTime(""); setToTime(""); setOrderSearch(""); }   // jump-to-row: nothing may hide the target
     if (mode) setModeFilter(mode);
     if (status) setStatusFilter(status);
     if (fd) setFromDate(fd);
@@ -1998,6 +2009,7 @@ const Orders = ({ adminData, setAdminData }) => {
       default:
         break;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [closeOptionsMenu, resetBillOverlaysForOpen, editBillPopup, previewBillPopup, paymentStatusModal, discountPopup, cancelOrderPopup]);
 
   // No loading check here: App.js already gates the entire route tree
@@ -2134,6 +2146,7 @@ const Orders = ({ adminData, setAdminData }) => {
       <div className="orders-header">
         <div className="orders-header-div">
           <div className="header-title-row">
+            <PageBack />
             <div className="header-collapse-col">
               <button
                 type="button"
@@ -2175,6 +2188,7 @@ const Orders = ({ adminData, setAdminData }) => {
               </div>
 
               <div className="filter-group">
+                <span className="filter-group-label">Period</span>
                 <button
                   type="button"
                   className={`filter-pill${datePreset === "today" ? " active" : ""}`}
@@ -2206,6 +2220,7 @@ const Orders = ({ adminData, setAdminData }) => {
               </div>
 
               <div className="filter-group">
+                <span className="filter-group-label">Date</span>
                 <div className="orders-div-group">
                   <CustomDatePicker
                     label="From"
@@ -2223,6 +2238,8 @@ const Orders = ({ adminData, setAdminData }) => {
                 </div>
               </div>
               
+              <div className="filter-group">
+              <span className="filter-group-label">Time</span>
               <TimeRangeGroup
                 from={fromTime}
                 to={toTime}
@@ -2235,8 +2252,11 @@ const Orders = ({ adminData, setAdminData }) => {
                 pickerFromLabel="From"
                 pickerToLabel="To"
               />
+              </div>
 
-              <div className="orders-div-group">
+              <div className="filter-group">
+                <span className="filter-group-label">Mode</span>
+                <div className="orders-div-group">
                 <CustomDropdown
                   value={modeFilter}
                   onChange={(val) => setModeFilter(val || "all")}
@@ -2247,7 +2267,12 @@ const Orders = ({ adminData, setAdminData }) => {
                   ]}
                   placeholder={null}
                 />
+                </div>
+              </div>
 
+              <div className="filter-group">
+                <span className="filter-group-label">Status</span>
+                <div className="orders-div-group">
                 <CustomDropdown
                   value={statusFilter}
                   onChange={(val) => setStatusFilter(val || "all")}
@@ -2261,6 +2286,7 @@ const Orders = ({ adminData, setAdminData }) => {
                   ]}
                   placeholder={null}
                 />
+                </div>
               </div>
             </div>
           </div>

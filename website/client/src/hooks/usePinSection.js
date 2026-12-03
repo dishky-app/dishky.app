@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "../animations/gsapSetup.js";
+import { gsap } from "../animations/gsapSetup.js";
 import useReducedMotion from "./useReducedMotion.js";
 
 /**

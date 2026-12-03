@@ -11,7 +11,7 @@
     z-index: 99999;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0; /* spacing lives in .bs-toast-wrap so it can collapse smoothly */
     pointer-events: none;
     max-width: 360px;
     width: calc(100vw - 32px);
@@ -43,7 +43,28 @@
 }
 
 .bs-toast-exit {
-    animation: bs-slide-out 0.28s ease-in both;
+    animation: bs-slide-out 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* Wrapper: slide out first, THEN collapse its height so the toasts below glide up instead of jumping */
+.bs-toast-wrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    padding-bottom: 8px;
+    clip-path: inset(-300px -300px 0 -300px); /* clips only the bottom edge while collapsing */
+    animation: bs-expand 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.bs-toast-clip { min-height: 0; }
+.bs-toast-wrap.is-exiting {
+    animation: bs-collapse 0.28s cubic-bezier(0.4, 0, 0.2, 1) 0.22s both;
+}
+@keyframes bs-expand {
+    from { grid-template-rows: 0fr; padding-bottom: 0; }
+    to { grid-template-rows: 1fr; padding-bottom: 8px; }
+}
+@keyframes bs-collapse {
+    from { grid-template-rows: 1fr; padding-bottom: 8px; }
+    to { grid-template-rows: 0fr; padding-bottom: 0; }
 }
 
 @keyframes bs-slide-in {
@@ -62,15 +83,11 @@
     from {
         opacity: 1;
         transform: translateX(0);
-        max-height: 80px;
-        margin-bottom: 0;
     }
 
     to {
         opacity: 0;
         transform: translateX(110%);
-        max-height: 0;
-        margin-bottom: -8px;
     }
 }
 
@@ -118,7 +135,7 @@
     align-self: flex-start;
     margin-top: 8px;
     margin-right: 8px;
-    border-radius: 6px;
+    border-radius: 4px;
     transition: color 0.15s, background 0.15s;
     flex-shrink: 0;
 }
@@ -282,3 +299,5 @@
 .bs-toast-info .bs-toast-close:hover { color: #fff; background: rgba(255, 255, 255, 0.18); }
 .bs-toast-warning .bs-toast-close { color: rgba(31, 21, 0, 0.7); }
 .bs-toast-warning .bs-toast-close:hover { color: #1f1500; background: rgba(0, 0, 0, 0.08); }
+
+@media (prefers-reduced-motion: reduce) { .bs-toast-wrap, .bs-toast, .bs-toast-wrap.is-exiting { animation-duration: 0.01s !important; animation-delay: 0s !important; } }

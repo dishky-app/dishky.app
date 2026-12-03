@@ -18,7 +18,7 @@ const TABLES = ["T1 · 2 seats", "T2 · 2 seats", "T3 · 4 seats", "T4 · 4 seat
 export function ReservationsDemo() {
   const days = ["Fri", "Sat", "Sun"];
   const [day, setDay] = useState(0);
-  const [taken, setTaken] = useState({ "0-T1 · 2 seats-19:00": 1, "0-T3 · 4 seats-20:00": 1, "1-T4 · 4 seats-19:30": 1 });
+  const [taken] = useState({ "0-T1 · 2 seats-19:00": 1, "0-T3 · 4 seats-20:00": 1, "1-T4 · 4 seats-19:30": 1 });
   const [mine, setMine] = useState([]);
   const toggle = (k) => {
     if (taken[k]) return;

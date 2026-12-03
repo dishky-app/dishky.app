@@ -14,6 +14,8 @@ import VegBadge from "./shared/VegBadge";
 import BestSellerBadge from "./shared/BestSellerBadge";
 import { getBestSellerId } from "./shared/bestSellerUtils";
 
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
+
 /* ─── Grid container: staggers children on mount/key change ── */
 const gridVariants = {
   hidden: {},
@@ -59,7 +61,7 @@ const FoodGridList = ({ foodData, addToBag, handleBack, handleHome, currentUser,
     return cat;
   })();
 
-  const dishes = category?.dishes || [];
+  const dishes = category?.dishes || EMPTY_ARR;
 
   const bestSellerId = useMemo(
     () => getBestSellerId(dishes, foodData?.orders),

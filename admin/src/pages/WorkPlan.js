@@ -24,6 +24,8 @@ import { fmtDate as fmtDateNumeric, fmtTime } from "../utils/dateUtils";
 import "./WorkPlan.css";
 import closeIcon from "../icon/close-icon.png";
 
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
+
 const EMPTY_FORM = { title: "", notes: "", type: "meeting", date: "", time: "", location: "" };
 
 const TYPE_LABELS = { meeting: "Meeting", task: "Task" };
@@ -38,7 +40,7 @@ function fmtDate(dateStr) {
 
 export default function WorkPlan({ adminData, setAdminData }) {
   const { toast } = useToast();
-  const items = adminData?.workPlan || [];
+  const items = adminData?.workPlan || EMPTY_ARR;
 
   const [, setShowModal] = useState(false);
   const workPlanModal = useAnimatedModal("workPlan-addEdit");

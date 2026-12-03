@@ -9,6 +9,8 @@ import { PieChart, Pie, Cell, Sector, ResponsiveContainer, BarChart, Bar, XAxis,
 import { ChartExpand, ExpandBtn, NoData, Pill, ChartLoader, useFocus, useLoadGrace } from "./DashboardExpand";
 import { ChartTip, TipBox } from "./DashboardInsights";
 
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
+
 /* ── Palette ── */
 const STATUS_COLORS = {
   scheduled: "#2563eb",
@@ -91,7 +93,7 @@ function SchedulePieCard({ title, icon, data, total, route, navigate, onExpand, 
       </p>
 
       {/* Pie */}
-      {loading ? <div style={{ height: 170 }}><ChartLoader /></div> : <ResponsiveContainer width="100%" height={170}>
+      {loading ? <div style={{ height: 170 }}><ChartLoader /></div> : <ResponsiveContainer debounce={200} width="100%" height={170}>
         <PieChart>
           <Pie
             data={data}
@@ -198,7 +200,7 @@ export default function ScheduleSection({ adminData, navigate, onExpand }) {
 export function ScheduleExpand({ kind, adminData }) {
   const isKitchen = kind === "kitchen";
   const [focus, setFocus] = useFocus();
-  const list = (isKitchen ? adminData?.kitchenSchedules : adminData?.serviceSchedules) || [];
+  const list = (isKitchen ? adminData?.kitchenSchedules : adminData?.serviceSchedules) || EMPTY_ARR;
   const data = useMemo(() => buildPieData(list), [list]);
   const total = list.length;
   const count = (s) => list.filter((x) => (x.status || "pending").toLowerCase() === s).length;
@@ -230,7 +232,7 @@ export function ScheduleExpand({ kind, adminData }) {
           <div className="dx-expand-pane"><h6>By status</h6><div className="dx-expand-pane-fill">
             <div className="dx-expand-donut">
               <div className="dx-expand-donut-chart">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer debounce={200} width="100%" height="100%">
                   <PieChart>
                     <Pie data={data} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="94%" paddingAngle={data.length > 1 ? 2 : 0} stroke="none" isAnimationActive animationDuration={700} style={{ cursor: "pointer" }} onClick={(d) => { const x = d && d.payload ? d.payload : d; if (x && x.rawStatus != null) setFocus({ id: x.rawStatus, label: x.name, src: "status" }); }}>
                       {data.map((d, i) => <Cell key={i} fill={d.color} fillOpacity={dim("status", d.rawStatus) ? 0.25 : 1} />)}
@@ -247,7 +249,7 @@ export function ScheduleExpand({ kind, adminData }) {
             </div>
           </div></div>
           <div className="dx-expand-pane"><h6>Tasks by department</h6><div className="dx-expand-pane-fill">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer debounce={200} width="100%" height="100%">
               <BarChart data={byDept} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#eef0f3" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#6b7280" }} interval={0} />

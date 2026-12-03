@@ -40,13 +40,29 @@ Hit.collection.createIndex({ siteId: 1, day: 1 }, { unique: true }).catch(() => 
 const Design = model("CmsEmailDesign", new mongoose.Schema({
   id: { type: String, unique: true, default: () => rid("my") }, restaurantId: { type: String, required: true, index: true },
   baseId: { type: String, required: true }, name: { type: String, required: true }, content: mongoose.Schema.Types.Mixed,
+  live: { type: Boolean, default: false }, liveAt: { type: Date, default: null }, // live = the owner put this e-mail design to use; otherwise it is a "recent"
 }, opts), "cmsEmailDesigns");
 
 const Send = model("CmsEmailSend", new mongoose.Schema({
   id: { type: String, unique: true, default: () => rid("snd") }, restaurantId: { type: String, required: true, index: true }, templateId: String, templateName: String, subject: String,
-  status: { type: String, enum: ["sending", "done", "failed"], default: "sending" }, total: { type: Number, default: 0 }, sent: { type: Number, default: 0 }, failed: { type: Number, default: 0 },
-  audience: String, note: { type: String, default: "" }, by: String,
+  status: { type: String, enum: ["scheduled", "sending", "done", "failed", "cancelled"], default: "sending" }, total: { type: Number, default: 0 }, sent: { type: Number, default: 0 }, failed: { type: Number, default: 0 },
+  audience: String, note: { type: String, default: "" }, by: String, trigger: { type: String, default: "" },
+  scheduledFor: Date, payload: mongoose.Schema.Types.Mixed, base: { type: String, default: "" },
+  uniqueOpens: { type: Number, default: 0 }, uniqueClicks: { type: Number, default: 0 },
+  recipients: [new mongoose.Schema({ i: Number, name: String, email: String, status: { type: String, default: "pending" }, opens: { type: Number, default: 0 }, clicks: { type: Number, default: 0 }, sentAt: Date, openedAt: Date, clickedAt: Date }, { _id: false })],
 }, opts), "cmsEmailSends");
+
+const EmailVersion = model("CmsEmailVersion", new mongoose.Schema({
+  id: { type: String, unique: true, default: () => rid("ev") }, restaurantId: { type: String, required: true, index: true }, templateId: { type: String, index: true },
+  content: mongoose.Schema.Types.Mixed, label: { type: String, default: "" },
+}, opts), "cmsEmailVersions");
+
+const Auto = model("CmsEmailAuto", new mongoose.Schema({
+  restaurantId: { type: String, required: true }, key: { type: String, required: true }, enabled: { type: Boolean, default: false }, templateId: { type: String, default: "" }, base: { type: String, default: "" }, lastRun: { type: String, default: "" },
+}, opts), "cmsEmailAutos");
+Auto.collection.createIndex({ restaurantId: 1, key: 1 }, { unique: true }).catch(() => {});
+const AutoLog = model("CmsEmailAutoLog", new mongoose.Schema({ restaurantId: String, key: String, email: String, period: String }, opts), "cmsEmailAutoLogs");
+AutoLog.collection.createIndex({ restaurantId: 1, key: 1, email: 1, period: 1 }, { unique: true }).catch(() => {});
 
 const OptOut = model("CmsEmailOptOut", new mongoose.Schema({ restaurantId: { type: String, required: true }, email: { type: String, required: true } }, opts), "cmsEmailOptOuts");
 OptOut.collection.createIndex({ restaurantId: 1, email: 1 }, { unique: true }).catch(() => {});
@@ -61,8 +77,12 @@ function limited(key, max, windowMs) {
   return false;
 }
 const ipOf = (req) => String(req.ip || (req.socket && req.socket.remoteAddress) || "x");
-const today = () => new Date().toISOString().slice(0, 10);
+/** calendar day in the restaurant's timezone (India by default) so "today" rolls over at local midnight */
+const dayOf = (date = new Date()) => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: process.env.CMS_TZ || "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date); } catch { return date.toISOString().slice(0, 10); } };
+const today = () => dayOf();
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, n);
+const oneLine = (v, n) => clip(v, n).replace(/[\r\n\t]+/g, " ");
+const escH = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /* ─────────────────────────────────────────────────────────────
@@ -98,20 +118,40 @@ const privateIp = (ip) => {
   const p = ip.split(".").map(Number);
   return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127);
 };
+async function hostIsPublic(hostname) {
+  const addrs = await dns.lookup(hostname, { all: true });
+  return addrs.length > 0 && !addrs.some((a) => privateIp(a.address));
+}
 async function checkLink(u) {
   let parsed; try { parsed = new URL(u); } catch { return { url: u, ok: false, note: "Not a valid link" }; }
   if (!/^https?:$/.test(parsed.protocol)) return { url: u, ok: true, note: "Skipped" };
-  try {
-    const addrs = await dns.lookup(parsed.hostname, { all: true });
-    if (!addrs.length || addrs.some((a) => privateIp(a.address))) return { url: u, ok: false, note: "Points to a private address" };
-  } catch { return { url: u, ok: false, note: "Domain not found" }; }
-  const go = async (method) => {
+  // every hop (including redirects) is resolved and refused if it points at a private address
+  const go = async (method, target) => {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
-    try { return await fetch(u, { method, redirect: "follow", signal: ctl.signal, headers: { "User-Agent": "DishkyLinkCheck/1.0" } }); } finally { clearTimeout(t); }
+    try {
+      const r = await fetch(target, { method, redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "DishkyLinkCheck/1.0" } });
+      try { if (r.body && r.body.cancel) await r.body.cancel(); } catch { /* ignore */ }
+      return r;
+    } finally { clearTimeout(t); }
+  };
+  const walk = async (method) => {
+    let target = u;
+    for (let hop = 0; hop < 5; hop++) {
+      const p = new URL(target);
+      if (!/^https?:$/.test(p.protocol)) return { status: 200 };
+      let pub; try { pub = await hostIsPublic(p.hostname); } catch { return { dns: true }; }
+      if (!pub) return { priv: true };
+      const r = await go(method, target);
+      if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { target = new URL(r.headers.get("location"), target).toString(); continue; }
+      return { status: r.status };
+    }
+    return { status: 310 };
   };
   try {
-    let r = await go("HEAD");
-    if (r.status === 405 || r.status === 403 || r.status === 400) r = await go("GET");
+    let r = await walk("HEAD");
+    if (r.status === 405 || r.status === 403 || r.status === 400) r = await walk("GET");
+    if (r.dns) return { url: u, ok: false, note: "Domain not found" };
+    if (r.priv) return { url: u, ok: false, note: "Points to a private address" };
     return { url: u, ok: r.status < 400, status: r.status, note: r.status < 400 ? "OK" : `Returned ${r.status}` };
   } catch (e) { return { url: u, ok: false, note: e && e.name === "AbortError" ? "Timed out" : "Could not be reached" }; }
 }
@@ -119,7 +159,9 @@ async function checkLink(u) {
 /* ─────────────────────────────────────────────────────────────
    spam score (0 = clean … 10 = likely spam) — plain, explainable rules
 ───────────────────────────────────────────────────────────── */
-const SPAM_WORDS = ["free", "winner", "cash", "urgent", "act now", "100%", "guarantee", "no obligation", "click here", "buy now", "limited time", "risk free", "congratulations", "earn money", "$$$", "!!!"];
+const SPAM_WORDS = ["winner", "urgent", "act now", "100% free", "guarantee", "no obligation", "click here", "buy now", "limited time", "risk free", "congratulations", "earn money", "cash prize", "free money", "$$$", "!!!"];
+const reEsc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const hasWord = (hay, w) => new RegExp(/^\w/.test(w) ? `(^|[^\\w-])${reEsc(w)}(?![\\w-])` : reEsc(w), "i").test(hay);
 function spamCheck(c, html) {
   const items = []; let score = 0;
   const add = (level, msg, pts = 0) => { items.push({ level, msg }); score += pts; };
@@ -127,12 +169,12 @@ function spamCheck(c, html) {
   const text = html.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
   if (!subject) add("bad", "No subject line — most inboxes treat this as suspicious.", 2);
   else {
-    if (subject.length > 70) add("warn", `Subject is ${subject.length} characters; keep it under 60 so it isn't cut off.`, 0.5);
+    if (subject.length > 60) add("warn", `Subject is ${subject.length} characters; keep it under 60 so it isn't cut off on phones.`, subject.length > 90 ? 1 : 0.5);
     const letters = subject.replace(/[^A-Za-z]/g, ""); if (letters.length > 6 && letters === letters.toUpperCase()) add("bad", "Subject is ALL CAPS.", 1.5);
     if ((subject.match(/[!?]/g) || []).length > 2) add("warn", "Too many ! or ? in the subject.", 1);
     if (/[₹$€£]\s?\d/.test(subject) && /free|off/i.test(subject)) add("warn", "Money + “free/off” in the subject can trigger filters.", 0.5);
   }
-  const hits = SPAM_WORDS.filter((w) => (subject + " " + text).toLowerCase().includes(w));
+  const hits = SPAM_WORDS.filter((w) => hasWord(subject + " " + text, w));
   if (hits.length) add(hits.length > 2 ? "bad" : "warn", `Spam-trigger words: ${hits.slice(0, 6).join(", ")}.`, Math.min(2.5, hits.length * 0.7));
   if (!/unsubscribe/i.test(html)) add("bad", "No unsubscribe link — required by anti-spam rules.", 2);
   else if (/example\.com/i.test(c.unsubscribe || "")) add("warn", "Unsubscribe link is still the sample one (it is replaced automatically when you use “Send to my customers”).", 0);
@@ -141,11 +183,16 @@ function spamCheck(c, html) {
   const imgs = (html.match(/<img\b/gi) || []).length;
   if (imgs && text.length / imgs < 60) add("warn", "Many images for the amount of text.", 0.5);
   if (/\b(bit\.ly|tinyurl|goo\.gl|t\.co|is\.gd)\//i.test(html)) add("warn", "Link shorteners are often flagged as spam.", 1);
-  if (/<img\b(?![^>]*\balt=)/i.test(html)) add("info", "Some images have no alt text.", 0);
+  const noAlt = (html.match(/<img\b[^>]*>/gi) || []).filter((t) => !/\balt="[^"]*\S[^"]*"/i.test(t) && !/width="1"[^>]*height="1"/i.test(t) && !/height="46"/i.test(t)).length;
+  if (noAlt) add("warn", `${noAlt} image${noAlt > 1 ? "s have" : " has"} no description (alt text) — add one so it makes sense when images are blocked.`, 0.3);
+  const deadLinks = (html.match(/<a\b[^>]*href="#"[^>]*>/gi) || []).length;
+  if (deadLinks) add("warn", `${deadLinks} button${deadLinks > 1 ? "s or links have" : " or link has"} no valid destination (empty or unsafe address).`, 0.5);
+  if (!String(c.preheader || "").trim()) add("info", "Add preview text — it is shown next to the subject in the inbox.", 0);
+  if (/\{\{\s*coupon_code\s*\}\}/i.test(html) && !String(c.couponCode || "").trim()) add("warn", "The email uses {{coupon_code}} but no coupon code is set (Design tab).", 0.3);
   const kb = Buffer.byteLength(html) / 1024;
   if (kb > 102) add("bad", `The email is ${Math.round(kb)} KB — Gmail clips messages over 102 KB.`, 1);
   else if (kb > 80) add("warn", `The email is ${Math.round(kb)} KB (Gmail clips at 102 KB).`, 0);
-  if (/^#?$/.test(String(c.website || "").trim()) || !/^https?:/i.test(String(c.website || ""))) add("info", "No website link set.", 0);
+  if (!/^https?:/i.test(String(c.website || ""))) add("info", "No website link set.", 0);
   if (!items.some((i) => i.level !== "info")) items.unshift({ level: "ok", msg: "Looks clean — no common spam triggers found." });
   score = Math.max(0, Math.min(10, Math.round(score * 10) / 10));
   return { score, level: score < 2.5 ? "good" : score < 5 ? "ok" : "risky", items, sizeKb: Math.round(kb * 10) / 10 };
@@ -158,7 +205,7 @@ function inboxView(html, mode, c, brand) {
   const inject = (h) => (x) => x.replace(/<body[^>]*>/i, (m) => m + h);
   if (mode === "gmail") {
     const big = Buffer.byteLength(html) > 102 * 1024;
-    return inject(banner("#c5221f", "Gmail preview") + head(brand || "Sender") + (big ? '<div style="background:#fff8e1;padding:8px 14px;font:13px Arial">⚠ [Message clipped] — View entire message</div>' : ""))(html);
+    return inject(banner("#c5221f", "Gmail preview") + head(brand || "Sender") + (big ? '<div style="background:#fff8e1;padding:8px 14px;font:13px Arial">[Message clipped] — View entire message</div>' : ""))(html);
   }
   if (mode === "outlook") {
     const flat = html.replace(/border-radius:[^;"']+;?/gi, "").replace(/box-shadow:[^;"']+;?/gi, "").replace(/display:inline-block;?/gi, "").replace(/background-image:[^;"']+;?/gi, "");
@@ -171,11 +218,20 @@ function inboxView(html, mode, c, brand) {
 }
 
 /* ── opt-out tokens ── */
-const SECRET = () => process.env.CMS_UNSUB_SECRET || process.env.JWT_SECRET || process.env.SESSION_SECRET || "dishky-cms-unsub";
+let warnedSecret = false, ephemeral = null;
+const SECRET = () => {
+  const e = process.env.CMS_UNSUB_SECRET || process.env.JWT_SECRET || process.env.SESSION_SECRET;
+  if (e) return e;
+  if (!warnedSecret) { warnedSecret = true; console.warn("[cms] CMS_UNSUB_SECRET / JWT_SECRET is not set - using a derived key. Set CMS_UNSUB_SECRET so email links survive restarts."); }
+  const seed = process.env.MONGODB_URI || process.env.MONGO_URI || process.env.DATABASE_URL || "";
+  if (seed) return crypto.createHash("sha256").update(`dishky-cms|${seed}`).digest("hex");
+  return ephemeral || (ephemeral = crypto.randomBytes(32).toString("hex"));
+};
+const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const sign = (s) => crypto.createHmac("sha256", SECRET()).update(s).digest("base64url").slice(0, 22);
 const unsubToken = (restaurantId, email) => `${Buffer.from(`${restaurantId}|${email}`).toString("base64url")}.${sign(`${restaurantId}|${email}`)}`;
 function readUnsub(tok) {
-  try { const [b, sig] = String(tok).split("."); const raw = Buffer.from(b, "base64url").toString(); if (sign(raw) !== sig) return null; const [r, e] = raw.split("|"); return r && e ? { restaurantId: r, email: e } : null; } catch { return null; }
+  try { const [b, sig] = String(tok).split("."); const raw = Buffer.from(b, "base64url").toString(); if (!safeEq(sign(raw), sig)) return null; const [r, e] = raw.split("|"); return r && e ? { restaurantId: r, email: e } : null; } catch { return null; }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -189,10 +245,13 @@ const HOST_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,
 
 /* ═════════════════════════ admin routes ═════════════════════════ */
 function mountAdmin(router, ctx) {
-  const { Site, Asset, site, email, guard, need, fail, siteRoot, logAudit, isSample, getDesign, designMeta, baseOf } = ctx;
+  const { Site, SiteCopy, Asset, site, email, guard, need, fail, siteRoot, designMeta, baseOf } = ctx;
   const checklist = makeChecklist(site);
   ctx.checklist = checklist;
-  const mySite = async (req, res) => { const id = need(res); if (!id) return null; const doc = await Site.findOne({ restaurantId: id }); if (!doc) { res.status(404).json({ error: "Create your website first" }); return null; } return doc; };
+  const mySite = async (req, res) => {
+    const id = need(res); if (!id) return null;
+    if (req.params && req.params.cid) { const c = await SiteCopy.findOne({ restaurantId: id, id: String(req.params.cid) }); if (!c) { res.status(404).json({ error: "That design was not found" }); return null; } return c; } // /site-copies/:cid/… shares the draft + version routes
+    const doc = await Site.findOne({ restaurantId: id }); if (!doc) { res.status(404).json({ error: "Create your website first" }); return null; } return doc; };
 
   router.get("/templates/:id/defaults", ...guard, (req, res) => { const t = site.byId[req.params.id]; if (!t) return res.status(404).json({ error: "Template not found" }); res.json(site.cleanContent(t.content)); });
 
@@ -216,7 +275,7 @@ function mountAdmin(router, ctx) {
       const cats = await getModel("categories").find({}).lean();
       const img = (u) => { const s = String(u || ""); return /^https?:\/\//.test(s) && s.length <= 300 ? s : /^\/[^/]/.test(s) && s.length <= 300 ? `${siteRoot(req)}${s}` : ""; };
       const price = (d) => { const n = Number(d.basePrice != null ? d.basePrice : d.price); return Number.isFinite(n) && n > 0 ? `₹${Number.isInteger(n) ? n : n.toFixed(2)}` : ""; };
-      const item = (d) => ({ name: clip(d.name, 80), description: clip(d.description, 200), price: price(d), image: img(d.image), icon: d.isVeg === false ? "🍗" : "🥗", tag: d.isVeg === true ? "Veg" : d.isVeg === false ? "Non-veg" : "" });
+      const item = (d) => ({ name: clip(d.name, 80), description: clip(d.description, 200), price: price(d), image: img(d.image), icon: d.isVeg === false ? "" : "", tag: d.isVeg === true ? "Veg" : d.isVeg === false ? "Non-veg" : "" });
       const out = [];
       for (const c of cats) {
         const own = (c.dishes || []).filter((d) => d && d.name);
@@ -229,7 +288,7 @@ function mountAdmin(router, ctx) {
   });
 
   /* ── autosaved draft (does not touch the live site) ── */
-  router.put("/site/draft", ...guard, async (req, res) => {
+  router.put(["/site/draft", "/site-copies/:cid/draft"], ...guard, async (req, res) => {
     try {
       const doc = await mySite(req, res); if (!doc) return;
       const b = req.body || {}; if (!b.content) return res.status(400).json({ error: "Nothing to save" });
@@ -238,22 +297,31 @@ function mountAdmin(router, ctx) {
       res.json({ ok: true, at: doc.draft.at });
     } catch (e) { fail(res, e); }
   });
-  router.delete("/site/draft", ...guard, async (req, res) => { try { const doc = await mySite(req, res); if (!doc) return; doc.draft = null; doc.markModified("draft"); await doc.save(); res.json({ ok: true }); } catch (e) { fail(res, e); } });
+  router.delete(["/site/draft", "/site-copies/:cid/draft"], ...guard, async (req, res) => { try { const doc = await mySite(req, res); if (!doc) return; doc.draft = null; doc.markModified("draft"); await doc.save(); res.json({ ok: true }); } catch (e) { fail(res, e); } });
 
   /* ── versions ── */
-  router.get("/site/versions", ...guard, async (req, res) => {
+  router.get(["/site/versions", "/site-copies/:cid/versions"], ...guard, async (req, res) => {
     try { const doc = await mySite(req, res); if (!doc) return; const rows = await Version.find({ siteId: doc.id }).sort({ createdAt: -1 }).limit(40).select("id createdAt by label templateId").lean(); res.json(rows); } catch (e) { fail(res, e); }
   });
-  router.get("/site/versions/:vid", ...guard, async (req, res) => {
+  router.get(["/site/versions/:vid", "/site-copies/:cid/versions/:vid"], ...guard, async (req, res) => {
     try { const doc = await mySite(req, res); if (!doc) return; const v = await Version.findOne({ siteId: doc.id, id: String(req.params.vid) }).lean(); if (!v) return res.status(404).json({ error: "Version not found" }); res.json({ id: v.id, createdAt: v.createdAt, templateId: v.templateId, content: v.content }); } catch (e) { fail(res, e); }
   });
+
+  /* everything that may reference an image: website, drafts, versions, e-mail templates, designs, versions, queued campaigns */
+  const usageBlob = async (id) => {
+    const M = mongoose.models, parts = [];
+    const grab = async (m, q) => { try { if (m) parts.push(JSON.stringify(await m.find(q).select("content payload draft").lean())); } catch { /* optional */ } };
+    const doc = await Site.findOne({ restaurantId: id }).lean(); parts.push(doc ? JSON.stringify([doc.content, doc.draft]) : "");
+    await grab(M.CmsVersion, { restaurantId: id }); await grab(M.CmsSiteCopy, { restaurantId: id }); await grab(M.CmsEmail, { restaurantId: id }); await grab(M.CmsEmailDesign, { restaurantId: id });
+    await grab(M.CmsEmailVersion, { restaurantId: id }); await grab(M.CmsEmailSend, { restaurantId: id, status: { $in: ["scheduled", "sending"] } });
+    return parts.join("\n");
+  };
 
   /* ── image library ── */
   router.get("/assets", ...guard, async (req, res) => {
     try {
       const id = need(res); if (!id) return;
-      const doc = await Site.findOne({ restaurantId: id }).lean();
-      const blob = doc ? JSON.stringify([doc.content, doc.draft]) : "";
+      const blob = await usageBlob(id);
       const rows = await Asset.find({ restaurantId: id }).sort({ createdAt: -1 }).select("id mime size name createdAt").lean();
       res.json(rows.map((a) => ({ id: a.id, url: `${siteRoot(req)}/CMS/assets/${a.id}`, size: a.size, name: a.name || "", createdAt: a.createdAt, inUse: blob.includes(a.id) })));
     } catch (e) { fail(res, e); }
@@ -262,8 +330,7 @@ function mountAdmin(router, ctx) {
     try {
       const id = need(res); if (!id) return;
       const aid = String(req.params.aid);
-      const doc = await Site.findOne({ restaurantId: id }).lean();
-      if (doc && JSON.stringify([doc.content, doc.draft]).includes(aid)) return res.status(409).json({ error: "This image is used on your website. Replace it there first." });
+      if ((await usageBlob(id)).includes(aid)) return res.status(409).json({ error: "This image is used on your website or in an email. Replace it there first." });
       await Asset.deleteOne({ restaurantId: id, id: aid }); res.json({ ok: true });
     } catch (e) { fail(res, e); }
   });
@@ -282,7 +349,7 @@ function mountAdmin(router, ctx) {
   router.get("/site/insights", ...guard, async (req, res) => {
     try {
       const doc = await mySite(req, res); if (!doc) return;
-      const days = []; for (let i = 29; i >= 0; i--) days.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+      const days = []; for (let i = 29; i >= 0; i--) days.push(dayOf(new Date(Date.now() - i * 864e5)));
       const rows = await Hit.find({ siteId: doc.id, day: { $gte: days[0] } }).lean();
       const byDay = Object.fromEntries(rows.map((r) => [r.day, r]));
       const kinds = {}, labels = {};
@@ -304,7 +371,7 @@ function mountAdmin(router, ctx) {
       const d = String((req.body && req.body.domain) || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
       if (!HOST_RE.test(d)) return res.status(400).json({ error: "Enter a domain like www.myrestaurant.com" });
       const own = new URL(siteRoot(req)).hostname; if (d === own || d.endsWith(`.${own}`)) return res.status(400).json({ error: "Use your own domain, not this platform's address." });
-      if (await Site.exists({ customDomain: d, restaurantId: { $ne: doc.restaurantId } })) return res.status(409).json({ error: "This domain is already connected to another website." });
+      if (await Site.exists({ customDomain: d, domainVerified: true, restaurantId: { $ne: doc.restaurantId } })) return res.status(409).json({ error: "This domain is already connected to another website." });
       doc.customDomain = d; doc.domainVerified = false; doc.domainToken = crypto.randomBytes(12).toString("hex"); await doc.save(); await refreshDomains(Site);
       res.json(domainView(doc, req));
     } catch (e) { fail(res, e); }
@@ -315,6 +382,7 @@ function mountAdmin(router, ctx) {
       let ok = false;
       try { const recs = (await dns.resolveTxt(`_dishky-verify.${doc.customDomain}`)).map((r) => r.join("")); ok = recs.includes(`dishky-verify=${doc.domainToken}`); } catch { ok = false; }
       if (!ok) return res.status(422).json({ error: "We couldn't find the TXT record yet. DNS changes can take up to a few hours — check the record and try again.", ...domainView(doc, req) });
+      if (await Site.exists({ customDomain: doc.customDomain, domainVerified: true, restaurantId: { $ne: doc.restaurantId } })) return res.status(409).json({ error: "This domain is already verified by another website." });
       doc.domainVerified = true; await doc.save(); await refreshDomains(Site);
       res.json(domainView(doc, req));
     } catch (e) { fail(res, e); }
@@ -332,64 +400,6 @@ function mountAdmin(router, ctx) {
       res.status(201).json(designMeta(base, doc.toObject()));
     } catch (e) { fail(res, e); }
   });
-
-  router.get("/emails/audience", ...guard, async (req, res) => {
-    try {
-      const rid_ = need(res); if (!rid_) return;
-      const users = await getModel("users").find({ email: { $exists: true, $ne: "" } }).select("id name email").lean();
-      const out = new Set((await OptOut.find({ restaurantId: rid_ }).select("email").lean()).map((o) => o.email));
-      const valid = users.filter((u) => EMAIL_RE.test(String(u.email || "").trim()));
-      const sendable = valid.filter((u) => !out.has(String(u.email).trim().toLowerCase()));
-      const recent = async (days) => { const ids = await getModel("orders").distinct("userId", { createdAt: { $gte: new Date(Date.now() - days * 864e5) } }); const s = new Set(ids.map(String)); return sendable.filter((u) => s.has(String(u.id))).length; };
-      res.json({ total: users.length, withEmail: valid.length, optedOut: valid.length - sendable.length, sendable: sendable.length, recent30: await recent(30), recent90: await recent(90),
-        customers: sendable.slice(0, 1000).map((u) => ({ id: String(u.id), name: u.name || "", email: String(u.email).trim().toLowerCase() })), smtp: !!(process.env.SMTP_USER && process.env.SMTP_PASS) });
-    } catch (e) { fail(res, e); }
-  });
-
-  router.post("/emails/:id/send", ...guard, async (req, res) => {
-    try {
-      const rid_ = need(res); if (!rid_) return;
-      if (!(process.env.SMTP_USER && process.env.SMTP_PASS)) return res.status(503).json({ error: "Email sending is not set up on the server (SMTP_USER / SMTP_PASS)." });
-      const found = await baseOf(rid_, req.params.id); if (!found) return res.status(404).json({ error: "Template not found" });
-      const b = req.body || {}, c = email.clean(found.base, b.content || found.base.defaults), a = b.audience || {};
-      if (!String(c.subject || "").trim()) return res.status(400).json({ error: "Add a subject line before sending." });
-      const optOut = new Set((await OptOut.find({ restaurantId: rid_ }).select("email").lean()).map((o) => o.email));
-      let list = [];
-      if (a.type === "custom") list = (Array.isArray(a.emails) ? a.emails : []).map((e) => ({ name: "", email: String(e).trim().toLowerCase() }));
-      else {
-        let users = await getModel("users").find({ email: { $exists: true, $ne: "" } }).select("id name email").lean();
-        if (a.type === "recent") { const days = [30, 90].includes(Number(a.days)) ? Number(a.days) : 30; const ids = new Set((await getModel("orders").distinct("userId", { createdAt: { $gte: new Date(Date.now() - days * 864e5) } })).map(String)); users = users.filter((u) => ids.has(String(u.id))); }
-        else if (a.type === "pick") { const ids = new Set((Array.isArray(a.ids) ? a.ids : []).map(String)); users = users.filter((u) => ids.has(String(u.id))); }
-        list = users.map((u) => ({ name: u.name || "", email: String(u.email).trim().toLowerCase() }));
-      }
-      const seen = new Set(); list = list.filter((r) => { if (!EMAIL_RE.test(r.email) || optOut.has(r.email) || seen.has(r.email)) return false; seen.add(r.email); return true; });
-      if (!list.length) return res.status(400).json({ error: "No customers with a valid email address match this audience." });
-      if (list.length > 500) return res.status(400).json({ error: `That's ${list.length} recipients — please send to at most 500 at a time.` });
-      const job = await Send.create({ restaurantId: rid_, templateId: req.params.id, templateName: found.name, subject: c.subject, total: list.length, audience: a.type || "all", by: req.admin && req.admin.id });
-      logAudit && logAudit(req, { action: "create", resource: "cmsEmailSend", targetId: job.id, after: { template: found.name, recipients: list.length } });
-      res.status(202).json({ id: job.id, total: list.length });
-      const { sendMail } = require("../../services/Mailer");
-      const base = siteRoot(req);
-      (async () => {
-        let sent = 0, failed = 0, note = "";
-        for (let i = 0; i < list.length; i += 2) {
-          await Promise.all(list.slice(i, i + 2).map(async (r) => {
-            const first = (r.name || "").trim().split(/\s+/)[0] || "there";
-            const per = { ...c, unsubscribe: `${base}/CMS/unsubscribe/${unsubToken(rid_, r.email)}` };
-            const fill = (x) => String(x).replace(/\{\{\s*name\s*\}\}/gi, first);
-            try {
-              const r2 = await sendMail({ to: r.email, subject: fill(per.subject), text: `${fill(per.subject)}\n\n${fill(per.preheader || "")}\n\nUnsubscribe: ${per.unsubscribe}`, html: fill(email.renderEmail(found.base, per)) });
-              if (r2 && r2.sent) sent++; else { failed++; note = "Some messages could not be delivered. Check the server's SMTP settings."; }
-            } catch { failed++; }
-          }));
-          await Send.updateOne({ id: job.id }, { sent, failed, note });
-          await new Promise((r) => setTimeout(r, 250));
-        }
-        await Send.updateOne({ id: job.id }, { status: sent ? "done" : "failed", sent, failed, note });
-      })().catch(() => Send.updateOne({ id: job.id }, { status: "failed", note: "Sending stopped unexpectedly." }).catch(() => {}));
-    } catch (e) { fail(res, e); }
-  });
-  router.get("/emails/sends", ...guard, async (req, res) => { try { const id = need(res); if (!id) return; res.json(await Send.find({ restaurantId: id }).sort({ createdAt: -1 }).limit(20).select("-_id -restaurantId").lean()); } catch (e) { fail(res, e); } });
 
   router.post("/emails/:id/check", ...guard, async (req, res) => {
     try {
@@ -410,7 +420,7 @@ function mountAdmin(router, ctx) {
 
 /* ═════════════════════════ public routes ═════════════════════════ */
 function mountPublic(router, ctx) {
-  const { Site, site } = ctx;
+  const { Site } = ctx;
   const live = (name) => Site.findOne({ name, status: "published" }).select("id restaurantId name content").lean();
 
   const enquiry = async (req, res, name) => {
@@ -418,15 +428,15 @@ function mountPublic(router, ctx) {
       if (limited(`enq:${ipOf(req)}`, 5, 10 * 60 * 1000)) return res.status(429).json({ error: "Too many messages. Please try again in a few minutes." });
       const s = await live(name); if (!s) return res.status(404).json({ error: "Site not found" });
       const b = req.body || {};
-      if (clip(b.website, 50)) return res.json({ ok: true }); // honeypot
-      const e = { name: clip(b.name, 80), phone: clip(b.phone, 30), email: clip(b.email, 100).toLowerCase(), message: clip(b.message, 800) };
+      if (clip(b.hp_extra, 50)) return res.json({ ok: true }); // honeypot
+      const e = { name: oneLine(b.name, 80), phone: oneLine(b.phone, 30), email: oneLine(b.email, 100).toLowerCase(), message: clip(b.message, 800) };
       if (!e.name) return res.status(400).json({ error: "Please enter your name." });
       if (!e.phone && !e.email) return res.status(400).json({ error: "Please add a phone number or an email so we can reply." });
       if (e.email && !EMAIL_RE.test(e.email)) return res.status(400).json({ error: "That email address doesn't look right." });
       if (!e.message) return res.status(400).json({ error: "Please write a message." });
       await Enquiry.create({ ...e, restaurantId: s.restaurantId, siteId: s.id, ip: ipOf(req) });
       const to = s.content && s.content.brand && s.content.brand.email;
-      if (to && EMAIL_RE.test(to)) require("../../services/Mailer").sendMail({ to, subject: `New website enquiry from ${e.name}`, text: `${e.message}\n\n${e.name}\n${e.phone}\n${e.email}`, html: `<p>${e.message.replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p><p><b>${e.name.replace(/</g, "&lt;")}</b><br>${e.phone}<br>${e.email}</p>` }).catch(() => {});
+      if (to && EMAIL_RE.test(to)) require("../../services/Mailer").sendMail({ to, subject: `New website enquiry from ${e.name}`, text: `${e.message}\n\n${e.name}\n${e.phone}\n${e.email}`, html: `<p>${escH(e.message).replace(/\n/g, "<br>")}</p><p><b>${escH(e.name)}</b><br>${escH(e.phone)}<br>${escH(e.email)}</p>` }).catch(() => {});
       res.json({ ok: true });
     } catch (err) { res.status(500).json({ error: "Could not send your message. Please try again." }); }
   };
@@ -441,11 +451,17 @@ function mountPublic(router, ctx) {
       await Hit.updateOne({ siteId: s.id, day: today() }, { $setOnInsert: { restaurantId: s.restaurantId }, $inc: inc }, { upsert: true });
     } catch { /* analytics must never break the site */ }
   };
-  router.post("/unsubscribe/:token", async (req, res) => { const r = readUnsub(req.params.token); if (r) await OptOut.updateOne({ restaurantId: r.restaurantId, email: r.email }, { $setOnInsert: {} }, { upsert: true }).catch(() => {}); res.json({ ok: true }); });
-  router.get("/unsubscribe/:token", async (req, res) => {
+  const optOut = async (r) => { if (!r) return; await OptOut.updateOne({ restaurantId: r.restaurantId, email: r.email }, { $set: { restaurantId: r.restaurantId, email: r.email } }, { upsert: true }).catch((err) => console.warn("[cms] opt-out not saved:", err && err.message)); };
+  const page = (title, body) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#faf7f2;color:#333;text-align:center"><div style="max-width:420px;padding:24px">${body}</div></body>`;
+  // a GET never opts anyone out (mail scanners open every link) - it only shows a confirm button; the POST does the work
+  router.post("/unsubscribe/:token", async (req, res) => {
+    const r = readUnsub(req.params.token); await optOut(r);
+    if (/form/i.test(req.get("content-type") || "")) return res.type("html").send(page("Unsubscribed", r ? "<h2>You're unsubscribed</h2><p>You won't receive these emails any more.</p>" : "<h2>This link is no longer valid</h2>"));
+    res.json({ ok: true });
+  });
+  router.get("/unsubscribe/:token", (req, res) => {
     const r = readUnsub(req.params.token);
-    if (r) await OptOut.updateOne({ restaurantId: r.restaurantId, email: r.email }, { $setOnInsert: {} }, { upsert: true }).catch(() => {});
-    res.type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed</title><body style="font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#faf7f2;color:#333;text-align:center"><div><h2>${r ? "You're unsubscribed" : "This link is not valid"}</h2><p>${r ? "You won't receive any more emails from this restaurant." : "Please use the link from your email."}</p></div></body>`);
+    res.set("Cache-Control", "no-store").type("html").send(r ? page("Unsubscribe", `<h2>Unsubscribe?</h2><p>Stop receiving emails at <b>${escH(r.email)}</b>.</p><form method="POST" action=""><button style="padding:12px 26px;border:0;border-radius:10px;background:#111;color:#fff;font:600 15px Arial;cursor:pointer">Yes, unsubscribe me</button></form>`) : page("Invalid link", "<h2>This link is no longer valid</h2>"));
   });
   router.post("/:name/enquiry", (req, res) => enquiry(req, res, String(req.params.name).toLowerCase()));
   router.post("/:name/track", (req, res) => track(req, res, String(req.params.name).toLowerCase()));
@@ -465,4 +481,4 @@ async function snapshot(doc, by, label = "") {
   } catch { /* history is best-effort */ }
 }
 
-module.exports = { mountAdmin, mountPublic, makeChecklist, recordView, snapshot, refreshDomains, domains, inboxView, Enquiry, Design, Send, limited, ipOf };
+module.exports = { safeEq, Auto, AutoLog, EmailVersion, OptOut, EMAIL_RE, sign, unsubToken, mountAdmin, mountPublic, makeChecklist, recordView, snapshot, refreshDomains, domains, inboxView, Enquiry, Design, Send, limited, ipOf };

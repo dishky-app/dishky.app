@@ -28,6 +28,7 @@ import { errMsg, Mat, Stars, statusClass, priorityClass, money, pct, cap, scoreT
 import "./IngredientDetails.css";
 import "./TrialDishes.css";
 import "./ModalCSS.css";
+import { goBack } from "../utils/goBack";
 
 const STAGES = ["Pending", "In Progress", "Under Review", "Decision"];
 const stageOf = (s) => ({ pending: 0, on_hold: 1, in_progress: 1, under_review: 2, approved: 3, rejected: 3 }[s] ?? 0);
@@ -147,7 +148,7 @@ export default function TrialDishDetails() {
     return (
       <div className="details-container">
         <div className="details-header">
-          <button type="button" className="back-btn" aria-label="Back to Trial Dishes" onClick={() => navigate("/trial-dishes")} />
+          <button type="button" className="back-btn" aria-label="Back to Trial Dishes" onClick={() => goBack(navigate, "/trial-dishes")} />
           <h2>Trial Dish Not Found</h2>
         </div>
       </div>
@@ -173,7 +174,7 @@ export default function TrialDishDetails() {
     <div className="details-container td-details">
       {/* HEADER */}
       <div className="details-header">
-        <button type="button" className="back-btn" aria-label="Back to Trial Dishes" onClick={() => navigate("/trial-dishes")} />
+        <button type="button" className="back-btn" aria-label="Back to Trial Dishes" onClick={() => goBack(navigate, "/trial-dishes")} />
         <div>
           <h2>{d.trialId} — {d.name}</h2>
           <div className="td-header-meta">

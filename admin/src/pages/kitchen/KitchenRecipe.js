@@ -27,6 +27,7 @@ import "./KitchenRecipe.css";
 import { toTitleCase } from "../../utils/formUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const EMPTY_FORM = { name: "", description: "", ingredients: [] };
 
 export default function KitchenRecipe({ adminData, setAdminData }) {
@@ -175,6 +176,7 @@ export default function KitchenRecipe({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

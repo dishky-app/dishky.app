@@ -16,6 +16,8 @@ import CustomDropdown from "../CustomDropdown";
 import usePopupAnimation from "../../hooks/usePopupAnimation";
 import { fmtDate as sharedFmtDate, fmtTime as sharedFmtTime } from "../../utils/dateUtils";
 
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
+
 /* ─────────────────────────────────────────────────────────────────────────────
    HELPERS
 ───────────────────────────────────────────────────────────────────────────── */
@@ -264,10 +266,10 @@ function VenueIndicator() {
   );
 }
 
-const Topbar = ({ admin, adminData = {}, setAdminData }) => {
+const Topbar = ({ admin, adminData = {}, setAdminData, onMenu }) => {
   const { logout, isSuperAdmin } = useAuth();
   const { toast } = useToast();
-  const orders = adminData.orders || [];
+  const orders = adminData.orders || EMPTY_ARR;
   const ingredients = adminData.ingredients || [];
   const navigate = useNavigate();
 
@@ -625,6 +627,11 @@ const Topbar = ({ admin, adminData = {}, setAdminData }) => {
     <header className={`topbar ${scrolled ? "topbar-scrolled" : ""}`}>
       {/* ── LEFT ── */}
       <div className="topbar-left">
+        {onMenu && (
+          <button type="button" className="topbar-menu-btn" onClick={onMenu} aria-label="Open menu">
+            <span /><span /><span />
+          </button>
+        )}
         <TopbarTitle />
       </div>
 

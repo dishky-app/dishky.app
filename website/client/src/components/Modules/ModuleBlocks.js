@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Check, X } from "lucide-react";
 import { Photo, CountUp, Reveal, Tilt, useInterval } from "../ui/kit.js";
-import Art, { artFor } from "../ui/Art.js";
+import { artFor } from "../ui/Art.js";
 import { bySlug, categories } from "../../data/modules.js";
 
 /** Four-beat story for a module's journey, by the family it belongs to. */

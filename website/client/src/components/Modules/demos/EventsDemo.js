@@ -43,7 +43,7 @@ export default function EventsDemo({ dark = false }) {
   const id = STEPS[step].id;
 
   useTicker(useCallback(() => setSecs((s) => s - 1), []), 1000, id === "announce");
-  useTicker(useCallback(() => setTaken((t) => Math.min(TOTAL, t + (Math.random() < 0.7 ? 1 : 0))), 700), 700, id === "book" && launched);
+  useTicker(useCallback(() => setTaken((t) => Math.min(TOTAL, t + (Math.random() < 0.7 ? 1 : 0))), []), 700, id === "book" && launched);
   useTicker(useCallback(() => setTickets((t) => [{ k: Date.now(), n: 100 + t.length * 3 + 12, item: MENU[Math.floor(Math.random() * MENU.length)][0], table: 1 + Math.floor(Math.random() * TOTAL) }, ...t].slice(0, 4)), []), 1500, id === "night");
   useEffect(() => { if (id !== "night") setTickets([]); }, [id]);
 

@@ -25,6 +25,7 @@ import "./Categories.css";
 import "./ModalCSS.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConfig }) => {
   // ── Hooks
 
@@ -496,6 +497,7 @@ const Categories = ({ adminData, setAdminData, toCamelCase, handleSort, sortConf
     <div className="inner-page">
       <div className="header">
         <div className="header-title-with-count">
+          <PageBack />
           <h2 className="title">Categories</h2>
           <span className="result-count">{sortedCategories.length} categor{sortedCategories.length === 1 ? "y" : "ies"}</span>
         </div>

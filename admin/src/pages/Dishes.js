@@ -26,6 +26,7 @@ import "./Dishes.css";
 import "./ModalCSS.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 // Meal slots a dish can be available in. A dish can belong to more than
 // one (e.g. a dish served at both lunch and dinner).
 export const SLOT_OPTIONS = [
@@ -152,7 +153,7 @@ const Dishes = ({ adminData, setAdminData, toCamelCase, handleSort, sortConfig }
           : firstCat?.id;
       if (firstId) setSelectedCategoryIds([firstId]);
     }
-  }, [adminData.categories, categoryId]);
+  }, [adminData.categories, categoryId, setSelectedCategoryIds]);
 
   const sortedDishes = useMemo(() => {
 
@@ -583,6 +584,7 @@ const Dishes = ({ adminData, setAdminData, toCamelCase, handleSort, sortConfig }
     <div className="inner-page" style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
       <div className="header" style={{ alignItems: "flex-start" }}>
         <div className="header-title-with-count">
+          <PageBack />
           <button
             type="button"
             className="header-collapse-btn"

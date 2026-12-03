@@ -1,5 +1,5 @@
 /**
- * emailTemplates.js — 20 ready-made, editable e-mail templates for restaurants (the first 5 below, 15 more in emailTemplatesMore.js).
+ * emailTemplates.js — 22 ready-made, editable e-mail templates for restaurants (the first 5 below, 15 more in emailTemplatesMore.js, 2 long premium ones in emailTemplatesPremium.js).
  *
  *   new-menu          Food        — announce a new menu / dishes
  *   promo-offer       Promotion   — discount with a coupon code
@@ -19,6 +19,7 @@ const nl = (v) => esc(v).replace(/\n/g, "<br>");
 const TOK = /\u0001([\w.]+)\u0002([\s\S]*?)\u0003/g;
 const plain = (v) => String(v == null ? "" : v).replace(TOK, "$2");
 // e-mail-safe fonts only (clients do not load web fonts)
+const layers = require("./layers");
 const FONTS = [
   { id: "arial", label: "Arial", stack: "Arial,Helvetica,sans-serif" }, { id: "georgia", label: "Georgia", stack: "Georgia,'Times New Roman',serif" },
   { id: "verdana", label: "Verdana", stack: "Verdana,Geneva,sans-serif" }, { id: "trebuchet", label: "Trebuchet MS", stack: "'Trebuchet MS',Helvetica,sans-serif" },
@@ -119,7 +120,7 @@ ${L.head.replace("@@HEAD@@", head)}
 <div style="color:${f.strong};font-weight:700;font-size:14px">${esc(c.brand)}</div>
 <div>${esc(c.address)}${c.phone ? ` · ${esc(c.phone)}` : ""}</div>
 <div><a href="${safeUrl(c.website)}" style="color:${f.link}">${esc(c.visitText)}</a>${c.visitText && c.unsubText ? " · " : ""}<a href="${safeUrl(c.unsubscribe)}" style="color:${f.text}">${esc(c.unsubText)}</a></div>
-${c.footerNote ? `<div style="margin-top:6px;opacity:.85">${esc(c.footerNote)}</div>` : ""}
+${c.footerNote ? `<div style="margin-top:6px;opacity:.85">${esc(c.footerNote)}</div>` : ""}<!--cms-social-->
 </td></tr></table></td></tr></table></body></html>`;
 }
 const button = (text, link, accent) => text ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:22px auto 4px"><tr><td style="background:${accent};border-radius:999px"><a href="${safeUrl(link)}" style="display:inline-block;padding:14px 32px;color:#ffffff;font:700 15px Arial,sans-serif;text-decoration:none">${esc(text)}</a></td></tr></table>` : "";
@@ -130,13 +131,13 @@ const h1 = (t, accent) => `<h1 style="margin:0 0 10px;font:700 28px/1.25 Georgia
 const templates = [
   /* ── 1. FOOD ─────────────────────────────────────────────── */
   {
-    id: "new-menu", name: "New Menu Launch", category: "Food", icon: "🍽️",
+    id: "new-menu", name: "New Menu Launch", category: "Food", icon: "",
     description: "Announce a new seasonal menu and show off three signature dishes.",
     schema: [...commonFields,
       F.image("heroImage", "Banner image"), F.text("headline", "Headline", { max: 80 }), F.area("intro", "Intro message", { max: 400 }),
       F.list("dishes", "Featured dishes", [F.text("name", "Dish name"), F.area("description", "Short description"), F.text("price", "Price (e.g. ₹349)"), F.image("image", "Photo")], { max: 6, itemLabel: "name" }),
       F.text("ctaText", "Button text"), F.url("ctaLink", "Button link")],
-    defaults: { ...commonDefaults, subject: "Our new menu is here 🍴", preheader: "Fresh flavours, new favourites — taste what's new.", heroImage: "", headline: "Meet our new seasonal menu", intro: "We have been cooking up something special. Come and taste the dishes our chefs are most excited about this season.",
+    defaults: { ...commonDefaults, subject: "Our new menu is here", preheader: "Fresh flavours, new favourites — taste what's new.", heroImage: "", headline: "Meet our new seasonal menu", intro: "We have been cooking up something special. Come and taste the dishes our chefs are most excited about this season.",
       dishes: [{ name: "Smoked Paneer Tikka", description: "Charred over coal, finished with mint chutney.", price: "₹329", image: "" }, { name: "Truffle Mushroom Risotto", description: "Creamy arborio rice, wild mushrooms, parmesan.", price: "₹449", image: "" }, { name: "Mango Cheesecake Jar", description: "Alphonso mango, biscuit crumb, whipped cream.", price: "₹189", image: "" }],
       ctaText: "Reserve a table", ctaLink: "https://example.com/reserve" },
     render(c) {
@@ -149,7 +150,7 @@ const templates = [
   },
   /* ── 2. PROMOTION ────────────────────────────────────────── */
   {
-    id: "promo-offer", name: "Discount Offer", category: "Promotion", icon: "🏷️",
+    id: "promo-offer", name: "Discount Offer", category: "Promotion", icon: "",
     description: "A big-number discount with a coupon code and an expiry date.",
     schema: [...commonFields, F.text("kicker", "Small heading above the offer"), F.text("offer", "Offer (e.g. 30% OFF)", { max: 24 }), F.text("headline", "Headline", { max: 80 }), F.area("message", "Message", { max: 400 }),
       F.text("code", "Coupon code"), F.text("validity", "Valid until"), F.area("terms", "Terms & conditions", { max: 300 }), F.text("ctaText", "Button text"), F.url("ctaLink", "Button link"), F.image("image", "Image (optional)")],
@@ -165,7 +166,7 @@ const templates = [
   },
   /* ── 3. PROMOTION (combos) ───────────────────────────────── */
   {
-    id: "weekend-special", name: "Weekend / Festival Special", category: "Promotion", icon: "🎉",
+    id: "weekend-special", name: "Weekend / Festival Special", category: "Promotion", icon: "",
     description: "Highlight combo deals for the weekend or a festival with prices.",
     schema: [...commonFields, F.image("heroImage", "Banner image"), F.text("kicker", "Small heading"), F.text("headline", "Headline", { max: 80 }), F.area("intro", "Intro message", { max: 300 }),
       F.list("combos", "Combos", [F.text("title", "Combo name"), F.area("includes", "What's included"), F.text("price", "Price"), F.text("was", "Old price (struck through)")], { max: 5, itemLabel: "title" }),
@@ -183,7 +184,7 @@ const templates = [
   },
   /* ── 4. EVENT ────────────────────────────────────────────── */
   {
-    id: "event-invite", name: "Event Invitation", category: "Event", icon: "📅",
+    id: "event-invite", name: "Event Invitation", category: "Event", icon: "",
     description: "Invite guests to a tasting night, live music evening or special event, with RSVP.",
     schema: [...commonFields, F.image("heroImage", "Banner image"), F.text("kicker", "Small heading"), F.text("eventName", "Event name", { max: 80 }), F.area("description", "About the event", { max: 500 }),
       F.text("date", "Date"), F.text("time", "Time"), F.text("venue", "Venue"), F.text("price", "Entry / price"),
@@ -203,15 +204,15 @@ ${hl ? `<ul style="margin:18px 0 0;padding-left:20px;font-size:14.5px;line-heigh
   },
   /* ── 5. THANK YOU ────────────────────────────────────────── */
   {
-    id: "thank-you", name: "Thank You & Review Request", category: "Engagement", icon: "💌",
+    id: "thank-you", name: "Thank You & Review Request", category: "Engagement", icon: "",
     description: "Thank guests after their visit, ask for a review and offer a reward for next time.",
     schema: [...commonFields, F.text("headline", "Headline", { max: 80 }), F.area("message", "Message", { max: 500 }), F.text("rewardTitle", "Reward heading"), F.text("rewardText", "Reward text"), F.text("code", "Reward code"),
       F.text("reviewText", "Review button text"), F.url("reviewLink", "Review link (e.g. Google review)"), F.text("signoff", "Sign-off name")],
-    defaults: { ...commonDefaults, accent: "#2980b9", subject: "Thank you for dining with us, {{name}} 💙", preheader: "How was your meal? Tell us in 30 seconds.", headline: "Thank you for visiting!", message: "It was a pleasure to serve you. We'd love to hear how everything was — your feedback helps us make every visit better.",
+    defaults: { ...commonDefaults, accent: "#2980b9", subject: "Thank you for dining with us, {{name}}", preheader: "How was your meal? Tell us in 30 seconds.", headline: "Thank you for visiting!", message: "It was a pleasure to serve you. We'd love to hear how everything was — your feedback helps us make every visit better.",
       rewardTitle: "A little something for next time", rewardText: "Enjoy a free dessert with your next main course.", code: "THANKS-DESSERT", reviewText: "Leave a review", reviewLink: "https://example.com/review", signoff: "— The team at Your Restaurant" },
     render(c) {
       const a = color(c.accent, "#2980b9");
-      return shell(c, `${pad(`<div style="font-size:46px">🙏</div>${h1(c.headline)}<p style="margin:0;font-size:15px;line-height:1.7;color:#555">${nl(c.message)}</p>${button(c.reviewText, c.reviewLink, a)}`)}
+      return shell(c, `${pad(`<div style="font-size:46px"></div>${h1(c.headline)}<p style="margin:0;font-size:15px;line-height:1.7;color:#555">${nl(c.message)}</p>${button(c.reviewText, c.reviewLink, a)}`)}
 <tr><td style="padding:0 32px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f9fb;border-radius:12px"><tr><td style="padding:20px;text-align:center"><div style="font:700 17px Georgia,serif;color:#1f1f1f">${esc(c.rewardTitle)}</div><div style="font-size:14px;color:#666;margin:6px 0 12px">${nl(c.rewardText)}</div><span style="display:inline-block;border:2px dashed ${a};border-radius:10px;padding:8px 20px;font:700 18px 'Courier New',monospace;letter-spacing:3px;color:#1f1f1f">${esc(c.code)}</span></td></tr></table></td></tr>
 <tr><td style="padding:14px 32px 30px;text-align:center;font:italic 15px Georgia,serif;color:#777">${esc(c.signoff)}</td></tr>`, "letter");
     },
@@ -219,22 +220,84 @@ ${hl ? `<ul style="margin:18px 0 0;padding-left:20px;font-size:14.5px;line-heigh
 ];
 
 templates.push(...require("./emailTemplatesMore")({ F, esc, nl, color, safeUrl, tint, LAYOUTS, button, img, pad, h1, shell, commonFields, commonDefaults }));
+const premiumSet = require("./emailTemplatesPremium")({ F, esc, nl, color, safeUrl, tint, LAYOUTS, button, img, pad, h1, shell, commonFields, commonDefaults });
+const upgradeTargets = templates.slice(); // the 20 earlier templates get the photo / video / motion treatment below
+templates.push(...premiumSet);
+const designH = { F, esc, nl, color, safeUrl, tint, LAYOUTS, shell, button, img, pad, h1, commonFields, commonDefaults };
+for (const f of ["A", "B", "C", "D"]) require(`./emailDesigns${f}`)(upgradeTargets, premiumSet.media, designH);
 
-/* "Add an image anywhere": every template gets a repeatable Images group; each picture is placed at the top, after any content block, or at the bottom */
+/* ── extras every template gets: free images, content blocks, social links, coupon code and a colour theme ── */
 const IMG_POS = [{ value: "top", label: "Top (under the header)" }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `After section ${n}` })), { value: "bottom", label: "Bottom (above the footer)" }];
 const IMG_SIZES = { full: 100, large: 80, medium: 55, small: 30 };
-const IMAGES_FIELD = F.list("images", "Extra images", [
+const SOCIALS = { instagram: ["Instagram", "#e1306c"], facebook: ["Facebook", "#1877f2"], whatsapp: ["WhatsApp", "#25a244"], youtube: ["YouTube", "#e11d1d"], x: ["X", "#111111"], tiktok: ["TikTok", "#111111"], google: ["Google reviews", "#4285f4"], tripadvisor: ["Tripadvisor", "#2f9e6f"] };
+const THEMES = [
+  { id: "", label: "Original", accent: "", dark: false, bar: "" },
+  { id: "dark", label: "Dark", accent: "#e8a33d", dark: true, bar: "" },
+  { id: "festive", label: "Festive", accent: "#b3122d", dark: false, bar: "linear-gradient(90deg,#b3122d,#e8b830,#b3122d)" },
+  { id: "fresh", label: "Fresh green", accent: "#2e8b57", dark: false, bar: "linear-gradient(90deg,#2e8b57,#9bd36b)" },
+  { id: "ocean", label: "Ocean blue", accent: "#1f6feb", dark: false, bar: "linear-gradient(90deg,#1f6feb,#5ec2f2)" },
+  { id: "royal", label: "Royal night", accent: "#a78bfa", dark: true, bar: "linear-gradient(90deg,#7c3aed,#a78bfa)" },
+];
+const themeById = Object.fromEntries(THEMES.map((t) => [t.id, t]));
+const opt = (arr) => arr.map(([value, label]) => ({ value, label }));
+const SEL = (key, label, options, def, when) => ({ key, label, type: "select", options, def, ...(when ? { when } : {}) });
+const BLOCK_TYPES = opt([["text", "Text"], ["button", "Button"], ["divider", "Divider line"], ["spacer", "Spacer"], ["video", "Video thumbnail"], ["social", "Social icons"]]);
+const RANGE = (key, label, min, max, step, def, unit = "") => ({ key, label, type: "range", min, max, step, def, unit });
+const IMAGES_FIELD = { ...F.list("images", "Extra images", [
   F.image("src", "Image"), F.text("alt", "Description (for screen readers)", { max: 120 }), F.url("link", "Link when clicked (optional)"),
-  { key: "position", label: "Position", type: "select", options: IMG_POS, def: "bottom" },
-  { key: "size", label: "Size", type: "select", options: [{ value: "full", label: "Full width" }, { value: "large", label: "Large (80%)" }, { value: "medium", label: "Medium (55%)" }, { value: "small", label: "Small (30%)" }], def: "full" },
-  { key: "align", label: "Alignment", type: "select", options: [{ value: "center", label: "Centre" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }], def: "center" },
-], { max: 8, itemLabel: "alt" });
-for (const t of templates) { if (!t.schema.some((f) => f.key === "images")) t.schema = [...t.schema, IMAGES_FIELD]; t.defaults = { ...t.defaults, images: [] }; }
+  SEL("position", "Position (or drag the picture)", IMG_POS, "bottom"),
+  SEL("align", "Alignment (or drag sideways)", opt([["center", "Centre"], ["left", "Left"], ["right", "Right"]]), "center"),
+  RANGE("width", "Width (or drag the corner handle)", 10, 100, 1, 100, "%"),
+  RANGE("opacity", "Opacity", 10, 100, 1, 100, "%"),
+  RANGE("radius", "Rounded corners", 0, 60, 1, 0, "px"),
+], { max: 8, itemLabel: "alt" }), group: "design" };
+const BLOCKS_FIELD = { ...F.list("blocks", "Content blocks", [
+  SEL("type", "Block type", BLOCK_TYPES, "text"),
+  SEL("position", "Position", IMG_POS, "bottom"),
+  F.text("heading", "Heading", { max: 80, when: { key: "type", in: ["text"] } }),
+  F.area("text", "Text", { max: 500, when: { key: "type", in: ["text"] } }),
+  F.text("buttonText", "Button text", { max: 40, when: { key: "type", in: ["button"] } }),
+  F.url("url", "Link", { when: { key: "type", in: ["button", "video"] } }),
+  F.image("image", "Video thumbnail", { when: { key: "type", in: ["video"] } }),
+  F.text("alt", "Video title", { max: 100, when: { key: "type", in: ["video"] } }),
+  SEL("height", "Height", opt([["s", "Small"], ["m", "Medium"], ["l", "Large"]]), "m", { key: "type", in: ["spacer"] }),
+  SEL("align", "Alignment", opt([["center", "Centre"], ["left", "Left"]]), "center", { key: "type", in: ["text", "button"] }),
+], { max: 12, itemLabel: "heading" }), group: "design" };
+const SOCIAL_FIELD = { ...F.list("social", "Social media links (footer)", [
+  SEL("network", "Network", opt(Object.entries(SOCIALS).map(([k, v]) => [k, v[0]])), "instagram"), F.url("url", "Profile link"),
+], { max: 8 }), group: "design" };
+const EXTRA_FIELDS = [BLOCKS_FIELD, IMAGES_FIELD, SOCIAL_FIELD,
+  { ...F.text("couponCode", "Coupon code (fills {{coupon_code}})", { max: 24 }), group: "design" },
+  { ...SEL("theme", "Colour theme", opt(THEMES.map((t) => [t.id, t.label])), ""), hidden: true, group: "design" }];
+for (const t of templates) { t.schema = [...t.schema.filter((f) => !EXTRA_FIELDS.some((e) => e.key === f.key)), ...EXTRA_FIELDS]; t.defaults = { ...t.defaults, images: [], blocks: [], social: [], couponCode: "", theme: "" }; }
 
-/** splits the body markup into its top-level <tr> rows and puts the extra images between them */
-function insertImages(html, images) {
-  const list = (images || []).filter((i) => i && i.src && String(i.src).split("\u0006")[0].trim());
-  if (!list.length) return html;
+/** a row of social links (footer, or a "Social icons" block) */
+const socialRow = (items, align = "center") => {
+  const links = (items || []).filter((i) => i && SOCIALS[i.network] && safeUrl(i.url) !== "#");
+  if (!links.length) return "";
+  return `<div style="text-align:${align};margin:10px 0 2px;line-height:1">${links.map((i) => `<a href="${safeUrl(i.url)}" target="_blank" style="display:inline-block;margin:3px 3px;padding:7px 13px;border-radius:999px;background:${SOCIALS[i.network][1]};color:#ffffff;font:700 12px Arial,Helvetica,sans-serif;text-decoration:none">${esc(SOCIALS[i.network][0])}</a>`).join("")}</div>`;
+};
+const imageRow = (i, idx, preview) => {
+  const pct = Math.min(100, Math.max(10, Number(i.width) || IMG_SIZES[i.size] || 100)), al = ["left", "right"].includes(i.align) ? i.align : "center";
+  const op = Math.min(100, Math.max(10, Number(i.opacity) || 100)) / 100, rad = Math.min(60, Math.max(0, Number(i.radius) || 0));
+  const st = `display:inline-block;width:${pct}%;max-width:100%;height:auto;border:0;${op < 1 ? `opacity:${op};` : ""}${rad ? `border-radius:${rad}px;` : ""}`;
+  const tag = `<img src="${safeUrl(i.src)}" alt="${esc(plain(i.alt))}" width="${Math.round(6 * pct)}" style="${st}"${preview ? ` data-layer-flow="${idx}" data-img="images.${idx}.src" data-w="${pct}" data-o="${op}" data-r="${rad}" draggable="false"` : ""}>`;
+  const link = !preview && i.link && safeUrl(i.link) !== "#" ? `<a href="${safeUrl(i.link)}" target="_blank" style="text-decoration:none">${tag}</a>` : tag;
+  return `<tr data-cms-img="${idx}"><td align="${al}" style="padding:${pct === 100 && !rad ? "0" : "14px 24px"};text-align:${al};line-height:0;font-size:0">${link}</td></tr>`;
+};
+const blockRow = (b, accent) => {
+  const al = b.align === "left" ? "left" : "center", pad = "padding:14px 28px";
+  if (b.type === "text") return (b.heading || b.text) ? `<tr><td style="${pad};text-align:${al}">${b.heading ? `<div style="font:700 20px Georgia,serif;color:#1f1f1f;margin-bottom:6px">${esc(b.heading)}</div>` : ""}${b.text ? `<div style="font:15px/1.6 Arial,sans-serif;color:#555">${nl(b.text)}</div>` : ""}</td></tr>` : "";
+  if (b.type === "button") return b.buttonText ? `<tr><td align="${al}" style="${pad};text-align:${al}">${button(plain(b.buttonText), b.url, accent).replace('align="center"', `align="${al}"`).replace("margin:22px auto 4px", al === "left" ? "margin:0" : "margin:0 auto")}</td></tr>` : "";
+  if (b.type === "divider") return `<tr><td style="padding:10px 28px"><div style="border-top:1px solid #dddddd;height:1px;line-height:1px;font-size:1px">&nbsp;</div></td></tr>`;
+  if (b.type === "spacer") { const h = { s: 12, m: 28, l: 52 }[b.height] || 28; return `<tr><td style="height:${h}px;line-height:${h}px;font-size:1px">&nbsp;</td></tr>`; }
+  if (b.type === "video") return b.image ? `<tr><td align="center" style="padding:14px 28px;text-align:center"><a href="${safeUrl(b.url)}" target="_blank" style="text-decoration:none;color:inherit;display:block"><img src="${safeUrl(b.image)}" alt="${esc(plain(b.alt))}" width="540" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:10px"><span style="display:inline-block;margin-top:10px;background:${accent};color:#ffffff;border-radius:999px;padding:9px 20px;font:700 14px Arial,sans-serif">&#9654; ${esc(plain(b.alt) || "Watch the video")}</span></a></td></tr>` : "";
+  if (b.type === "social") return `<tr><td style="padding:10px 28px">${b.__social || ""}</td></tr>`;
+  return "";
+};
+/** splits the body markup into its top-level <tr> rows and puts the extra rows (images, blocks, theme bar) between them */
+function insertRows(html, extra, preview) {
+  if (!extra.length && !preview) return html;
   const a = html.indexOf("<!--cms-body-->"), b = html.indexOf("<!--/cms-body-->");
   if (a < 0 || b < a) return html;
   const body = html.slice(a + 15, b), rows = [], re = /<(\/?)tr\b[^>]*>/gi;
@@ -242,16 +305,44 @@ function insertImages(html, images) {
   while ((m = re.exec(body))) {
     if (!m[1]) { if (depth++ === 0) start = m.index; } else if (--depth === 0 && start >= 0) { rows.push(body.slice(start, m.index + m[0].length)); start = -1; }
   }
-  const rowHtml = (i) => {
-    const pct = IMG_SIZES[i.size] || 100, al = ["left", "right"].includes(i.align) ? i.align : "center";
-    const tag = `<img src="${safeUrl(i.src)}" alt="${esc(String(i.alt || "").replace(TOK, "$2"))}" width="${Math.round(6 * pct)}" style="display:inline-block;width:${pct}%;max-width:100%;height:auto;border:0">`;
-    const link = i.link && safeUrl(i.link) !== "#" ? `<a href="${safeUrl(i.link)}" target="_blank" style="text-decoration:none">${tag}</a>` : tag;
-    return `<tr><td align="${al}" style="padding:${pct === 100 ? "0" : "14px 24px"};text-align:${al};line-height:0;font-size:0">${link}</td></tr>`;
-  };
   const slots = Array.from({ length: rows.length + 1 }, () => []);
-  for (const i of list) { const at = i.position === "top" ? 0 : i.position === "bottom" ? rows.length : Math.min(Number(i.position) || rows.length, rows.length); slots[at].push(rowHtml(i)); }
-  const out = slots.map((s, k) => s.join("") + (rows[k] || "")).join("");
-  return html.slice(0, a) + out + html.slice(b + 16);
+  for (const e of extra) { const at = e.position === "top" ? 0 : e.position === "bottom" ? rows.length : Math.min(Math.max(Number(e.position) || rows.length, 0), rows.length); slots[at].push(e.html); }
+  const tag = (r) => (preview ? r.replace(/^<tr\b/i, "<tr data-cms-row") : r);
+  return html.slice(0, a) + slots.map((sl, k) => sl.join("") + (rows[k] ? tag(rows[k]) : "")).join("") + html.slice(b + 16);
+}
+
+/* ── merge tags: {{customer_name}} {{first_name}} {{restaurant_name}} {{coupon_code}} {{email}} — filled per recipient ── */
+const TAGS = [["customer_name", "Customer's full name"], ["first_name", "Customer's first name"], ["restaurant_name", "Your restaurant name"], ["coupon_code", "Your coupon code"], ["email", "Customer's email"]];
+const sampleVars = (c) => ({ customer_name: "Alex Morgan", first_name: "Alex", restaurant_name: plain(c.brand), coupon_code: plain(c.couponCode) || "WELCOME10", email: "alex@example.com" });
+function mergeTags(str, vars) {
+  const v = { ...vars, name: vars.first_name };
+  return String(str).replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (m, k) => (Object.prototype.hasOwnProperty.call(v, k.toLowerCase()) ? esc(v[k.toLowerCase()] || "") : m));
+}
+
+/* ── dark themes: flips light backgrounds / dark text to their dark counterparts, keeps brand colours ── */
+function hsl(hex) {
+  let h = hex.replace("#", ""); if (h.length === 3) h = h.split("").map((x) => x + x).join("");
+  const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let hh = 0, ss = 0;
+  if (d) { ss = d / (1 - Math.abs(2 * l - 1)); hh = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; }
+  return [hh, ss, l];
+}
+function toHex(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return "#" + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("");
+}
+function darkColor(hex, prop) {
+  const [h, s, l] = hsl(hex), isText = prop === "color", isBorder = /^border/.test(prop);
+  if (isText) { if (l >= 0.9 && s < 0.2) return hex; if (s < 0.3) return toHex(h, s, 0.55 + (1 - l) * 0.45); return toHex(h, s, Math.max(l, 0.62)); }
+  if (isBorder) return s < 0.3 && l > 0.6 ? toHex(h, s, 0.24) : hex;
+  if (l > 0.78) return toHex(h, s * 0.55, 0.08 + (1 - l) * 0.6); // light surface → dark surface
+  return hex;
+}
+function applyDark(html) {
+  html = html.replace(/\b(bgcolor|color)="(#[0-9a-f]{3}|#[0-9a-f]{6})"/gi, (m, a, hx) => `${a}="${darkColor(hx, a.toLowerCase() === "bgcolor" ? "background" : "color")}"`);
+  return html.replace(/(style="[^"]*")/gi, (attr) => attr.replace(/(background(?:-color)?|color|border(?:-[a-z]+)?)\s*:\s*([^;"]*)/gi, (m, prop, val) => `${prop}:${val.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi, (hx) => darkColor(hx, prop.toLowerCase()))}`));
 }
 const byId = Object.fromEntries(templates.map((t) => [t.id, t]));
 
@@ -288,7 +379,13 @@ function renderEmail(tpl, content, { preview = false, scroll = 0 } = {}) {
   const clean_ = clean(tpl, content || tpl.defaults);
   MARK_IMAGES = !!preview;
   const wrapped = wrapContent(tpl, clean_, preview);
-  const html = pruneEmpty(insertImages(tpl.render(wrapped), wrapped.images)).replace(/<!--\/?cms-body-->/g, "");
+  const th = themeById[clean_.theme] || THEMES[0];
+  const socialHtml = socialRow(wrapped.social);
+  const extra = [];
+  if (th.bar) extra.push({ position: "top", html: `<tr><td style="height:6px;line-height:6px;font-size:1px;background:${th.bar}">&nbsp;</td></tr>` });
+  for (const b of wrapped.blocks || []) { const h = blockRow({ ...b, __social: socialHtml }, color(clean_.accent, "#c0392b")); if (h) extra.push({ position: b.position, html: h }); }
+  (wrapped.images || []).forEach((i, idx) => { if (i && i.src && String(i.src).split("\u0006")[0].trim()) extra.push({ position: i.position, html: imageRow(i, idx, preview) }); });
+  const html = pruneEmpty(insertRows(tpl.render(wrapped), extra, preview)).replace(/<!--\/?cms-body-->/g, "").replace("<!--cms-social-->", socialHtml);
   const inline = (p) => { const v = clean_.styles[p]; return v ? ` style="${v.color ? `color:${v.color};` : ""}${v.font ? `font-family:${fontById[v.font].stack};` : ""}"` : ""; };
   let out = html.replace(/<[^<>]*>/g, (tag) => tag.replace(TOK, "$2")).replace(TOK, (_, p, t, off, str) => {
     let inner = preview ? `<span data-f="${p}"${inline(p)}>${t}</span>` : (clean_.styles[p] ? `<span${inline(p)}>${t}</span>` : t);
@@ -297,7 +394,9 @@ function renderEmail(tpl, content, { preview = false, scroll = 0 } = {}) {
     if (L && !inAnchor) inner = `<a href="${esc(L.url)}" target="_blank" style="color:inherit;text-decoration:${L.block ? "none" : "underline"};${L.block ? "display:block;" : ""}">${inner}</a>`;
     return inner;
   });
-  if (preview) out = out.replace("</head>", `<style>${PREVIEW_CSS}${LIST_CSS}</style></head>`).replace("</body>", `${scroll ? `<script>window.scrollTo(0,${Number(scroll) || 0});</script>` : ""}<script>window.__CMS_LISTS=${JSON.stringify(listMap(tpl.schema, false))}</script><script>${LIST_JS}</script><script>${PREVIEW_JS}</script></body>`);
+  if (th.dark) out = applyDark(out);
+  if (preview) out = mergeTags(out, sampleVars(clean_));
+  if (preview) out = out.replace("</head>", `<style>${PREVIEW_CSS}${LIST_CSS}${layers.LAYER_EDIT_CSS}</style></head>`).replace("</body>", `<script>${layers.LAYER_JS}</script>${scroll ? `<script>window.scrollTo(0,${Number(scroll) || 0});</script>` : ""}<script>window.__CMS_LISTS=${JSON.stringify(listMap(tpl.schema, false))}</script><script>${LIST_JS}</script><script>${PREVIEW_JS}</script></body>`);
   return out;
 }
 const meta = (t) => ({ id: t.id, name: t.name, category: t.category, description: t.description, icon: t.icon, accent: t.defaults.accent });
@@ -309,12 +408,14 @@ function clean(tpl, content) {
     for (const f of schema) {
       const v = src ? src[f.key] : undefined;
       if (f.type === "list") out[f.key] = (Array.isArray(v) ? v : []).slice(0, f.max || 10).map((it) => walk(f.items, it));
+      else if (f.type === "range") out[f.key] = String(layers.num(v == null || v === "" ? f.def : v, f.min, f.max, f.def));
       else if (f.type === "select") out[f.key] = (f.options || []).some((o) => o.value === String(v)) ? String(v) : (f.def || f.options[0].value);
       else out[f.key] = String(v == null ? (f.def || "") : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, "").slice(0, f.type === "textarea" ? (f.max || 600) : (f.max || 300));
     }
     return out;
   };
+  if (content && Array.isArray(content.images)) content = { ...content, images: content.images.map((i) => (i && i.width === undefined && IMG_SIZES[i.size] ? { ...i, width: IMG_SIZES[i.size] } : i)) }; // older saves used a size preset
   return { ...walk(tpl.schema, content || {}), styles: cleanStyles(content && content.styles), links: cleanLinks(content && content.links) };
 }
 
-module.exports = { templates, byId, meta, clean, esc, renderEmail, FONTS };
+module.exports = { templates, byId, meta, clean, esc, renderEmail, FONTS, THEMES, TAGS, mergeTags, sampleVars, SOCIALS };

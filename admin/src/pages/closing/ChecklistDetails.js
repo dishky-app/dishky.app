@@ -24,6 +24,7 @@ import "../IngredientDetails.css";
 import "../ModalCSS.css";
 import "../waste/WasteManagement.css";
 import "./DailyClosing.css";
+import { goBack } from "../../utils/goBack";
 
 const CYL_TYPES = ["LPG 19 kg", "LPG 14.2 kg", "LPG 5 kg", "Other"];
 const n = (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? 0 : Number(v));
@@ -105,7 +106,7 @@ export default function ChecklistDetails({ kind }) {
   if (missing) {
     return (
       <div className="details-container">
-        <div className="details-header"><button className="back-btn" onClick={() => navigate(base)} /><h2>{word} checklist not found</h2></div>
+        <div className="details-header"><button className="back-btn" onClick={() => goBack(navigate, base)} /><h2>{word} checklist not found</h2></div>
         <div className="details-body"><p>This checklist no longer exists. It may have been deleted.</p></div>
       </div>
     );
@@ -155,7 +156,7 @@ export default function ChecklistDetails({ kind }) {
   return (
     <div className="details-container">
       <div className="details-header">
-        <button className="back-btn" onClick={() => { cancelEdit(); navigate(base); }} />
+        <button className="back-btn" onClick={() => { cancelEdit(); goBack(navigate, base); }} />
         <h2>{word} — {dmy(entry.date)}</h2>
         <span className={`chk-badge ${locked ? "done" : "draft"}`}>{locked ? "Submitted" : "Draft"}</span>
         {!ed && (

@@ -49,7 +49,6 @@ import categoryCardsIcon from "../../icon/sidebar/category-cards.png";
 import auditLogsIcon from "../../icon/sidebar/audit-logs.png";
 import documentsIcon from "../../icon/sidebar/documents.png";
 import bankAccountsIcon from "../../icon/sidebar/bank-accounts.png";
-import themeSettingsIcon from "../../icon/sidebar/theme-settings.png";
 import supportIcon from "../../icon/sidebar/chat.png"; // Support & Complaints (no dedicated icon in the old set)
 import allWasteIcon from "../../icon/sidebar/all-waste.png";
 import creditAccountsIcon from "../../icon/sidebar/credit-accounts.png";
@@ -244,7 +243,9 @@ const computeHoverPosition = (index, rect) => {
   return { index, top, left: rect.right + 8 };
 };
 
-const Sidebar = ({ isOpen, setIsOpen }) => {
+const Sidebar = ({ isOpen: isOpenProp, setIsOpen, mobile = false, mobileOpen = false, onMobileClose }) => {
+  // inside the off-canvas drawer the menu is always shown expanded
+  const isOpen = mobile ? true : isOpenProp;
   const [openMenu, setOpenMenu] = useState(null);
   const [hoverMenu, setHoverMenu] = useState(null);
   const location = useLocation();
@@ -325,9 +326,15 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     });
   }, [location.pathname, menu]);
 
-  // Auto-collapse the sidebar on narrow screens (<578px)
+  // close the drawer after navigating (phones)
   React.useEffect(() => {
-    const AUTO_COLLAPSE_BREAKPOINT = 578;
+    if (mobile && onMobileClose) onMobileClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
+
+  // Auto-collapse the sidebar on narrow screens
+  React.useEffect(() => {
+    const AUTO_COLLAPSE_BREAKPOINT = 1100; // tablets / small laptops start with the icon rail
 
     const handleResize = () => {
       if (window.innerWidth < AUTO_COLLAPSE_BREAKPOINT) {
@@ -344,18 +351,16 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
 
   return (
     <motion.aside
-      className="sidebar"
+      className={`sidebar${mobile ? " sidebar--drawer" : ""}${mobile && mobileOpen ? " is-drawer-open" : ""}`}
       initial={false}
-      animate={{ width: isOpen ? 248 : 72 }}
-      transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+      animate={mobile ? { width: 272 } : { width: isOpen ? 248 : 72 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
     >
       {/* ── BRAND ── */}
       <div
         className="sidebar-brand"
-        onClick={() => setIsOpen((prev) => !prev)}
-        data-bs-toggle="tooltip"
-        data-bs-placement="right"
-        data-bs-title={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+        onClick={() => (mobile ? onMobileClose && onMobileClose() : setIsOpen((prev) => !prev))}
+        {...(mobile ? {} : { "data-bs-toggle": "tooltip", "data-bs-placement": "right", "data-bs-title": isOpen ? "Collapse sidebar" : "Expand sidebar" })}
       >
         <div className="brand-icon-wrap">
           <img src={logoShrink} alt="Dishky" className="brand-icon-img" />

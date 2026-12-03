@@ -21,6 +21,7 @@ import {
 } from "recharts";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 /* ─── Palette ─────────────────────────────────────────── */
 const K = {
   orange: "#ff9f43", amber: "#f0a500", green: "#1dd1a1",
@@ -253,6 +254,7 @@ const KitchenReports = ({ adminData = {} }) => {
       <div className="k-header">
         <div className="k-header-row">
           <div className="header-title-row">
+            <PageBack />
             <div className="header-collapse-col">
               <button
                 type="button"
@@ -381,7 +383,7 @@ const KitchenReports = ({ adminData = {} }) => {
         <SectionTitle accent={K.blue}>Staff Attendance This Month</SectionTitle>
         {attData.length === 0 ? <p className="k-empty">No attendance data</p> : (
           <>
-            <ResponsiveContainer width="100%" height={170}>
+            <ResponsiveContainer debounce={200} width="100%" height={170}>
               <BarChart data={attData} margin={{ top: 4, right: 10, left: -15, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#f0f0f0" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: K.muted }} />
@@ -418,7 +420,7 @@ const KitchenReports = ({ adminData = {} }) => {
           <div className="k-card-split-inner">
             <SectionTitle accent={K.red}>Stock Health Overview</SectionTitle>
             {stockPie.length === 0 ? <p className="k-empty">No stock data</p> : (
-              <ResponsiveContainer width="100%" height={180}>
+              <ResponsiveContainer debounce={200} width="100%" height={180}>
                 <PieChart>
                   <Pie data={stockPie} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={80} outerRadius={100}
                     animationEasing="cubic-bezier(0.4,0,0.2,1)" activeIndex={activePie} activeShape={renderActiveShape}
@@ -437,7 +439,7 @@ const KitchenReports = ({ adminData = {} }) => {
             <SectionTitle accent={K.amber}>Ingredient Stock Levels (critical — {lowStock})</SectionTitle>
             {stockData.length === 0 ? <p className="k-empty">No stock data</p> : (
               <div className="k-stock-scroll">
-                <ResponsiveContainer width="100%" height={Math.max(stockData.length * 20, 100)}>
+                <ResponsiveContainer debounce={200} width="100%" height={Math.max(stockData.length * 20, 100)}>
                   <BarChart data={stockData} layout="vertical" barCategoryGap={4}>
                     <XAxis type="number" />
                     <YAxis dataKey="name" type="category" width={120} tick={{ fontSize: 10, fill: "#111" }} />

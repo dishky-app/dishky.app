@@ -9,6 +9,7 @@
     "framer-motion": "^12.23.26",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
+    "lottie-react": "^2.4.1",
     "qrcode": "^1.5.4",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.3",

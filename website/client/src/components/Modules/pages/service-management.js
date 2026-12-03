@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { useInterval } from "../../ui/kit.js";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal } from "./parts/kit.js";
 
 const R = [["Opening", 10, 11, "#f77763"], ["Mise en place", 11, 12, "#f99b8c"], ["Lunch service", 12, 16, "#f33214"], ["Cleaning", 16, 18, "#f4462b"], ["Dinner service", 18, 22, "#f7816f"], ["Closing", 22, 24, "#f66b56"]];
 const H0 = 10, H1 = 24;

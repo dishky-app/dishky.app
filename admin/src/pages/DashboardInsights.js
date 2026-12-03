@@ -223,8 +223,8 @@ export function ClosingCard({ closings, isToday, opsDay, fromDate, toDate, navig
               <thead><tr><th>Date</th><th>Closed by</th><th className="dx-num">EB units</th><th className="dx-num">Gas left</th><th className="dx-num">Cash variance</th><th>Checks</th></tr></thead>
               <tbody>
                 {[...rows].reverse().map((c) => (
-                  <tr key={c.id || c.date} style={{ cursor: "pointer" }} onClick={(e) => { stop(e); if (onExpand) onExpand(e, { id: c.date, label: c.date, src: "day" }); }}>
-                    <td>{c.date}{c.status !== "submitted" && <span className="dx-draft">draft</span>}</td>
+                  <tr key={c.id || c.date} style={{ cursor: "pointer" }} onClick={(e) => { stop(e); if (onExpand) onExpand(e, { id: c.date, label: fmtDate(c.date), src: "day" }); }}>
+                    <td>{fmtDate(c.date)}{c.status !== "submitted" && <span className="dx-draft">draft</span>}</td>
                     <td>{c.closedBy || c.submittedByName || "—"}</td>
                     <td className="dx-num">{r2((c.electricity || []).reduce((t, m) => t + (Number(m.consumption) || 0), 0))}</td>
                     <td className="dx-num">{r2((c.cylinders || []).reduce((t, m) => t + (Number(m.remainingKg) || 0), 0))} kg</td>
@@ -292,7 +292,7 @@ function ChecklistInsights({ kind, docs, navigate, onExpand }) {
       <div className="dx-chk-charts">
         <div className="dx-chk-donut"><Donut data={m.slices} total={m.total} center={`${m.pct}%`} label="done" noun="Checks" src="check" /></div>
         <div className="dx-chk-bars">
-          <ExpandBars data={m.perDay} fmtX={(d) => String(d).slice(5)} src="day" focus={null} onPick={(f) => onExpand && onExpand(null, f)}
+          <ExpandBars data={m.perDay} fmtX={shortDM} src="day" focus={null} onPick={(f) => onExpand && onExpand(null, f)}
             bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} />
         </div>
       </div>
@@ -384,9 +384,9 @@ export function OpeningExpand({ openings, fromDate, toDate }) {
       ]} rows={[...rows].reverse().filter((r) => !focus || r.day === focus.id)}>
       {!rows.length ? <NoData message="No daily opening recorded" /> : (
         <Panes four>
-          <Pane title="Cash float counted, per day"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} valFmt={inr} bars={[{ key: "float", label: "Cash float", color: "#1dd1a1" }]} /></Pane>
-          <Pane title="Gas balance & overnight electricity, per day"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "gas", label: "Gas (kg)", color: "#ff9f43" }, { key: "eb", label: "EB overnight", color: "#f6c945" }]} /></Pane>
-          <Pane title="Checklist completion, per day"><ExpandBars data={chk.perDay} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} /></Pane>
+          <Pane title="Cash float counted, per day"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={shortDM} valFmt={inr} bars={[{ key: "float", label: "Cash float", color: "#1dd1a1" }]} /></Pane>
+          <Pane title="Gas balance & overnight electricity, per day"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={shortDM} bars={[{ key: "gas", label: "Gas (kg)", color: "#ff9f43" }, { key: "eb", label: "EB overnight", color: "#f6c945" }]} /></Pane>
+          <Pane title="Checklist completion, per day"><ExpandBars data={chk.perDay} focus={focus} onPick={setFocus} fmtX={shortDM} bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} /></Pane>
           <Pane title="Checks done vs not done (by priority)"><ExpandDonut data={chk.slices} total={chk.total} center={`${chk.pct}%`} label="done" noun="Checks" src="check" focus={focus} onPick={setFocus} /></Pane>
         </Panes>
       )}
@@ -439,7 +439,7 @@ export function WasteExpand({ waste, fromDate, toDate }) {
       ]} rows={s ? s.topItems.filter((t) => !focus || focus.src !== "item" || t.itemName === focus.id) : []}>
       {!s || !s.entries ? <NoData message="No waste logged" /> : (
         <Panes>
-          <Pane title="Waste cost per day"><ExpandBars data={s.byDay} xKey="date" focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} valFmt={inr} bars={[{ key: "cost", label: "Waste cost", color: "#ee5253" }]} /></Pane>
+          <Pane title="Waste cost per day"><ExpandBars data={s.byDay} xKey="date" focus={focus} onPick={setFocus} fmtX={shortDM} valFmt={inr} bars={[{ key: "cost", label: "Waste cost", color: "#ee5253" }]} /></Pane>
           <Pane title="Waste cost by reason (₹)"><ExpandDonut data={reasons} total={inr(s.total)} label="wasted" noun="Cost (₹)" src="reason" focus={focus} onPick={setFocus} /></Pane>
         </Panes>
       )}
@@ -487,13 +487,15 @@ function daySeries(days, from, to) {
 const ptOf = (d) => (d && d.payload ? d.payload : d) || {};
 const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
 const dimmed = (focus, src, id) => !!focus && focus.src === src && String(focus.id).toLowerCase() !== String(id).toLowerCase();
-const shortDay = (d) => { const x = startOf(d); return `${x.getDate()}/${x.getMonth() + 1}`; };
+const shortDay = (d) => { const x = startOf(d); return `${String(x.getDate()).padStart(2, "0")}-${String(x.getMonth() + 1).padStart(2, "0")}`; };
+/** "2026-07-31" → "31-07" (axis labels) */
+const shortDM = (d) => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(d)); return m ? `${m[2]}-${m[1]}` : String(d); };
 
 function Donut({ data, total, label, noun, src, onPick, center }) {
   return (
     <div className="dx-donut-wrap">
       <div className="dx-donut">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer debounce={200} width="100%" height="100%">
           <PieChart>
             <Pie data={data} dataKey="value" nameKey="label" innerRadius="64%" outerRadius="94%" paddingAngle={data.length > 1 ? 2 : 0} stroke="none" isAnimationActive animationDuration={700}
               style={onPick ? { cursor: "pointer" } : undefined} onClick={(d, _i, e) => { const x = ptOf(d); if (onPick && x.key != null) { stop(e); onPick({ id: x.key, label: x.label, src }, e); } }}>
@@ -532,13 +534,13 @@ function BarRows({ rows, src, onPick }) {
 function PerDay({ series, color, noun, onPick }) {
   return (
     <div className="dx-perday">
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer debounce={200} width="100%" height="100%">
         <BarChart data={series} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="#eef0f3" />
           <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#9ca3af" }} tickFormatter={shortDay} interval="preserveStartEnd" minTickGap={14} />
           <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#9ca3af" }} />
           <Tooltip cursor={{ fill: "rgba(17,24,39,.04)" }} wrapperStyle={{ zIndex: 50, outline: "none" }} allowEscapeViewBox={{ x: true, y: true }}
-            content={({ active, payload }) => (active && payload && payload.length ? <ChartTip active><TipBox title={payload[0].payload.day} accent={color} rows={[[noun, payload[0].payload.count]]} /></ChartTip> : null)} />
+            content={({ active, payload }) => (active && payload && payload.length ? <ChartTip active><TipBox title={fmtDate(payload[0].payload.day)} accent={color} rows={[[noun, payload[0].payload.count]]} /></ChartTip> : null)} />
           <Bar dataKey="count" fill={color} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive animationDuration={700} style={onPick ? { cursor: "pointer" } : undefined} onClick={(d, _i, e) => { const x = ptOf(d); if (onPick && x.day) { stop(e); onPick({ id: x.day, label: x.day, src: "day" }, e); } }} />
         </BarChart>
       </ResponsiveContainer>
@@ -666,8 +668,8 @@ export function MoneyShortageCard({ closings, isToday, opsDay, fromDate, toDate,
               <thead><tr><th>Date</th><th className="dx-num">Expected cash</th><th className="dx-num">Counted</th><th className="dx-num">Cash variance</th><th className="dx-num">Tally diff.</th></tr></thead>
               <tbody>
                 {rows.map((c) => (
-                  <tr key={c.id || c.date} style={{ cursor: "pointer" }} onClick={(e) => { stop(e); if (onExpand) onExpand(e, { id: c.date, label: c.date, src: "day" }); }}>
-                    <td>{c.date}{c.status !== "submitted" && <span className="dx-draft">draft</span>}</td>
+                  <tr key={c.id || c.date} style={{ cursor: "pointer" }} onClick={(e) => { stop(e); if (onExpand) onExpand(e, { id: c.date, label: fmtDate(c.date), src: "day" }); }}>
+                    <td>{fmtDate(c.date)}{c.status !== "submitted" && <span className="dx-draft">draft</span>}</td>
                     <td className="dx-num">{inr(c.cash?.expectedCash)}</td>
                     <td className="dx-num">{inr(c.cash?.cashInHand)}</td>
                     <td className={`dx-num dx-${tone(Number(c.cash?.variance) || 0)}`}>{inr(c.cash?.variance)}</td>
@@ -696,7 +698,7 @@ function ExpandDonut({ data, total, label, noun, src, focus, onPick, center }) {
   return (
     <div className="dx-expand-donut">
       <div className="dx-expand-donut-chart">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer debounce={200} width="100%" height="100%">
           <PieChart>
             <Pie data={data} dataKey="value" nameKey="label" innerRadius="58%" outerRadius="94%" paddingAngle={data.length > 1 ? 2 : 0} stroke="none" isAnimationActive animationDuration={700}
               style={{ cursor: "pointer" }} onClick={(d) => { const x = ptOf(d); if (x.key != null) onPick({ id: x.key, label: x.label, src }); }}>
@@ -720,7 +722,7 @@ function ExpandDonut({ data, total, label, noun, src, focus, onPick, center }) {
 function ExpandBars({ data, bars, xKey = "day", fmtX = (v) => v, valFmt = (v) => v, colorBySign = false, src = "day", focus, onPick }) {
   if (!data.length) return <NoData />;
   return (
-    <ResponsiveContainer width="100%" height="100%">
+    <ResponsiveContainer debounce={200} width="100%" height="100%">
       <BarChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="#eef0f3" />
         <XAxis dataKey={xKey} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#6b7280" }} tickFormatter={fmtX} interval="preserveStartEnd" minTickGap={14} />
@@ -744,7 +746,7 @@ const lc = (v) => String(v == null ? "" : v).toLowerCase();
 /** Does a memo / ticket match the clicked data point? (an unknown source matches everything) */
 const memoHit = (m, f) => !f || (f.src === "day" ? dayOf(m.incidentDate || m.createdAt) === f.id : f.src === "status" ? m.status === f.id : f.src === "priority" ? lc(m.priority) === lc(f.id) : f.src === "type" ? (m.memoType || "—") === f.id : f.src === "memo" ? m.id === f.id : true);
 const ticketHit = (t, f) => !f || (f.src === "day" ? dayOf(t.createdAt) === f.id : f.src === "status" ? t.status === f.id : f.src === "priority" ? lc(t.priority) === lc(f.id) : f.src === "category" ? (t.category || "—") === f.id : f.src === "ticket" ? t.ticketId === f.id : true);
-const dateCell = (d) => { const x = String(d || "").slice(0, 10); return x || "—"; };
+const dateCell = (d) => fmtDate(String(d || "").slice(0, 10) || null);
 
 export function MemosExpand({ memos, fromDate, toDate }) {
   const [focus, setFocus] = useFocus();
@@ -753,7 +755,7 @@ export function MemosExpand({ memos, fromDate, toDate }) {
   const rows = useMemo(() => [...list].sort((a, b) => Number(CLOSED_MEMO.has(a.status)) - Number(CLOSED_MEMO.has(b.status))), [list]);
   const rate = list.length ? Math.round((v.solved.length / list.length) * 100) : 0;
   return (
-    <ChartExpand title="Memos" subtitle={fromDate === toDate ? fromDate : `${fromDate} → ${toDate}`}
+    <ChartExpand title="Memos" subtitle={fromDate === toDate ? fmtDate(fromDate) : `${fmtDate(fromDate)} → ${fmtDate(toDate)}`}
       stats={[["Total memos", list.length], ["Still open", v.open.length, v.open.length ? "bad" : "good"], ["Resolved / closed", v.solved.length, "good", `${rate}% resolution rate`], ["Critical / high open", v.urgent.length, v.urgent.length ? "bad" : "good"],
         ["Top memo type", v.byType[0] ? v.byType[0].label : "—", undefined, v.byType[0] ? `${v.byType[0].value} memo${v.byType[0].value === 1 ? "" : "s"}` : undefined],
         ["Top priority", v.byPriority[0] ? v.byPriority[0].label : "—", undefined, v.byPriority.map((p) => `${p.label} ${p.value}`).join(" · ")]]}
@@ -785,7 +787,7 @@ export function TicketsExpand({ tickets, fromDate, toDate }) {
   const rows = useMemo(() => [...list].sort((a, b) => Number(ticketDone(a)) - Number(ticketDone(b))), [list]);
   const solved = list.length - v.open.length;
   return (
-    <ChartExpand title="Complaints & tickets" subtitle={fromDate === toDate ? fromDate : `${fromDate} → ${toDate}`}
+    <ChartExpand title="Complaints & tickets" subtitle={fromDate === toDate ? fmtDate(fromDate) : `${fmtDate(fromDate)} → ${fmtDate(toDate)}`}
       stats={[["Total tickets", list.length], ["Still open", v.open.length, v.open.length ? "bad" : "good"], ["Resolved / closed", solved, "good", list.length ? `${Math.round((solved / list.length) * 100)}% resolution rate` : undefined], ["Waiting on you", v.waiting.length, v.waiting.length ? "bad" : "good"],
         ["Critical / high open", v.urgent.length, v.urgent.length ? "bad" : "good"],
         ["Top category", v.byCategory[0] ? prettyKey(v.byCategory[0].label) : "—", undefined, v.byCategory[0] ? `${v.byCategory[0].value} ticket${v.byCategory[0].value === 1 ? "" : "s"}` : undefined]]}
@@ -827,15 +829,15 @@ export function ClosingExpand({ closings, isToday, opsDay, fromDate, toDate }) {
   const chk = useMemo(() => checkModel(closings), [closings]);
   const rows = useMemo(() => [...(closings || [])].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(closingDay), [closings]);
   const latest = rows[rows.length - 1];
-  const label = isToday ? `Yesterday · ${opsDay}` : fromDate === toDate ? fromDate : `${fromDate} → ${toDate}`;
+  const label = isToday ? `Yesterday · ${fmtDate(opsDay)}` : fromDate === toDate ? fmtDate(fromDate) : `${fmtDate(fromDate)} → ${fmtDate(toDate)}`;
   const short = sumBy(rows, (r) => Math.max(0, -r.variance));
   return (
     <ChartExpand title={isToday ? "Yesterday's closing" : "Closing summary"} subtitle={label}
       stats={[["Closings", rows.length], ["Total collected", inr(sumBy(rows, (r) => r.collected)), undefined, `POS sales ${inr(sumBy(rows, (r) => r.pos))}`],
-        ["Electricity used", `${sumBy(rows, (r) => r.eb)} units`], ["Gas left (latest)", latest ? `${latest.gas} kg` : "—", undefined, latest ? `Reading of ${latest.day}` : undefined],
+        ["Electricity used", `${sumBy(rows, (r) => r.eb)} units`], ["Gas left (latest)", latest ? `${latest.gas} kg` : "—", undefined, latest ? `Reading of ${fmtDate(latest.day)}` : undefined],
         ["Money shortage", inr(short), short ? "bad" : "good", "Counted cash below expected"]]}
       columns={[
-        { label: "Date", render: (r) => <>{r.day}{r.draft && <span className="dx-draft">draft</span>}</> },
+        { label: "Date", render: (r) => <>{fmtDate(r.day)}{r.draft && <span className="dx-draft">draft</span>}</> },
         { label: "Closed by", render: (r) => r.by },
         { label: "EB units", num: true, render: (r) => r.eb },
         { label: "Gas left", num: true, render: (r) => `${r.gas} kg` },
@@ -846,13 +848,13 @@ export function ClosingExpand({ closings, isToday, opsDay, fromDate, toDate }) {
       {!rows.length ? <NoData message="No daily closing recorded" /> : (
         <Panes four>
           <Pane title="Collected by mode, per day">
-            <ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} valFmt={inr}
+            <ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={shortDM} valFmt={inr}
               bars={[{ key: "cash", label: "Cash", color: "#1dd1a1", stackId: "c" }, { key: "upi", label: "GPay / UPI", color: "#54a0ff", stackId: "c" }, { key: "card", label: "Card", color: "#a78bfa", stackId: "c" }, { key: "other", label: "Other", color: "#d1d5db", stackId: "c" }]} />
           </Pane>
           <Pane title="Electricity units, per day">
-            <ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "eb", label: "EB units", color: "#f6c945" }]} />
+            <ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={shortDM} bars={[{ key: "eb", label: "EB units", color: "#f6c945" }]} />
           </Pane>
-          <Pane title="Checklist completion, per day"><ExpandBars data={chk.perDay} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} /></Pane>
+          <Pane title="Checklist completion, per day"><ExpandBars data={chk.perDay} focus={focus} onPick={setFocus} fmtX={shortDM} bars={[{ key: "done", label: "Done", color: "#1dd1a1", stackId: "c" }, { key: "notDone", label: "Not done", color: "#ee5253", stackId: "c" }]} /></Pane>
           <Pane title="Checks done vs not done (by priority)"><ExpandDonut data={chk.slices} total={chk.total} center={`${chk.pct}%`} label="done" noun="Checks" src="check" focus={focus} onPick={setFocus} /></Pane>
         </Panes>
       )}
@@ -870,13 +872,13 @@ export function ShortageExpand({ closings, isToday, opsDay }) {
   const worst = rows.reduce((b, r) => (r.variance < 0 && (!b || r.variance < b.variance) ? r : b), null);
   const tone = (x) => (x < 0 ? "dx-bad" : x > 0 ? "dx-good" : "");
   return (
-    <ChartExpand title="Money shortage" subtitle={isToday ? `Yesterday · ${opsDay}` : `${rows.length} closing${rows.length === 1 ? "" : "s"}`}
+    <ChartExpand title="Money shortage" subtitle={isToday ? `Yesterday · ${fmtDate(opsDay)}` : `${rows.length} closing${rows.length === 1 ? "" : "s"}`}
       stats={[["Cash short", inr(cashShort), cashShort ? "bad" : "good", "Counted below expected"], ["Tally short", inr(tallyShort), tallyShort ? "bad" : "good", "Collected below POS sales"], ["Cash surplus", inr(surplus), undefined, "Counted above expected"],
         ["Days with a shortage", shortDays.length, shortDays.length ? "bad" : "good", `of ${rows.length} closing${rows.length === 1 ? "" : "s"}`],
-        ["Worst day", worst ? worst.day : "—", worst ? "bad" : undefined, worst ? `${inr(worst.variance)} cash variance` : undefined],
+        ["Worst day", worst ? fmtDate(worst.day) : "—", worst ? "bad" : undefined, worst ? `${inr(worst.variance)} cash variance` : undefined],
         ["Avg shortage / short day", inr(shortDays.length ? (cashShort + tallyShort) / shortDays.length : 0)]]}
       columns={[
-        { label: "Date", render: (r) => <>{r.day}{r.draft && <span className="dx-draft">draft</span>}</> },
+        { label: "Date", render: (r) => <>{fmtDate(r.day)}{r.draft && <span className="dx-draft">draft</span>}</> },
         { label: "Expected cash", num: true, render: (r) => inr(r.expected) },
         { label: "Counted", num: true, render: (r) => inr(r.counted) },
         { label: "Cash variance", num: true, render: (r) => <span className={tone(r.variance)}>{inr(r.variance)}</span> },
@@ -886,8 +888,8 @@ export function ShortageExpand({ closings, isToday, opsDay }) {
       ]} rows={[...rows].reverse().filter((r) => !focus || r.day === focus.id)}>
       {!rows.length ? <NoData message="No daily closing recorded" /> : (
         <Panes>
-          <Pane title="Cash variance per day (counted − expected)"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} valFmt={inr} colorBySign bars={[{ key: "variance", label: "Cash variance", color: "#1dd1a1" }]} /></Pane>
-          <Pane title="Tally difference per day (collected − POS sales)"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={(d) => String(d).slice(5)} valFmt={inr} colorBySign bars={[{ key: "tallyDiff", label: "Tally difference", color: "#1dd1a1" }]} /></Pane>
+          <Pane title="Cash variance per day (counted − expected)"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={shortDM} valFmt={inr} colorBySign bars={[{ key: "variance", label: "Cash variance", color: "#1dd1a1" }]} /></Pane>
+          <Pane title="Tally difference per day (collected − POS sales)"><ExpandBars data={rows} focus={focus} onPick={setFocus} fmtX={shortDM} valFmt={inr} colorBySign bars={[{ key: "tallyDiff", label: "Tally difference", color: "#1dd1a1" }]} /></Pane>
         </Panes>
       )}
     </ChartExpand>

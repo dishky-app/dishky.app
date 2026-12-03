@@ -28,6 +28,7 @@ import { allowTextInput, EmptyRow, sortArray } from "../App";
 import "./AuditLogs.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const ACTION_LABELS = {
   login: "Login",
   logout: "Logout",
@@ -206,6 +207,7 @@ const AuditLogs = () => {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

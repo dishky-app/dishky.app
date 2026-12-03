@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, Sec, Block, HeroText, heroPad, TryDemo, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal } from "./parts/kit.js";
 
 const MAG = "#f33214", YEL = "#f56049", COL = [MAG, YEL, "#f55941", "#f88776", "#f55e47"];
 const BAL = [[8, "#f55e47", 5.5], [20, MAG, 7], [74, "#f55941", 6.2], [88, YEL, 8]];

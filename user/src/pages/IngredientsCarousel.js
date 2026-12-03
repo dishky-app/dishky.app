@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import "./IngredientsCarousel.css";
 import { handleImgFallback } from "../App";
 
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
+
 const ITEM_WIDTH = 84;
 const GAP = 14;
 
@@ -19,8 +21,8 @@ export default function IngredientsCarousel({
   allIngredients = []
 }) {
   const navigate = useNavigate();
-  const safe = Array.isArray(ingredients) ? ingredients : [];
-  const fullList = Array.isArray(allIngredients) ? allIngredients : [];
+  const safe = Array.isArray(ingredients) ? ingredients : EMPTY_ARR;
+  const fullList = Array.isArray(allIngredients) ? allIngredients : EMPTY_ARR;
 
   const x = useMotionValue(0);
   const isDragging = useRef(false);
@@ -104,6 +106,7 @@ export default function IngredientsCarousel({
 
     startAutoSlide();
     return stopAutoSlide;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length]);
 
   /* ---------------- RENDER ---------------- */

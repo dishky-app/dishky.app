@@ -189,13 +189,9 @@ function Calendar({ m, tone, embed }) {
 /* ------------------------------------------------------------- LEDGER */
 function Ledger({ m, tone, embed }) {
   const fs = m.features || [];
-  const s = seedOf(m.slug);
-  const amt = (i) => 180 + ((i * 97 + s) % 420);
   const [n, setN] = useState(4);
   useInterval(() => setN((v) => v + 1), 1600);
   const rows = Array.from({ length: 5 }, (_, k) => n - k);
-  const total = Array.from({ length: n + 1 }, (_, i) => amt(i)).reduce((a, b) => a + b, 0);
-  const dark = isDark(tone);
   return (
     <Sec tone={tone} m={m} embed={embed}>
       <H tone={tone}  left eyebrow="The statement">The numbers, itemised.</H>
@@ -327,7 +323,6 @@ function Bars({ m, tone, embed }) {
   const s = seedOf(m.slug);
   const vals = Array.from({ length: 10 }, (_, i) => 28 + ((s * (i + 3) * 37) % 66));
   const [hover, setHover] = useState(-1);
-  const dark = isDark(tone);
   const line = vals.map((v, i) => `${i ? "L" : "M"}${(i / 9) * 100} ${100 - v}`).join(" ");
   return (
     <Sec tone={tone} m={m} embed={embed}>
@@ -390,7 +385,6 @@ function Compare({ m, tone, embed }) {
 
 /* ------------------------------------------------------------- SPOTLIGHT */
 function Spotlight({ m, tone, embed }) {
-  const dark = isDark(tone);
   const move = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -420,7 +414,6 @@ function Timeline({ m, tone, embed }) {
   const items = [...(m.journey || []).map((j) => ({ icon: j.icon, title: j.title, tip: "" })), ...[]];
   const fs = m.features || [];
   const list = items.map((it, i) => ({ ...it, tip: (fs[i] && fs[i].tip) || "" }));
-  const dark = isDark(tone);
   return (
     <Sec tone={tone} m={m} embed={embed}>
       <H tone={tone}  eyebrow="How it is organised">One role leads to the next.</H>
@@ -447,7 +440,6 @@ function Timeline({ m, tone, embed }) {
 /* ------------------------------------------------------------- RINGS */
 function Rings({ m, tone, embed }) {
   const fills = [0.78, 0.92, 0.6, 0.85];
-  const dark = isDark(tone);
   const stroke = tone === "color" ? "#ffffff" : RED;
   const wrap = useRef(null);
   const seen = useInView(wrap, { once: true, amount: 0.4 });

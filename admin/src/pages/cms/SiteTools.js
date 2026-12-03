@@ -15,10 +15,11 @@ import api from "../../api";
 import { useToast } from "../../useToast";
 import Button3D from "../../components/Button3D";
 import { CmsModal } from "./editorKit";
+import { fmtDate, fmtDateTime } from "../../utils/dateUtils";
 import { Mat, Mini, useConfirm } from "./ui";
 
 const errMsg = (e, d) => (e && e.response && e.response.data && e.response.data.error) || d;
-const when = (d) => { try { return new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch { return ""; } };
+const when = (d) => { try { return d ? fmtDateTime(d) : ""; } catch { return ""; } };
 
 /* ── checklist ── */
 export function ChecklistModal({ checklist, onFix, onClose, onContinue, publishing }) {
@@ -30,7 +31,7 @@ export function ChecklistModal({ checklist, onFix, onClose, onContinue, publishi
       <ul className="cms-checklist">
         {checklist.map((c) => (
           <li key={c.id} className={c.done ? "ok" : ""}>
-            <span className="cms-tick">{c.done ? "✓" : ""}</span>
+            <span className="cms-tick">{""}</span>
             <span className="cms-check-text"><b>{c.label}</b>{!c.done && <small>{c.hint}</small>}</span>
             {!c.done && <Mini onClick={() => onFix(c)}>Fix</Mini>}
           </li>
@@ -48,7 +49,8 @@ export function QrModal({ url, name, onClose }) {
   const download = () => { const a = document.createElement("a"); a.href = png(); a.download = `${name || "website"}-qr.png`; a.click(); };
   const print = () => {
     const w = window.open("", "_blank", "width=520,height=640"); if (!w) return;
-    w.document.write(`<html><title>${name} QR</title><body style="font-family:Arial;text-align:center;padding:40px"><h2 style="margin:0 0 6px">${name}</h2><p style="color:#555;margin:0 0 24px">Scan to visit our website</p><img src="${png()}" style="width:360px;height:360px"><p style="color:#555;margin-top:18px;word-break:break-all">${url}</p></body></html>`);
+    const h = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    w.document.write(`<html><title>${h(name)} QR</title><body style="font-family:Arial;text-align:center;padding:40px"><h2 style="margin:0 0 6px">${h(name)}</h2><p style="color:#555;margin:0 0 24px">Scan to visit our website</p><img src="${png()}" style="width:360px;height:360px"><p style="color:#555;margin-top:18px;word-break:break-all">${h(url)}</p></body></html>`);
     w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
   };
   return (
@@ -59,7 +61,7 @@ export function QrModal({ url, name, onClose }) {
 }
 
 /* ── insights ── */
-const KIND = { call: "📞 Calls", directions: "📍 Directions", social: "🔗 Social links", button: "🔘 Buttons", email: "✉️ Emails", whatsapp: "💬 WhatsApp" };
+const KIND = { call: "Calls", directions: "Directions", social: "Social links", button: "Buttons", email: "Emails", whatsapp: "WhatsApp" };
 export function InsightsModal({ onClose }) {
   const [d, setD] = useState(null);
   useEffect(() => { api.get("/cms-admin/site/insights", { silent: true }).then((r) => setD(r.data)).catch(() => setD(false)); }, []);
@@ -69,8 +71,8 @@ export function InsightsModal({ onClose }) {
       {d === null ? <p className="cms-muted">Loading…</p> : d === false ? <p className="cms-muted">Could not load insights.</p> : (
         <>
           <div className="cms-kpis"><div><b>{d.last30Views}</b><span>Visits (30 days)</span></div><div><b>{d.totalViews}</b><span>Visits (all time)</span></div><div><b>{d.clicks.reduce((n, c) => n + c.count, 0)}</b><span>Clicks on call / directions / buttons</span></div><div><b>{d.enquiries30}</b><span>Enquiries</span></div></div>
-          <div className="cms-bars" role="img" aria-label="Visits per day">{d.daily.map((x) => <span key={x.day} style={{ height: `${Math.max(3, (x.views / max) * 100)}%` }} title={`${x.day}: ${x.views} visit(s)`} className={x.views ? "" : "zero"} />)}</div>
-          <div className="cms-bars-axis"><span>{d.daily[0].day.slice(5)}</span><span>today</span></div>
+          <div className="cms-bars" role="img" aria-label="Visits per day">{d.daily.map((x) => <span key={x.day} style={{ height: `${Math.max(3, (x.views / max) * 100)}%` }} title={`${fmtDate(x.day)}: ${x.views} visit(s)`} className={x.views ? "" : "zero"} />)}</div>
+          <div className="cms-bars-axis"><span>{fmtDate(d.daily[0].day)}</span><span>today</span></div>
           <div className="cms-two">
             <div><h4>What visitors clicked</h4>{d.clicks.length ? d.clicks.map((c) => <div className="cms-row" key={c.kind}><span>{KIND[c.kind] || c.kind}</span><b>{c.count}</b></div>) : <p className="cms-muted">No clicks yet.</p>}</div>
             <div><h4>Most clicked links</h4>{d.topLinks.length ? d.topLinks.map((c) => <div className="cms-row" key={c.label}><span>{c.label}</span><b>{c.count}</b></div>) : <p className="cms-muted">Nothing yet.</p>}</div>
@@ -93,13 +95,13 @@ export function EnquiriesModal({ onClose, onChange }) {
   const unread = (rows || []).filter((r) => r.status === "new").length;
   return (
     <CmsModal wide title="Website enquiries" onClose={onClose} footer={<><Button3D variant="cancel" disabled={!unread} onClick={() => act(() => api.post("/cms-admin/enquiries/read-all", {}, { silent: true }))}>Mark all read</Button3D><Button3D variant="cancel" onClick={onClose}>Close</Button3D></>}>
-      {rows === null ? <p className="cms-muted">Loading…</p> : rows.length === 0 ? <div className="cms-empty"><div>📬</div><b>No enquiries yet</b><p>Messages from the form on your website's contact section appear here.</p></div> : (
+      {rows === null ? <p className="cms-muted">Loading…</p> : rows.length === 0 ? <div className="cms-empty"><b>No enquiries yet</b><p>Messages from the form on your website's contact section appear here.</p></div> : (
         <div className="cms-enq">
           {rows.map((r) => (
             <div className={`cms-enq-row${r.status === "new" ? " new" : ""}`} key={r.id}>
               <div className="cms-enq-head"><b>{r.name}</b>{r.status === "new" && <i>New</i>}<small>{when(r.createdAt)}</small></div>
               <p>{r.message}</p>
-              <div className="cms-enq-contact">{r.phone && <a href={`tel:${r.phone}`}>📞 {r.phone}</a>}{r.email && <a href={`mailto:${r.email}`}>✉️ {r.email}</a>}</div>
+              <div className="cms-enq-contact">{r.phone && <a href={`tel:${r.phone}`}>{r.phone}</a>}{r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}</div>
               <div className="cms-enq-act">
                 <Mini onClick={() => act(() => api.patch(`/cms-admin/enquiries/${r.id}`, { status: r.status === "new" ? "read" : "new" }, { silent: true }))}>{r.status === "new" ? "Mark read" : "Mark unread"}</Mini>
                 <Mini variant="danger" onClick={() => ask({ title: "Delete this enquiry?", message: "The message will be removed for good.", confirmLabel: "Delete" }).then((ok) => ok && act(() => api.delete(`/cms-admin/enquiries/${r.id}`, { silent: true, confirmed: true }), "Enquiry deleted"))}>Delete</Mini>
@@ -130,7 +132,7 @@ export function DomainModal({ onClose, onChange }) {
           <div className="cms-mat-row"><Mat label="Your domain (www.myrestaurant.com)" type="text" value={value} onChange={(e) => setValue(e.target.value)} /><Button3D disabled={busy || !value.trim() || value.trim() === d.domain} onClick={() => run(() => api.put("/cms-admin/site/domain", { domain: value }, { silent: true }), "Domain saved — now add the DNS records")}>Save</Button3D></div>
           {d.domain && (
             <div className="cms-dns">
-              <p><b>{d.verified ? "✓ Connected" : "Step 1 — prove you own it"}</b></p>
+              <p><b>{d.verified ? "Connected" : "Step 1 — prove you own it"}</b></p>
               {!d.verified && (<>
                 <p className="cms-muted">At your domain provider, add this <b>TXT</b> record, then press Verify (DNS can take a few minutes to a few hours).</p>
                 <div className="cms-dnsrow"><span>Host</span><code>{d.txtHost}</code><Mini onClick={() => copy(d.txtHost)}>Copy</Mini></div>
@@ -151,15 +153,15 @@ export function DomainModal({ onClose, onChange }) {
 }
 
 /* ── versions ── */
-export function VersionsModal({ onClose, onPreview, onRestore }) {
+export function VersionsModal({ base = "/cms-admin/site", onClose, onPreview, onRestore }) {
   const { toast } = useToast();
   const [rows, setRows] = useState(null);
   const [busy, setBusy] = useState("");
-  useEffect(() => { api.get("/cms-admin/site/versions", { silent: true }).then((r) => setRows(r.data)).catch(() => setRows([])); }, []);
-  const get = async (v, fn) => { setBusy(v.id); try { fn((await api.get(`/cms-admin/site/versions/${v.id}`, { silent: true })).data); } catch (e) { toast.error(errMsg(e, "Could not open that version")); } finally { setBusy(""); } };
+  useEffect(() => { api.get(`${base}/versions`, { silent: true }).then((r) => setRows(r.data)).catch(() => setRows([])); }, [base]);
+  const get = async (v, fn) => { setBusy(v.id); try { fn((await api.get(`${base}/versions/${v.id}`, { silent: true })).data); } catch (e) { toast.error(errMsg(e, "Could not open that version")); } finally { setBusy(""); } };
   return (
     <CmsModal title="Earlier versions" onClose={onClose} footer={<Button3D variant="cancel" onClick={onClose}>Close</Button3D>}>
-      {rows === null ? <p className="cms-muted">Loading…</p> : rows.length === 0 ? <div className="cms-empty"><div>🕘</div><b>No saved versions yet</b><p>Every time you press Save, a version is kept here (the last 40).</p></div> : (
+      {rows === null ? <p className="cms-muted">Loading…</p> : rows.length === 0 ? <div className="cms-empty"><b>No saved versions yet</b><p>Every time you press Save, a version is kept here (the last 40).</p></div> : (
         <div className="cms-versions">
           {rows.map((v, i) => (
             <div className="cms-version" key={v.id}>

@@ -3,7 +3,7 @@
  * Kitchen mise-en-place tracking page
  */
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 
 import { exportToExcel } from "../../utils/excelUtils";
 import api from "../../api";
@@ -21,6 +21,9 @@ import { fmtTime as sharedFmtTime } from "../../utils/dateUtils";
 import "./KitchenMise.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_OBJ = {};
 /*
   DATA SHAPE (kitchenMise in db.json):
   {
@@ -45,7 +48,7 @@ export default function KitchenMise({ adminData, setAdminData }) {
   const { toast } = useToast();
   const today = getTodayKey();
   const todayFmt = getTodayFormatted();
-  const tasks = adminData.tasks?.kitchen || {};
+  const tasks = adminData.tasks?.kitchen || EMPTY_OBJ;
 
   const [miseSearch, setMiseSearch] = usePageState("miseSearch", "");
   const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
@@ -145,6 +148,7 @@ export default function KitchenMise({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

@@ -79,6 +79,9 @@ export const fmtDateTime = (iso) => {
  */
 export const fmtDate = (iso) => {
   if (!iso) return "—";
+  // a plain calendar day ("2026-07-31") is formatted as written — no timezone shift
+  const plain = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  if (plain) return `${plain[3]}-${plain[2]}-${plain[1]}`;
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "—";
   return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;

@@ -9,6 +9,7 @@ import protectContent from "./utils/protectContent.js";
 import { installFormRules } from "./utils/formRules.js";
 import "./index.css";
 import "./styles/skins.css";
+import "./inputGuard";
 
 protectContent();
 // Mobile numbers: 10 digits; name fields capitalised; text 100 chars / 5 words; textareas 500 chars; password eye.

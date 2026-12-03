@@ -1021,16 +1021,19 @@ app.post("/auth/session-signup", customerAuthLimiter, async (req, res) => {
     const existing = await Model.find({ mobile }).lean();
     if (existing.length > 0) return res.status(409).json({ error: "An account already exists with this mobile number" });
 
+    const signupEmail = String(req.body.email || "").trim().toLowerCase();
     const newUser = {
       id: `user_${mobile}`,
       name: name.trim(),
       mobile,
+      ...(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(signupEmail) ? { email: signupEmail } : {}),
       favourites: [],
       combo: [],
       orders: [],
     };
     await Model.create(newUser);
     await createCustomerSession(newUser.id, req, res);
+    if (newUser.email) require("./src/modules/cms/emailCampaigns").fire("welcome", { email: newUser.email, name: newUser.name }).catch(() => {});
 
     res.status(201).json({ user: newUser });
   } catch (err) {
@@ -1201,6 +1204,7 @@ app.patch("/users/me", requireCustomerAuth, async (req, res) => {
       .lean();
     if (!updated) return res.status(404).json({ error: "Account not found" });
 
+    if (update.email && updated.email) require("./src/modules/cms/emailCampaigns").fire("welcome", { email: updated.email, name: updated.name }).catch(() => {});
     const result = stripMeta(updated);
     delete result.password;
     res.json(result);
@@ -1288,6 +1292,20 @@ const CUSTOMER_BOOKING_COLLECTIONS = [
   "eventBookings",
 ];
 
+/** automatic "booking confirmation" e-mail (CMS → E-mail templates → Send → Automatic). Fire-and-forget. */
+function autoEmailBooking(kind, booking) {
+  (async () => {
+    try {
+      const user = await getModel("users").findOne({ id: booking.userId }).select("name email").lean();
+      if (!user || !user.email) return;
+      const labels = { reservations: "table reservation", celebrations: "celebration", preBookings: "pre-booking", cateringOrders: "catering order", eventBookings: "event booking" };
+      const pick = (...ks) => { for (const k of ks) if (booking[k]) return String(booking[k]); return ""; };
+      await require("./src/modules/cms/emailCampaigns").fire("booking", { email: user.email, name: user.name, period: String(booking.id || Date.now()),
+        vars: { booking_type: labels[kind] || "booking", booking_date: pick("date", "eventDate", "bookingDate", "reservationDate"), booking_time: pick("time", "eventTime", "slot", "bookingTime"), guests: pick("guests", "people", "partySize", "pax", "persons") } });
+    } catch { /* never affects the booking */ }
+  })();
+}
+
 CUSTOMER_BOOKING_COLLECTIONS.forEach((name) => {
   const base = `/${name}`;
 
@@ -1303,6 +1321,7 @@ CUSTOMER_BOOKING_COLLECTIONS.forEach((name) => {
       const result = stripMeta(created.toObject ? created.toObject() : created);
       emitChange(name, "created", result);
       notifyNewBooking(name, result);
+      autoEmailBooking(name, result);
       res.status(201).json(result);
     } catch (err) {
       console.error(`POST ${base} (customer)`, err.message);

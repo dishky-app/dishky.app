@@ -3,6 +3,7 @@
  *   Mat        floating-label input / textarea (same markup as .mat on the other pages)
  *   Check      custom checkbox        Radio      custom radio
  *   Tabs       underlined tab bar      Mini      small 3D button
+ *   Group      collapsible group       Block     titled always-open block (header / hero / footer sections of the tools panel)
  *   useConfirm()  → { ask(options) → Promise<boolean>, dialog }   replaces window.confirm with the app's ConfirmDialog
  *   Select     the app's CustomDropdown
  */
@@ -58,6 +59,31 @@ export function Pills({ items, value, onChange, className = "", label }) {
 /** tools-panel tabs */
 export function Tabs({ tabs, value, onChange, className = "" }) {
   return <Pills items={tabs} value={value} onChange={onChange} className={`cms-tabbar ${className}`} />;
+}
+
+/** collapsible group in the tools panel (Header · Hero · Footer …). `sub` = the smaller, nested look. */
+export function Group({ title, hint, open, onToggle, sub, children }) {
+  return (
+    <section className={`cms-grp${sub ? " sub" : ""}${open ? " open" : ""}`}>
+      <button type="button" className="cms-grp-head" aria-expanded={!!open} onClick={onToggle}>
+        <span className="cms-grp-title"><b>{title}</b>{hint && !sub ? <small>{hint}</small> : null}</span>
+        <i className="cms-grp-chev" aria-hidden="true" />
+      </button>
+      <div className="cms-grp-wrap" aria-hidden={!open}>
+        <div className="cms-grp-inner"><div className="cms-grp-body">{children}</div></div>
+      </div>
+    </section>
+  );
+}
+
+/** titled block that is always open — keeps related controls of a tab together (Layout, Design, Settings …) */
+export function Block({ title, hint, children }) {
+  return (
+    <section className="cms-blk">
+      <div className="cms-blk-head"><h4>{title}</h4>{hint ? <small>{hint}</small> : null}</div>
+      <div className="cms-blk-body">{children}</div>
+    </section>
+  );
 }
 
 /** small 3D button — the app's Button3D at a compact size */

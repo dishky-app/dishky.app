@@ -22,19 +22,8 @@ function fmtDate(dateStr) {
   return `${weekday}, ${fmtDateNumeric(dateStr)}`;
 }
 
-const STATUS_LABELS = {
-  active: "Active",
-  paused: "Paused",
-  cancelled: "Cancelled",
-};
 
-const STATUS_ICONS = {
-  active: "✅",
-  paused: "⏸️",
-  cancelled: "✕",
-};
 
-const SLOT_ORDER = ["breakfast", "brunch", "lunch", "hi-tea", "dinner"];
 
 /** Every scheduled dish/day cell across a subscription's slots, flattened. */
 function flattenSlots(slots, planType) {
@@ -58,11 +47,6 @@ function flattenSlots(slots, planType) {
 const mealCount = (sub) => flattenSlots(sub.slots, sub.planType).length;
 
 /** Which meal slots (breakfast/lunch/etc.) have at least one dish scheduled. */
-const activeSlots = (sub) => {
-  const rows = flattenSlots(sub.slots, sub.planType);
-  const seen = new Set(rows.map((r) => r.slot));
-  return SLOT_ORDER.filter((s) => seen.has(s));
-};
 
 // Placeholder subscriptions rendered (as stencils) through the real card
 // markup while the list loads, so the skeleton has the page's exact layout.

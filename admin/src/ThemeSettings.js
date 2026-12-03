@@ -19,6 +19,7 @@ import closeIcon from "./icon/close-icon.png";
 import { toTitleCase } from "./utils/formUtils";
 
 
+import PageBack from "./components/PageBack";
 // ─── Color helpers ────────────────────────────────────────────────────────────
 
 const hexToHsl = (hex) => {
@@ -779,11 +780,14 @@ const ThemeSettings = () => {
   return (
     <div className="ts-page">
       <div className="ts-header">
-        <div>
-          <h2 className="ts-title">Theme Settings</h2>
-          <p className="ts-subtitle">
-            Customize the user panel appearance. Changes are broadcast live to all connected devices.
-          </p>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+          <PageBack />
+          <div>
+            <h2 className="ts-title">Theme Settings</h2>
+            <p className="ts-subtitle">
+              Customize the user panel appearance. Changes are broadcast live to all connected devices.
+            </p>
+          </div>
         </div>
         <div className="ts-header-actions">
           <button className="modal-confirm-btn" onClick={resetToDefaults}>

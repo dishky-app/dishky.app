@@ -61,7 +61,6 @@ function buildPurchaseRouter({ requireAuth, requirePerm, hasPermission, scopeFil
     if (!(await venueBelongsToTenant(venueId))) throw bad("Unknown branch", "BAD_VENUE");
     return venueId;
   };
-  const me = (req) => ({ id: req.admin.id, name: req.admin.name });
   const audit = (req, resource, id, action, after, before) => logAudit(req, { action, resource, targetId: id, after, before });
   const notify = (resource, doc) => emitChange(resource, "updated", { id: doc.id, status: doc.status, venueId: doc.venueId }); // after persistence
   const customUnits = () => M.CustomUnit.find({}).lean();

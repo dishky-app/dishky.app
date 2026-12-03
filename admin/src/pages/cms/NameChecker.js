@@ -22,8 +22,8 @@ export default function NameChecker({ value, onChange, onResult }) {
         <input autoFocus value={value} maxLength={40} placeholder="your-restaurant" onChange={(e) => onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} /></div>
       <div className={`cms-name-state ${state.status}`}>
         {state.status === "checking" && "Checking availability…"}
-        {state.status === "ok" && `✓ “${value.trim().toLowerCase()}” is available`}
-        {state.status === "bad" && `✕ ${state.reason}`}
+        {state.status === "ok" && `“${value.trim().toLowerCase()}” is available`}
+        {state.status === "bad" && `${state.reason}`}
         {state.status === "idle" && "Letters, numbers and hyphens · 3–40 characters"}
       </div>
       {state.suggestions && state.suggestions.length > 0 && <div className="cms-sugg">Try: {state.suggestions.map((s) => <button type="button" key={s} onClick={() => onChange(s)}>{s}</button>)}</div>}

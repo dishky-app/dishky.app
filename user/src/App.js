@@ -113,7 +113,7 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isRinging, setIsRinging] = useState(false);
   const [isDineIn, setIsDineIn] = useState(false);
-  const [menuLoading, setMenuLoading] = useState(true);
+  const [, setMenuLoading] = useState(true);
   const [initialLoading, setInitialLoading] = useState(true);
   const [connectionError, setConnectionError] = useState(false);
   const [foodData, setFoodData] = useState({
@@ -165,7 +165,6 @@ function App() {
     };
   }, [location.pathname]);
 
-  const isExpandedPage = location.pathname.includes("/expanded");
   const isAuthenticatedUser = Boolean(currentUser?.id);
 
   // Whether a Super-Admin-configured special card is enabled. A missing
@@ -431,6 +430,7 @@ function App() {
       socket.off("bell-ring", handleBellRing);
       stopBellVibrate();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ─── Bag: Fly-to-bag image reveal ────────────────────────────────────────
@@ -445,7 +445,7 @@ function App() {
     };
     window.addEventListener("REVEAL_LAST_BAG_IMAGE", handler);
     return () => window.removeEventListener("REVEAL_LAST_BAG_IMAGE", handler);
-  }, []);
+  }, [setBag]);
 
   // ─── Bag Actions ──────────────────────────────────────────────────────────
   const addToBag = (rawItem) => {

@@ -50,6 +50,7 @@
  *     "save"   → modal-save-btn    (primary green)
  *     "cancel" → modal-cancel-btn  (neutral / secondary)
  *     "danger" → modal-danger-btn  (red / destructive)
+ *     "confirm"→ modal-confirm-btn (green)
  *
  * @prop {boolean}  [iconOnly=false]
  *   When true the .front span gets the close-padding class so the icon
@@ -86,6 +87,7 @@ const VARIANT_CLASS = {
   save: "modal-save-btn",
   cancel: "modal-cancel-btn",
   danger: "modal-danger-btn",
+  confirm: "modal-confirm-btn",   // green
 };
 
 export default function Button3D({

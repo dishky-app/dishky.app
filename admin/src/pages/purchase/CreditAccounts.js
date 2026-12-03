@@ -39,7 +39,8 @@ export default function CreditAccounts() {
   const show = useCallback(async (supplierId) => {
     try { setOpen((await api.get(`/finance/credit/accounts/${supplierId}`)).data); } catch (e) { toast.error(errText(e)); }
   }, [toast]);
-  useEffect(() => { const id = sp.get("supplier"); if (id) { show(id); const n = new URLSearchParams(sp); n.delete("supplier"); setSp(n, { replace: true }); } /* eslint-disable-next-line */ }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { const id = sp.get("supplier"); if (id) { show(id); const n = new URLSearchParams(sp); n.delete("supplier"); setSp(n, { replace: true }); } /* eslint-disable-next-line */ }, [setSp]);
 
   const startPay = (a) => setPay({ supplierId: a.supplierId, name: a.name, outstanding: a.outstanding, amount: String(a.outstanding), method: "bank_transfer", reference: "", paymentDate: today(), notes: "" });
   const submit = async (ev) => {

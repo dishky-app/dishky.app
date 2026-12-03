@@ -1186,3 +1186,28 @@
   background: #fff;
   cursor: pointer;
   }
+
+/* Back button in the topbar — same round chevron as the Dish / Ingredient details pages */
+.topbar-back.back-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+}
+.topbar-back.back-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 40%;
+  width: 12px;
+  height: 12px;
+  border-left: 3px solid #111;
+  border-bottom: 3px solid #111;
+  transform: translateY(-50%) rotate(45deg);
+}
+.topbar-back.back-btn:hover { background: rgba(0, 0, 0, 0.06); }

@@ -1,9 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Flame, Check, ChefHat, Clock, QrCode, Bell, Utensils, Wallet, CreditCard, Banknote, Smartphone,
-  Receipt, Printer, AlertTriangle, Package, ArrowRight, RotateCcw, Plus, Users,
-} from "lucide-react";
+import { Check, ChefHat, Clock, QrCode, Bell, Utensils, Wallet, CreditCard, Banknote, Smartphone, Receipt, Printer, AlertTriangle, RotateCcw, Plus, Users } from "lucide-react";
 import { Window, Pill, useInterval } from "../ui/kit.js";
 
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;

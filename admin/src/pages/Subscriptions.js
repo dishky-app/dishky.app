@@ -58,6 +58,7 @@ import "./ModalCSS.css";
 import { toTitleCase } from "../utils/formUtils";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const Subscriptions = ({ adminData, setAdminData }) => {
   // ── Hooks
 
@@ -86,7 +87,7 @@ const Subscriptions = ({ adminData, setAdminData }) => {
       if (prev.key === key) return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
       return { key, direction: "asc" };
     });
-  }, []);
+  }, [setSubSortConfig]);
 
   const [memberStatusFilter, setMemberStatusFilter] = usePageState("memberStatusFilter", "all");
   const [memberSortConfig, setMemberSortConfig] = usePageState("memberSortConfig", { key: "latestStartDate", direction: "desc" });
@@ -95,7 +96,7 @@ const Subscriptions = ({ adminData, setAdminData }) => {
       if (prev.key === key) return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
       return { key, direction: "asc" };
     });
-  }, []);
+  }, [setMemberSortConfig]);
 
   // Builder state for the "+ New Subscription" modal only — resetTo()
   // reseeds it back to EMPTY_SUBSCRIPTION each time the modal is
@@ -242,6 +243,7 @@ const Subscriptions = ({ adminData, setAdminData }) => {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

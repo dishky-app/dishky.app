@@ -544,10 +544,10 @@ const PromoCarousel = ({ items, onCardClick }) => {
 const FoodCategory = ({ foodData, currentUser, categoryCards }) => {
   const [viewMode, setViewMode] = useState("grid");
   const [promoItems, setPromoItems] = useState([]);
-  const [popularDishes, setPopularDishes] = useState([]);
-  const [crowdPicks, setCrowdPicks] = useState([]);
-  const [upcomingEvents, setUpcomingEvents] = useState([]);
-  const [favouriteCombos, setFavouriteCombos] = useState([]);
+  const [, setPopularDishes] = useState([]);
+  const [, setCrowdPicks] = useState([]);
+  const [, setUpcomingEvents] = useState([]);
+  const [, setFavouriteCombos] = useState([]);
   const navigate = useNavigate();
 
   // Super-Admin-configured overrides (name/image/enabled) for the special
@@ -638,6 +638,7 @@ const FoodCategory = ({ foodData, currentUser, categoryCards }) => {
     categoriesToRender.forEach((cat) => {
       if (cat.image) { const img = new Image(); img.src = cat.image; }
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

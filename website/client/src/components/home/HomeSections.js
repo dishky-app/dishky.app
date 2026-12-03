@@ -2,10 +2,9 @@ import React, { Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, X, Smartphone, Monitor, ChefHat, Megaphone, ArrowDown } from "lucide-react";
-import { Reveal, Tilt, CountUp, Float, Photo, Segmented } from "../Kit/Kit.js";
+import { Reveal, CountUp, Segmented } from "../Kit/Kit.js";
 import demos from "../Modules/demos/index.js";
 import { moduleBySlug, otherModules } from "../../data/modules.js";
-import { images } from "../../assets/images/imageUrls.js";
 
 /* ---------------------------------------------------------------- 1. WHAT */
 export function WhatIsDishky() {

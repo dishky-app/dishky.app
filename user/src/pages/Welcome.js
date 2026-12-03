@@ -12,7 +12,6 @@ import logoExtend from "../assets/logo-shrink.png";
 import logoShrink from "../assets/logo.png";
 import powerLogo from "../assets/marqwon-logo.png";
 
-import { useTheme } from "../components/ThemeContext";
 import MatField from "./shared/MatField";
 import Button3D from "./shared/Button3D";
 import { useToast } from "../components/Usetoast";
@@ -23,17 +22,16 @@ const Welcome = ({ toCamelCase, setCurrentUser, fetchMenu }) => {
   const mobileInputRef = useRef(null);
   const [enableAutocomplete, setEnableAutocomplete] = useState(false);
   const [formErrors, setFormErrors] = useState({});
-  const [activeCard, setActiveCard] = useState(null);
+  const [, setActiveCard] = useState(null);
   const [branchName, setBranchName] = useState("");
 
-  const { theme } = useTheme();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState("Login")
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [loading, setLoading] = useState(false);
-  const [animateCards, setAnimateCards] = useState(false);
+  const [, setAnimateCards] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -61,42 +59,8 @@ const Welcome = ({ toCamelCase, setCurrentUser, fetchMenu }) => {
     setBranchName(resolved.venueName ? `${resolved.restaurantName} · ${resolved.venueName}` : resolved.restaurantName || "");
   }, []);
 
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 576);
 
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 576);
-    };
 
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const containerVariants = {
-    hidden: {},
-    visible: {}
-  };
-
-  const cardVariants = {
-    hidden: (index) => ({
-      opacity: 1,
-      x: 0,
-      position: isMobile ? "relative" : "absolute",
-      left: 0,
-      zIndex: 10 - index
-    }),
-    visible: (index) => ({
-      x: isMobile ? 0 : index * 240,
-      position: isMobile ? "relative" : "absolute",
-      left: 0,
-      transition: {
-        delay: isMobile ? 0 : index * 0.4,
-        type: "spring",
-        stiffness: 120,
-        damping: 18
-      }
-    })
-  };
 
   const handleGuest = () => {
     endCustomerSession(); // clears both localStorage and any server-side session cookie
@@ -210,8 +174,6 @@ const Welcome = ({ toCamelCase, setCurrentUser, fetchMenu }) => {
     }
   };
 
-  var loginTab = 'Login';
-  var tabs = document.getElementsByClassName('openTab');
 
   function openTab(loginTab) {
     if (loginTab == 'Login') {

@@ -27,6 +27,9 @@ import "./KitchenAssign.css";
 import { toTitleCase } from "../../utils/formUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_OBJ = {};
 // Current wall-clock time, formatted like every other time display in
 // the app (Indian 12-hour "h:mm AM/PM").
 const nowFmt = () => sharedFmtTime(`${String(new Date().getHours()).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`);
@@ -54,7 +57,7 @@ export default function KitchenAssign({ adminData, setAdminData }) {
   // ── Hooks
 
   const { toast } = useToast();
-  const tasks = adminData.tasks?.kitchen || {};   // { mise:[...], cleaning:[...] }
+  const tasks = adminData.tasks?.kitchen || EMPTY_OBJ;   // { mise:[...], cleaning:[...] }
   const tomorrow = getTomorrowKey();
   const tomorrowFmt = getTomorrowFormatted();
 
@@ -199,6 +202,7 @@ export default function KitchenAssign({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

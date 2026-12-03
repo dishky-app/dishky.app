@@ -1,8 +1,4 @@
-import {
-  CalendarCheck, PartyPopper, Truck, Clock, Timer, Wallet, GraduationCap, UserCheck, Gift, Users, Heart, Star,
-  Bell, Check, QrCode, ClipboardCheck, ChefHat, UtensilsCrossed, Armchair, Percent, Ticket, Eye, MapPin, Sparkles,
-  CalendarClock, ScrollText, Smartphone, Zap, Banknote, FileText, ListTodo, TrendingUp, ShoppingBag, Camera,
-} from "lucide-react";
+import { CalendarCheck, PartyPopper, Truck, Clock, Timer, Wallet, GraduationCap, UserCheck, Gift, Users, Heart, Star, Bell, Check, QrCode, ClipboardCheck, ChefHat, UtensilsCrossed, Armchair, Percent, Eye, Sparkles, CalendarClock, ScrollText, Smartphone, Zap, Banknote, FileText, TrendingUp, ShoppingBag } from "lucide-react";
 import { images } from "../assets/images/imageUrls.js";
 
 /** Modules that have their own pages in the product's admin app. */

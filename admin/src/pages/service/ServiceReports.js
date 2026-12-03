@@ -17,6 +17,7 @@ import "./ServiceReports.css";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Sector, CartesianGrid } from "recharts";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 /* ─── Palette ─────────────────────────────────────────── */
 const S = {
   cyan: "#54a0ff", sky: "#38bdf8", indigo: "#5f27cd", violet: "#9b59b6",
@@ -253,6 +254,7 @@ const ServiceReports = ({ adminData = {} }) => {
       {/* HEADER */}
       <div className="s-header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"
@@ -329,7 +331,7 @@ const ServiceReports = ({ adminData = {} }) => {
         <div className="s-card">
           <SectionTitle accent={S.cyan}>Monthly Dine In vs Take Away</SectionTitle>
           {trendData.length === 0 ? <p className="s-empty">No trend data available</p> : (
-            <ResponsiveContainer width="100%" height={230}>
+            <ResponsiveContainer debounce={200} width="100%" height={230}>
               <BarChart data={trendData} margin={{ top: 8, right: 16, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={S.border} vertical={false} />
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: S.muted }} axisLine={false} tickLine={false} />
@@ -346,7 +348,7 @@ const ServiceReports = ({ adminData = {} }) => {
           <SectionTitle accent={S.rose}>Order Status Distribution</SectionTitle>
           {statusDist.length === 0 ? <p className="s-empty">No status data</p> : (
             <div className="s-pie-row">
-              <ResponsiveContainer width="55%" height={220}>
+              <ResponsiveContainer debounce={200} width="55%" height={220}>
                 <PieChart>
                   <Pie data={statusDist} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={85}
                     activeIndex={activePie} activeShape={renderActiveShape}
@@ -375,7 +377,7 @@ const ServiceReports = ({ adminData = {} }) => {
         <SectionTitle accent={S.indigo}>Staff Attendance This Month</SectionTitle>
         {attData.length === 0 ? <p className="s-empty">No attendance data</p> : (
           <>
-            <ResponsiveContainer width="100%" height={180}>
+            <ResponsiveContainer debounce={200} width="100%" height={180}>
               <BarChart data={attData} margin={{ top: 4, right: 10, left: -15, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#f0f0f0" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: S.muted }} />
@@ -470,7 +472,7 @@ const ServiceReports = ({ adminData = {} }) => {
           <SectionTitle accent={S.indigo}>Event Bookings Distribution</SectionTitle>
           {eventPieData.length === 0 ? <p className="s-empty">No event data</p> : (
             <div className="rpt-evt-pie-wrap">
-              <ResponsiveContainer width="50%" height={220}>
+              <ResponsiveContainer debounce={200} width="50%" height={220}>
                 <PieChart>
                   <Pie data={eventPieData} dataKey="value" nameKey="name" cx="50%" cy="50%"
                     innerRadius={52} outerRadius={80}

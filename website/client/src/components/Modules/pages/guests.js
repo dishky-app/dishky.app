@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCheck, Send, Users } from "lucide-react";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title } from "./parts/kit.js";
 
 const SEG = [["All guests", 5], ["Regulars", 3], ["New this month", 2], ["Haven't visited lately", 4]];
 const MSG = ["New menu this weekend. Tap to order.", "Thanks for visiting. Your next visit has an offer.", "We miss you. Here's a table on us tonight."];

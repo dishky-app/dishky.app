@@ -1,7 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import {
-  ClipboardList, BookOpen, Package, Users, ChefHat, CalendarDays, Heart, Wallet, BarChart3, Smartphone,
-} from "lucide-react";
+import { ClipboardList, Package, Users, ChefHat, CalendarDays, Heart, Wallet, BarChart3, Smartphone } from "lucide-react";
 import SectionHeading from "../SectionHeading/SectionHeading.js";
 import { Photo } from "../ui/kit.js";
 import { images } from "../../assets/images/imageUrls.js";

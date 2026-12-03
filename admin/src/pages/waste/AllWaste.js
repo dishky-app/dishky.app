@@ -26,6 +26,7 @@ import "../ModalCSS.css";
 import "./WasteManagement.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const PRESETS = [["all", "All"], ["today", "Today"], ["week", "This Week"], ["month", "This Month"], ["lastMonth", "Last Month"]];
 
 export default function AllWaste() {
@@ -52,7 +53,7 @@ export default function AllWaste() {
   const [busy, setBusy] = useState(false);
   const items = useItemOptions();
 
-  useEffect(() => { const t = setTimeout(() => setQ(search), 300); return () => clearTimeout(t); }, [search]);
+  useEffect(() => { const t = setTimeout(() => setQ(search), 300); return () => clearTimeout(t); }, [search, setQ]);
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setState({ loading: true, error: "" });
@@ -115,6 +116,7 @@ export default function AllWaste() {
     <div className="inner-page waste-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button type="button" className="header-collapse-btn" onClick={() => setHeaderCollapsed((p) => !p)}
               data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title={headerCollapsed ? "Expand filters" : "Collapse filters"} aria-expanded={!headerCollapsed}>

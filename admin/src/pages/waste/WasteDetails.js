@@ -21,6 +21,7 @@ import { ItemPicker, LiveDot, OtherInput, dateDMY, errText, localToday, money, q
 import "../IngredientDetails.css";
 import "../ModalCSS.css";
 import "./WasteManagement.css";
+import { goBack } from "../../utils/goBack";
 
 const stamp = (iso) => {
   if (!iso) return "—";
@@ -66,7 +67,7 @@ export default function WasteDetails() {
   if (missing) {
     return (
       <div className="details-container">
-        <div className="details-header"><button className="back-btn" onClick={() => navigate("/waste/all")} /><h2>Waste entry not found</h2></div>
+        <div className="details-header"><button className="back-btn" onClick={() => goBack(navigate, "/waste/all")} /><h2>Waste entry not found</h2></div>
         <div className="details-body"><p>This entry no longer exists. It may have been deleted.</p></div>
       </div>
     );

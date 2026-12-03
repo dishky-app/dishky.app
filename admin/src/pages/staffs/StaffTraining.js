@@ -27,6 +27,7 @@ import useRoleTitles from "./useRoleTitles";
 import "./StaffModules.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const typeColors = {
   Online: { bg: "#dbeafe", color: "#1e40af" },
   Training: { bg: "#d1fae5", color: "#065f46" },
@@ -212,6 +213,7 @@ export default function StaffTraining({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

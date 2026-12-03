@@ -24,6 +24,7 @@ import "./Profile.css";
 import { fmtDate, fmtDateTime } from "../utils/dateUtils";
 import { getAvatarColor } from "../utils/avatarColor";
 import { toTitleCase } from "../utils/formUtils";
+import { goBack } from "../utils/goBack";
 
 // Password input with the show/hide eye at its right-most end.
 const CpEye = ({ off }) => (
@@ -170,7 +171,7 @@ const Profile = () => {
     <div className="details-container">
       {/* HEADER */}
       <div className="details-header">
-        <button className="back-btn" onClick={() => navigate("/")} data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Back to Dashboard" />
+        <button className="back-btn" onClick={() => goBack(navigate, "/")} data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Back to Dashboard" />
         <h2>Profile</h2>
       </div>
 

@@ -41,7 +41,7 @@ export default function WasteOverview({ summary: s, loading, error, onRetry }) {
           <div className="waste-grid">
             <div className="waste-card waste-chart wide">
               <h4>Waste cost per day</h4>
-              <ResponsiveContainer width="100%" height={240}>
+              <ResponsiveContainer debounce={200} width="100%" height={240}>
                 <BarChart data={s.byDay} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="#f0f1f3" />
                   <XAxis dataKey="date" tickFormatter={(d) => `${d.slice(8, 10)}-${d.slice(5, 7)}`} tick={{ fontSize: 11 }} interval="preserveStartEnd" minTickGap={18} />
@@ -53,7 +53,7 @@ export default function WasteOverview({ summary: s, loading, error, onRetry }) {
             </div>
             <div className="waste-card waste-chart">
               <h4>By reason</h4>
-              <ResponsiveContainer width="100%" height={240}>
+              <ResponsiveContainer debounce={200} width="100%" height={240}>
                 <BarChart data={reasons} layout="vertical" margin={{ top: 4, right: 36, left: 0, bottom: 0 }}>
                   <XAxis type="number" hide />
                   <YAxis dataKey="label" type="category" width={120} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} interval={0} />
@@ -67,7 +67,7 @@ export default function WasteOverview({ summary: s, loading, error, onRetry }) {
             {[["By stage", s.byStage], ["By type", s.byType]].map(([title, list]) => (
               <div key={title} className="waste-card waste-chart">
                 <h4>{title}</h4>
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer debounce={200} width="100%" height={200}>
                   <PieChart><Pie data={pieData(list)} dataKey="value" nameKey="name" innerRadius={48} outerRadius={80} paddingAngle={2} isAnimationActive animationDuration={500}>{pieData(list).map((d) => <Cell key={d.name} fill={d.color} />)}</Pie><Tooltip content={<Tip fmt={money} />} /></PieChart>
                 </ResponsiveContainer>
                 <ul className="waste-legend">{pieData(list).map((d) => <li key={d.name}><i style={{ background: d.color }} />{d.name}<b>{money(d.value)}</b></li>)}</ul>

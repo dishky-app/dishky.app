@@ -20,6 +20,7 @@ import Button3D from "../components/Button3D";
 import PageLoader from "../components/PageLoader";
 
 import "./Payments.css";
+import { goBack } from "../utils/goBack";
 
 const STATUS_BADGE_CLASS = {
   PENDING: "pay-status-pending",
@@ -89,7 +90,7 @@ const PaymentDetails = () => {
     return (
       <div className="details-container">
         <div className="details-header">
-          <button className="back-btn" onClick={() => navigate("/payments")} />
+          <button className="back-btn" onClick={() => goBack(navigate, "/payments")} />
           <h2>Payment Not Found</h2>
         </div>
       </div>

@@ -12,11 +12,14 @@ import InfiniteScrollLoader, { InfiniteScrollOverlay } from "../components/Infin
 
 import "./Favourites.css";
 
+import PageBack from "../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 const Favourites = ({ adminData, handleSort, sortConfig }) => {
   // ── Hooks
 
   const navigate = useNavigate();
-  const dishes = adminData.favourites || [];
+  const dishes = adminData.favourites || EMPTY_ARR;
 
   const sortedFavourites = useMemo(() => {
     if (!sortConfig.key) return dishes;
@@ -49,6 +52,7 @@ const Favourites = ({ adminData, handleSort, sortConfig }) => {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-with-count">
+          <PageBack />
           <h2 className="title">Favourites</h2>
           <span className="result-count">{sortedFavourites.length} favourite(s)</span>
         </div>

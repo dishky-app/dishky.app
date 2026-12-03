@@ -60,7 +60,6 @@ test("setup: owner, chef, supplier, items, stock", async () => {
 });
 
 const pv = `?venueId=`;
-const post = (c, p, b) => c.post(`/purchase${p}`, b);
 
 test("settings default to strict and validate input", async () => {
   const s = (await O.get("/purchase/settings")).data;

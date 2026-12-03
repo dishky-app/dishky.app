@@ -28,6 +28,7 @@ import "./StaffModules.css";
 
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const roleColors = {
   Chef: { bg: "#fef3c7", color: "#92400e" },
   Waiter: { bg: "#dbeafe", color: "#1e40af" },
@@ -157,6 +158,7 @@ export default function StaffCareer() {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

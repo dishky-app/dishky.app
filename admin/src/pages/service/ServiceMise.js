@@ -3,7 +3,7 @@
  * Service mise-en-place tracking page
  */
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 
 import { exportToExcel } from "../../utils/excelUtils";
 import api from "../../api";
@@ -21,6 +21,9 @@ import { fmtTime as sharedFmtTime } from "../../utils/dateUtils";
 import "./ServiceMise.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_OBJ = {};
 /*
   DATA SHAPE (serviceMise in db.json):
   {
@@ -43,7 +46,7 @@ export default function ServiceMise({ adminData, setAdminData }) {
   const { toast } = useToast();
   const today = getTodayKey();
   const todayFmt = getTodayFormatted();
-  const tasks = adminData.tasks?.service || {};
+  const tasks = adminData.tasks?.service || EMPTY_OBJ;
 
   const [miseSearch, setMiseSearch] = usePageState("miseSearch", "");
   const [headerCollapsed, setHeaderCollapsed] = usePageState("headerCollapsed", false);
@@ -136,6 +139,7 @@ export default function ServiceMise({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

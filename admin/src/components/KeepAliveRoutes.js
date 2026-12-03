@@ -15,7 +15,16 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Routes, useLocation, useNavigationType } from "react-router-dom";
 import "./KeepAliveRoutes.css";
 
-const MAX_ENTRIES = 8;
+const MAX_ENTRIES = 14;
+
+// A popup that is a child route of a page (…/templates/:id over the gallery) must NOT become a second copy of that
+// page: the gallery stays mounted, keeps its loaded data, and the popup simply opens / closes on top of it.
+// Both locations therefore share ONE entry, identified by the base path.
+const GROUPS = [[/^\/website\/templates\/[^/]+$/, "/website"], [/^\/email-templates\/[^/]+$/, "/email-templates"]];
+const trim = (p) => (p && p.length > 1 ? p.replace(/\/+$/, "") : p || "/");
+const groupBase = (pathname) => { const n = trim(pathname); for (const [re, base] of GROUPS) if (re.test(n) || n === base) return base; return null; };
+const entryId = (loc) => { const g = groupBase(loc.pathname); return g ? `group:${g}` : loc.key; };
+const basePath = (pathname) => groupBase(pathname) || pathname;
 
 // pathname -> evict on the next location change (set by the sidebar)
 const forgetQueue = new Set();
@@ -70,26 +79,30 @@ export default function KeepAliveRoutes({ children }) {
   const location = useLocation();
   const navType = useNavigationType();
   const entries = useRef(new Map());   // location.key -> location (insertion order = least recently used first)
-  const lastKey = useRef(null);
+  const lastId = useRef(null);
+  const id = entryId(location);
+  const lastKeySeen = useRef(null);
+  const gens = useRef(new Map());
 
   // Render-phase bookkeeping — idempotent for a given location, so StrictMode double renders are harmless.
-  if (lastKey.current !== location.key) {
-    if (lastKey.current !== null && navType === "REPLACE") entries.current.delete(lastKey.current);
+  if (lastId.current !== id || lastKeySeen.current !== location.key) {
+    if (lastId.current !== null && lastId.current !== id && navType === "REPLACE") entries.current.delete(lastId.current);
     if (forgetQueue.size) {
-      entries.current.forEach((loc, k) => { if (forgetQueue.has(loc.pathname) && k !== location.key) entries.current.delete(k); });
+      entries.current.forEach((loc, k) => { if (forgetQueue.has(basePath(loc.pathname)) && (k !== id || id.startsWith("group:"))) { entries.current.delete(k); gens.current.set(k, (gens.current.get(k) || 0) + 1); } }); // new generation = a brand-new page instance
       forgetQueue.clear();
     }
-    lastKey.current = location.key;
+    lastId.current = id;
+    lastKeySeen.current = location.key;
   }
-  const existing = entries.current.get(location.key);
-  entries.current.delete(location.key);
-  entries.current.set(location.key, existing || location);
+  const existing = entries.current.get(id);
+  entries.current.delete(id);
+  entries.current.set(id, id.startsWith("group:") ? location : existing || location); // a grouped entry follows its current location
   while (entries.current.size > MAX_ENTRIES) entries.current.delete(entries.current.keys().next().value);
 
   return (
     <>
       {[...entries.current.entries()].map(([key, loc]) => (
-        <Entry key={key} active={key === location.key} location={loc}>{children}</Entry>
+        <Entry key={`${key}#${gens.current.get(key) || 0}`} active={key === id} location={loc}>{children}</Entry>
       ))}
     </>
   );

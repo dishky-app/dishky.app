@@ -25,6 +25,7 @@ import { DOCUMENT_DEPARTMENTS, reminderFromToDate } from "./Documents";
 
 import "./IngredientDetails.css";
 import "./Documents.css";
+import { goBack } from "../utils/goBack";
 
 const DocumentDetails = () => {
   const { docId } = useParams();
@@ -149,7 +150,7 @@ const DocumentDetails = () => {
     return (
       <div className="details-container">
         <div className="details-header">
-          <button className="back-btn" onClick={() => navigate("/documents")} />
+          <button className="back-btn" onClick={() => goBack(navigate, "/documents")} />
           <h2>Document Not Found</h2>
         </div>
       </div>

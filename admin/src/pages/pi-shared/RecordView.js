@@ -18,6 +18,7 @@ import editIcon from "../../icon/edit-icon.png";
 import { dateShort, dateTime, errText, money, qty } from "./InvUi";
 import { StatusBadge, statusLabel } from "./PurchUi";
 import "../IngredientDetails.css";
+import { goBack } from "../../utils/goBack";
 
 
 const HIDDEN = new Set(["id", "_id", "__v", "venueId", "restaurantId", "itemId", "supplierId", "locationId", "categoryId", "poId", "grnId", "createdBy", "updatedBy", "by", "hasAccountNumber", "hasPassbook", "passbookName", "accountLast4", "proofs"]);
@@ -98,7 +99,7 @@ export default function RecordView({ kind, cfg, extras, headerActions, nestedExt
   if (error) {
     return (
       <div className="details-container">
-        <div className="details-header"><button type="button" className="back-btn" aria-label="Back" onClick={() => navigate(cfg.list)} /><h2>{cfg.title}</h2></div>
+        <div className="details-header"><button type="button" className="back-btn" aria-label="Back" onClick={() => goBack(navigate, cfg.list)} /><h2>{cfg.title}</h2></div>
         <div className="details-body"><div className="inv-error" role="alert">{error}<div style={{ marginTop: 10 }}><Button3D variant="cancel" onClick={load}>Retry</Button3D></div></div></div>
       </div>
     );
@@ -121,7 +122,7 @@ export default function RecordView({ kind, cfg, extras, headerActions, nestedExt
   return (
     <div className="details-container">
       <div className="details-header">
-        <button type="button" className="back-btn" aria-label="Back" onClick={() => navigate(cfg.list)} />
+        <button type="button" className="back-btn" aria-label="Back" onClick={() => goBack(navigate, cfg.list)} />
         <h2>{`${cfg.title} ${doc[cfg.no] || doc.name || ""}`.trim()}</h2>
         {doc.status && <StatusBadge status={doc.status} />}
         {headerActions ? headerActions(doc, load) : null}

@@ -1,7 +1,7 @@
 /**
  * listTools — the in-canvas "add / duplicate / move / delete" controls and click-to-change-image used by both the website and
  * the e-mail editors. LIST_JS runs inside the preview iframe (edit mode only):
- *   • every repeated element (a dish, a review, an opening-hours row …) gets a small toolbar on hover (↑ ↓ ⧉ ✕)
+ *   • every repeated element (a dish, a review, an opening-hours row …) gets a small toolbar on hover (Up, Down, Copy, Delete)
  *     and a dashed "+ Add another …" button after the last one → posts {cmsList:{list,index,action}} to the editor
  *   • every picture carries data-img="<content path>" (read from the #cmsimg=<path> marker the renderer puts on image URLs)
  *     so clicking it selects the image field (posts {cmsSelect:path}).
@@ -50,7 +50,7 @@ function build(){
       el.classList.add('cms-li');
       var bar=document.createElement('div');bar.className='cms-lt';bar.setAttribute('data-cms-ui','1');
       var tag=document.createElement('span');tag.textContent=info.label+' '+(g.idx+1);bar.appendChild(tag);
-      [['up','↑','Move earlier'],['down','↓','Move later'],['duplicate','⧉','Duplicate'],['delete','✕','Delete']].forEach(function(b){
+      [['up','Up','Move earlier'],['down','Down','Move later'],['duplicate','Copy','Duplicate'],['delete','Delete','Delete']].forEach(function(b){
         var x=document.createElement('button');x.type='button';x.textContent=b[1];x.title=b[2]+' '+info.label;if(b[0]==='delete')x.className='del';
         if((b[0]==='up'&&g.idx===0)||(b[0]==='down'&&g.idx===gs.length-1)||(b[0]==='duplicate'&&gs.length>=info.max))x.disabled=true;
         x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();parent.postMessage({cmsList:{list:list,index:g.idx,action:b[0]}},'*')},true);
@@ -71,7 +71,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 const LIST_CSS = `.cms-lt{display:none;position:absolute;top:-34px;right:0;z-index:60;gap:3px;align-items:center;background:#111827;color:#fff;border-radius:10px;padding:3px 4px 3px 9px;font:600 11px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:default;letter-spacing:0;text-transform:none;-webkit-text-stroke:0}
 .cms-li-hot>.cms-lt{display:flex}.cms-li-hot{outline:2px dashed #6366f1;outline-offset:3px}
-.cms-lt span{margin-right:4px;opacity:.75;white-space:nowrap}.cms-lt button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:700 13px system-ui,sans-serif;color:#fff}.cms-lt button:hover{background:#374151}.cms-lt button.del:hover{background:#dc2626}.cms-lt button:disabled{opacity:.3;cursor:not-allowed}
+.cms-lt span{margin-right:4px;opacity:.75;white-space:nowrap}.cms-lt button{all:unset;cursor:pointer;min-width:24px;height:24px;padding:0 7px;border-radius:7px;display:grid;place-items:center;font:600 11px system-ui,sans-serif;color:#fff}.cms-lt button:hover{background:#374151}.cms-lt button.del:hover{background:#dc2626}.cms-lt button:disabled{opacity:.3;cursor:not-allowed}
 .cms-addbtn{grid-column:1/-1;flex-basis:100%;width:100%;text-align:center;margin:10px 0;display:block}
 .cms-addbtn-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;padding:10px 22px;border:2px dashed #6366f1;color:#4f46e5!important;background:rgba(99,102,241,.07)!important;border-radius:12px;font:700 13px system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;transition:background .15s}.cms-addbtn-b:hover{background:rgba(99,102,241,.16)!important}
 [data-img]{cursor:pointer}[data-img]:hover{outline:2px solid #a5b4fc;outline-offset:-2px}.cms-sel[data-img]{outline:3px solid #6366f1!important;outline-offset:-3px}

@@ -35,6 +35,9 @@ import { fmtTime, fmtDateTime, fmtDate } from "../../utils/dateUtils";
 import { toTitleCase } from "../../utils/formUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 /* Get Together removed */
 const CELEBRATION_TYPES = [
   { label: "Birthday", value: "birthday" },
@@ -193,7 +196,7 @@ const Celebrations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   };
 
 
-  const data = adminData?.celebrations || [];
+  const data = adminData?.celebrations || EMPTY_ARR;
 
   /* ─── Filter ─── */
   const filteredData = useMemo(() => {
@@ -456,6 +459,7 @@ const Celebrations = ({ adminData, setAdminData, filters, patchFilters, onResetF
       {/* HEADER */}
       <div className="evt-header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

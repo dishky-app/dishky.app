@@ -26,6 +26,7 @@ import { useAuth } from "../context/AuthContext";
 import SalesDashboard from "./SalesDashboard";
 import KitchenReports from "./kitchen/KitchenReports";
 import ServiceReports from "./service/ServiceReports";
+import DashboardChecklist from "./DashboardChecklist";
 
 const SERVICE_ROLE_TITLES = new Set(["Captain", "Service Manager"]);
 
@@ -38,11 +39,11 @@ const Dashboard = ({ adminData, setAdminData, orders = [] }) => {
   }
 
   if (SERVICE_ROLE_TITLES.has(roleTitle)) {
-    return <ServiceReports adminData={adminData} />;
+    return <><div style={{ padding: "0 0 8px" }}><DashboardChecklist /></div><ServiceReports adminData={adminData} /></>;
   }
 
   // Kitchen roles, plus the safe default for any unrecognized role.
-  return <KitchenReports adminData={adminData} />;
+  return <><div style={{ padding: "0 0 8px" }}><DashboardChecklist /></div><KitchenReports adminData={adminData} /></>;
 };
 
 export default Dashboard;

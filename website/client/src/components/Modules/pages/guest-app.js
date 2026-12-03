@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Journey, Stats, Gaps, Uses, Steps, Faq, Title, pad } from "./parts/kit.js";
 
 const QR = Array.from({ length: 121 }, (_, i) => { const r = Math.floor(i / 11), c = i % 11; const finder = (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3); return finder || ((r * 7 + c * 13 + r * c) % 3 === 0); });
 

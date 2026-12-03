@@ -1,14 +1,10 @@
 import React, { lazy, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import {
-  BellRing, Boxes, ShieldCheck, Wallet, CalendarDays, GitBranch,
-  ScanLine, ScrollText, Salad, Smartphone, ArrowRight, ArrowDown,
-} from "lucide-react";
+import { ArrowRight, ArrowDown } from "lucide-react";
 import { adminProblems, guestProblems } from "../../data/problems.js";
 import Enhanced from "../ReactBits/Enhanced.js";
 import SectionHeading from "../SectionHeading/SectionHeading.js";
 import { Photo } from "../ui/kit.js";
-import { images } from "../../assets/images/imageUrls.js";
 import { gsap } from "../../animations/gsapSetup.js";
 import useReducedMotion from "../../hooks/useReducedMotion.js";
 

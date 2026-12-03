@@ -34,6 +34,29 @@ for (const t of E.templates) {
     try { check(t.id, `${vn}/${JSON.stringify(o)}`, E.renderEmail(t, c, o)); } catch (e) { fail(`${t.id} ${vn} threw ${e.message}`); }
   }
 }
+/* extras: images, blocks, social links, themes, merge tags — on every template, with hostile input */
+for (const t of E.templates) {
+  const evil = "<img src=x onerror=alert(1)>";
+  const c = { ...t.defaults, couponCode: "SAVE20", theme: "dark",
+    images: [{ src: "https://x.test/a.jpg", alt: evil, link: "javascript:alert(1)", position: "top" }],
+    blocks: [{ type: "text", heading: evil, text: "Hi {{first_name}} {{coupon_code}}", position: "1" }, { type: "button", buttonText: "Go", url: "javascript:alert(1)", position: "bottom" }, { type: "video", image: "https://x.test/v.jpg", url: "https://x.test", alt: evil, position: "bottom" }, { type: "divider" }, { type: "spacer", height: "l" }, { type: "social" }],
+    social: [{ network: "instagram", url: "https://instagram.com/x" }, { network: "facebook", url: "javascript:alert(1)" }] };
+  try {
+    const h = E.mergeTags(E.renderEmail(t, c), E.sampleVars(E.clean(t, c)));
+    if (/javascript:|<img src=x|cms-body|\{\{/i.test(h)) fail(`${t.id} extras leaked unsafe/unfilled markup`);
+    if (!/instagram\.com/.test(h) || /facebook\.com|>Facebook</.test(h)) fail(`${t.id} social row wrong`);
+    if ((h.match(/x\.test\/a\.jpg/g) || []).length !== 1) fail(`${t.id} extra image missing`);
+  } catch (e) { fail(`${t.id} extras threw ${e.message}`); }
+}
+/* free picture layers (website): hostile input is neutralised, published pages carry no editor markup */
+for (const t of S.TEMPLATES.slice(0, 3)) {
+  const evil = "<img src=x onerror=alert(1)>";
+  const content = { ...t.content, layers: [{ src: "https://x.test/a.jpg", alt: evil, link: "javascript:alert(1)", x: 500, y: -50, w: 999, opacity: 0, rotate: 999 }, { src: "javascript:alert(1)" }] };
+  const pub = S.renderSite(t.id, { content }, { preview: false, page: "all" });
+  if (!/class="cms-layer"/.test(pub) || /javascript:alert|<img src=x|data-layer|cms-hd/.test(pub)) fail(`${t.id} published layers unsafe`);
+  if (!/left:100%;top:0px;width:100%/.test(pub) || !/opacity:0\.05/.test(pub) || !/rotate\(180deg\)/.test(pub)) fail(`${t.id} layer values not clamped`);
+  if (!/data-layer="0"/.test(S.renderSite(t.id, { content }, { preview: true, page: "all" }))) fail(`${t.id} editor layer missing`);
+}
 (async () => {
   let chromium; try { ({ chromium } = require("playwright")); } catch { /* optional */ }
   if (chromium) {

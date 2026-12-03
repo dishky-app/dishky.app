@@ -33,6 +33,7 @@ import "./TrialDishes.css";
 import "./ModalCSS.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const CARDS = [
   { key: "total", label: "Total Trials", filter: "", color: "#111" },
   { key: "pending", label: "Pending", filter: "pending", color: "#ca8a04" },
@@ -85,7 +86,7 @@ export default function TrialDishes({ adminData }) {
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  useEffect(() => { const t = setTimeout(() => setDebouncedSearch(search), 250); return () => clearTimeout(t); }, [search]);
+  useEffect(() => { const t = setTimeout(() => setDebouncedSearch(search), 250); return () => clearTimeout(t); }, [search, setDebouncedSearch]);
 
   const filterParams = useCallback(() => {
     const p = { ...venueParam() };
@@ -106,7 +107,7 @@ export default function TrialDishes({ adminData }) {
     sort: { id: `${sortConfig.key}:${sortConfig.direction}`, compare: makeSorter((r) => r[sortConfig.key], sortConfig.direction) },
   });
   const { rows, total, loaded, busy, loadingMore, hasMore, sentinelRef, containerRef } = list;
-  useEffect(() => { if (list.error) toast.error(list.error); /* eslint-disable-next-line */ }, [list.error]);
+  useEffect(() => { if (list.error) toast.error(list.error); /* eslint-disable-next-line */ }, [list.error, toast]);
 
   const loadSummary = useCallback(() => {
     const p = { ...venueParam() };
@@ -116,7 +117,7 @@ export default function TrialDishes({ adminData }) {
   }, [venueParam, fromDate, toDate]);
   useEffect(() => { loadSummary(); }, [loadSummary]);
 
-  useEffect(() => { api.get("/trial-dishes/meta").then((r) => setMeta(r.data)).catch((e) => toast.error(errMsg(e, "Failed to load"))); /* eslint-disable-next-line */ }, []);
+  useEffect(() => { api.get("/trial-dishes/meta").then((r) => setMeta(r.data)).catch((e) => toast.error(errMsg(e, "Failed to load"))); /* eslint-disable-next-line */ }, [toast]);
   useEffect(() => {
     api.get("/staff", { params: venueParam() }).then((r) => setStaff(Array.isArray(r.data) ? r.data : [])).catch(() => setStaff([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -185,6 +186,7 @@ export default function TrialDishes({ adminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button type="button" className="header-collapse-btn" onClick={() => setHeaderCollapsed((p) => !p)}
               data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title={headerCollapsed ? "Expand filters" : "Collapse filters"} aria-expanded={!headerCollapsed}>

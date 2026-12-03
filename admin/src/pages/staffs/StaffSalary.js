@@ -44,6 +44,7 @@ import useRoleTitles from "./useRoleTitles";
 import "./StaffModules.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const currentMonth = () => new Date().toISOString().slice(0, 7); // "YYYY-MM"
 
 const monthLabel = (ym) => {
@@ -263,6 +264,7 @@ export default function StaffSalary({ adminData, setAdminData }) {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

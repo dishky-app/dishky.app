@@ -51,7 +51,6 @@ const ymd = (daysAgo, now) => new Date(now - daysAgo * 864e5).toISOString().slic
  * `link` = which of the supplier's documents to point at, `steps` = what happened next, in order.
  */
 function buildMemos(now = Date.now()) {
-  const day = (n) => ymd(-n, now);
   return [
     { key: "short-supply", hint: /veg|farm|produce|fresh|mandi/i, memoType: "debit_note", priority: "high", subject: "Short supply on vegetable delivery — 8 kg tomatoes not delivered", ownerName: "Purchase manager", supplierContact: "Dispatch desk",
       description: "Delivery challan shows 40 kg of tomatoes but only 32 kg was weighed at the receiving dock. Driver signed the shortfall on our copy. Debit note to be raised for the 8 kg difference at the invoiced rate.",

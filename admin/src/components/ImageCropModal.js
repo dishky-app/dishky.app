@@ -36,6 +36,7 @@ export default function ImageCropModal({ file, onConfirm, onCancel }) {
   const { s, dw, dh } = nat.w ? fit() : { s: 1, dw: 0, dh: 0 };
 
   const onLoad = (e) => { setNat({ w: e.target.naturalWidth, h: e.target.naturalHeight }); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (nat.w) setBox({ x: 0, y: 0, w: dw, h: dh }); /* eslint-disable-next-line */ }, [nat.w, nat.h]);
 
   const clampBox = useCallback((b) => {

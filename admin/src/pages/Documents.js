@@ -33,6 +33,7 @@ import "./Documents.css";
 import "./ModalCSS.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 export const DOCUMENT_DEPARTMENTS = ["FSSAI", "Sanitary Inspection", "Food Inspection", "Fire Inspection", "GST"];
 
 const EMPTY_FORM = { name: "", department: "", date: "", toDate: "", reminderDate: "", reminderDateEdited: false, fileName: "", fileType: "", fileData: "" };
@@ -192,6 +193,7 @@ const Documents = ({ sortConfig, handleSort }) => {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

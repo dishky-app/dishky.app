@@ -1,0 +1,26 @@
+/* PageBack — same round chevron as the Dish / Ingredient details pages, sized to sit beside the collapse button */
+.header-back-col { display: flex; align-items: center; flex-shrink: 0; }
+.back-btn.page-back {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+.back-btn.page-back::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 40%;
+  width: 12px;
+  height: 12px;
+  border-left: 3px solid #111;
+  border-bottom: 3px solid #111;
+  transform: translateY(-50%) rotate(45deg);
+}
+.back-btn.page-back:hover { background: rgba(0, 0, 0, 0.06); }
+.header-title-with-count > .header-back-col { align-self: center; }

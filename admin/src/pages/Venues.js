@@ -30,6 +30,7 @@ import VenueConnect from "./VenueConnect";
 import { CustomTimePicker } from "../components/CustomTimePicker";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const EMPTY_VENUE = { name: "", address: "", area: "", slug: "", openTime: "", closeTime: "" };
 
 const Venues = () => {
@@ -236,6 +237,7 @@ const Venues = () => {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

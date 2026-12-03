@@ -33,6 +33,7 @@ import WasteOverview from "./WasteOverview";
 import "./WasteManagement.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const PRESETS = [["today", "Today"], ["week", "This Week"], ["month", "This Month"], ["lastMonth", "Last Month"]];
 export const blank = () => ({ id: "", date: localToday(), time: nowTime(), itemType: "ingredient", itemId: "", itemName: "", quantity: "", unit: "kg", unitCost: "", reason: "", reasonOther: "", stage: "preparation", stageOther: "", notes: "", photo: "" });
 
@@ -62,7 +63,7 @@ export default function WasteManagement() {
   const items = useItemOptions();
 
   const [q, setQ] = usePageState("q", "");
-  useEffect(() => { const t = setTimeout(() => setQ(search), 300); return () => clearTimeout(t); }, [search]);
+  useEffect(() => { const t = setTimeout(() => setQ(search), 300); return () => clearTimeout(t); }, [search, setQ]);
 
   const params = useCallback(() => ({ ...venueParam(), from, to }), [venueParam, from, to]);
   const loadAll = useCallback(async (quiet = false) => {
@@ -133,6 +134,7 @@ export default function WasteManagement() {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button type="button" className="header-collapse-btn" onClick={() => setHeaderCollapsed((p) => !p)}
               data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title={headerCollapsed ? "Expand filters" : "Collapse filters"} aria-expanded={!headerCollapsed}>

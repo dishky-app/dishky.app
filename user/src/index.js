@@ -14,6 +14,7 @@ import GlobalConfirm from './components/GlobalConfirm';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import './inputGuard';
 
 // Every input: max 100 characters / 5 words; every textarea: max 500 characters.
 installInputLimits();

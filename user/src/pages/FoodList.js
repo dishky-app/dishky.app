@@ -14,6 +14,8 @@ import BestSellerBadge from "./shared/BestSellerBadge";
 import { getBestSellerId } from "./shared/bestSellerUtils";
 import { handleImgFallback } from "../App";
 
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
+
 const SLOT_X = [-1000, 0, 420, 700, 900];
 const FOODLIST_EXIT_DURATION = 750;
 
@@ -74,7 +76,7 @@ const FoodList = ({ foodData, addToBag, handleBack, handleHome, currentUser, onT
   const exitTimerRef = useRef(null);
   const isNavigatingRef = useRef(false);
   const isPointerDown = useRef(false);
-  const slides = category?.dishes || [];
+  const slides = category?.dishes || EMPTY_ARR;
   const imageRefs = useRef({});
 
   const bestSellerId = useMemo(
@@ -97,7 +99,7 @@ const FoodList = ({ foodData, addToBag, handleBack, handleHome, currentUser, onT
     return idx !== -1 ? idx : 0;
   })();
 
-  const [logicalIndex, setLogicalIndex] = useState(initialIndex);
+  const [, setLogicalIndex] = useState(initialIndex);
   const [renderIndex, setRenderIndex] = useState(initialIndex);
 
   useEffect(() => {

@@ -29,6 +29,7 @@ import CollapseSection from "../components/CollapseSection";
 import "./Offers.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const Offers = ({ adminData, setAdminData }) => {
   // ── Hooks
 
@@ -194,6 +195,7 @@ const Offers = ({ adminData, setAdminData }) => {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

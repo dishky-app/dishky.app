@@ -30,6 +30,9 @@ import "./KitchenSchedules.css";
 
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 /* Period presets: [key, label]. "all" resolves to a wide-open range
    (rather than empty strings) because this page's filter uses
    d >= fromDate && d <= toDate directly. */
@@ -78,7 +81,7 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
     );
   };
 
-  const list = adminData.kitchenSchedules || [];
+  const list = adminData.kitchenSchedules || EMPTY_ARR;
 
   const filteredList = useMemo(() => {
     const base = list.filter(item => {
@@ -167,6 +170,7 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
 
   // ── Effects
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { moveExpiredSchedules(); }, []);
 
   const markCompleted = async (item) => {
@@ -206,6 +210,7 @@ export default function KitchenSchedules({ adminData, setAdminData }) {
     <div className="inner-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

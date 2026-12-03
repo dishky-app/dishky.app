@@ -140,6 +140,7 @@ label {
 }
 
 .app-main {
+  contain: layout style;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -274,7 +275,7 @@ label {
    (position: relative, not absolute/floating). ── */
 .header-title-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
 }
 
@@ -1394,4 +1395,17 @@ th.sorted .sort-arrow {
 @media (prefers-reduced-motion: reduce) {
   :where(.table-wrapper, .data-table-wrapper, .filter-bar, .admin-form-group, .dashboard-scroll, .horizontal-form-group, .inv-tablewrap) { animation: none; }
   :where(input, select, textarea, button, a, summary, tbody tr, tbody td, thead th) { transition-duration: .01ms; }
+}
+
+/* ── Filter-bar group labels (Range / Status / Style …) ── */
+.filter-bar .filter-group-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #6b7280;
+  white-space: nowrap;
+  padding: 0 2px;
 }

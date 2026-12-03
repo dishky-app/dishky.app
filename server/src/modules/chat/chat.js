@@ -261,7 +261,8 @@ function scheduleWeeklyChatPurge(onPurged) {
 
   const runAndReschedule = async () => {
     await runOnce();
-    setInterval(runOnce, 7 * 24 * 60 * 60 * 1000);
+    const weekly = setInterval(runOnce, 7 * 24 * 60 * 60 * 1000);
+    if (weekly.unref) weekly.unref();
   };
 
   const now = new Date();

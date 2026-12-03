@@ -2,7 +2,6 @@ import React from "react";
 import PageBackdrop from "../components/ReactBits/PageBackdrop.js";
 import { motion } from "framer-motion";
 import { fadeUp, staggerChildren } from "../animations/variants.js";
-import SectionHeading from "../components/SectionHeading/SectionHeading.js";
 import PhoneMockup from "../components/UserPanelPreview/PhoneMockup.js";
 
 const features = [

@@ -23,6 +23,7 @@ import { usePageState } from "../../utils/pageState";
 import { dateDMY, errText, money, r2 } from "./wasteShared";
 import "./WasteManagement.css";
 
+import PageBack from "../../components/PageBack";
 const PRESETS = [["all", "All"], ["today", "Today"], ["week", "This Week"], ["month", "This Month"], ["lastMonth", "Last Month"]];
 const VIEWS = [["all", "All closings"], ["short", "Shortage only"]];
 const n = (v) => Number(v) || 0;
@@ -92,6 +93,7 @@ export default function MoneyShortage() {
     <div className="inner-page waste-page">
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button type="button" className="header-collapse-btn" onClick={() => setHeaderCollapsed((p) => !p)}
               data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title={headerCollapsed ? "Expand filters" : "Collapse filters"} aria-expanded={!headerCollapsed}>

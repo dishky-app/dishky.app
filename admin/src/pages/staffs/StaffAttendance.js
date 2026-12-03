@@ -27,6 +27,7 @@ import { useVenue } from "../../context/VenueContext";
 import "./StaffAttendance.css";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 /*
   DATA SHAPE: attendance lives on staff[].attendance
   [
@@ -146,7 +147,8 @@ export default function StaffAttendance({ adminData, setAdminData }) {
       } catch (err) { toast.error("Holiday load failed", err); }
       finally { setLoadingHolidays(false); }
     })();
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toast]);
 
   // ── Auto-absent: past dates ────────────────────────────────────
   useEffect(() => {
@@ -176,6 +178,7 @@ export default function StaffAttendance({ adminData, setAdminData }) {
         } catch (err) { toast.warning(`Auto-absent failed for ${staff.name}: ${err.message}`); }
       }
     })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadingHolidays]);
 
   // ── Seed today's entry as "unmarked" — removed ─────────────────
@@ -306,6 +309,7 @@ export default function StaffAttendance({ adminData, setAdminData }) {
       <div className="header">
         <div className="att-header-left">
           <div className="header-title-row">
+            <PageBack />
             <div className="header-collapse-col">
               <button
                 type="button"

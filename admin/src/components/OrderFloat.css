@@ -1,0 +1,165 @@
+/* OrderFloat.css — floating live-orders launcher + sheet (prefix ofl-) */
+.ofl-root { position: fixed; bottom: var(--ofl-bottom, 20px); z-index: 950; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; font-family: inherit; will-change: transform; }
+.ofl-root[data-side="left"] { align-items: flex-start; }
+.ofl-root[data-side="left"] .ofl-sheet { transform-origin: bottom left; }
+.ofl-root > * { pointer-events: auto; }
+
+/* launcher */
+.ofl-fab { position: relative; width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; background: linear-gradient(145deg, #ff7a3d, #e5481b); box-shadow: 0 8px 22px rgba(229, 72, 27, .4), 0 2px 6px rgba(0, 0, 0, .18); display: flex; align-items: center; justify-content: center; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s; animation: oflPop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.ofl-fab:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 12px 28px rgba(229, 72, 27, .5), 0 3px 8px rgba(0, 0, 0, .2); }
+.ofl-fab:active { transform: scale(.94); }
+.ofl-fab:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #e5481b; }
+.ofl-fab:not(.has) { background: linear-gradient(145deg, #6b7280, #4b5563); box-shadow: 0 6px 16px rgba(0, 0, 0, .22); }
+.ofl-fab.bump { animation: oflBump .75s cubic-bezier(.34, 1.56, .64, 1) both; }
+.ofl-fab.ring::before, .ofl-fab.ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #ff7a3d; animation: oflRing 1.8s ease-out infinite; }
+.ofl-fab.ring::after { animation-delay: .9s; }
+.ofl-fab-ic { display: inline-flex; transition: transform .3s; }
+.ofl-fab.has .ofl-fab-ic { animation: oflSway 4s ease-in-out infinite; }
+.ofl-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 800; font-size: 12px; line-height: 18px; text-align: center; border: 2px solid #fff; animation: oflPop .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+
+/* sheet */
+.ofl-sheet { width: 380px; max-width: calc(100vw - 32px); max-height: min(72vh, 620px); display: flex; flex-direction: column; background: #fff; border: 1px solid #e8ecf0; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(17, 24, 39, .28), 0 4px 14px rgba(17, 24, 39, .12); transform-origin: bottom right; }
+.ofl-sheet.is-in { animation: oflSheetIn .42s cubic-bezier(.22, 1.2, .36, 1) both; }
+.ofl-sheet.is-out { animation: oflSheetOut .22s ease-in both; }
+.ofl-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 10px 16px; background: #fff; color: #111827; }
+.ofl-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.ofl-head p { margin: 2px 0 0; font-size: 12px; color: #6b7280; }
+.ofl-head-tools { display: flex; gap: 6px; }
+.ofl-filters { display: flex; gap: 5px; padding: 10px 10px; overflow-x: auto; border-bottom: 1px solid #eef1f4; scrollbar-width: none; }
+.ofl-filters::-webkit-scrollbar { display: none; }
+
+.ofl-head, .ofl-filters { flex: 0 0 auto; }
+.ofl-list { flex: 1 1 auto; min-height: 0; padding: 10px 12px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+.ofl-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 34px 10px; color: #6b7280; text-align: center; animation: oflUp .4s both; }
+.ofl-empty span { font-size: 34px; animation: oflSway 4s ease-in-out infinite; }
+.ofl-empty strong { color: #111827; }
+.ofl-empty em { font-style: normal; font-size: 12.5px; }
+
+.ofl-card { flex: 0 0 auto; position: relative; border: 1px solid #e8ecf0; border-left: 4px solid #9ca3af; border-radius: 12px; background: #fff; overflow: hidden; animation: oflUp .45s cubic-bezier(.22, 1, .36, 1) both; transition: box-shadow .25s, transform .25s, border-color .25s, opacity .4s, max-height .4s; max-height: 420px; }
+.ofl-card:hover { box-shadow: 0 6px 16px rgba(17, 24, 39, .1); transform: translateY(-1px); }
+.ofl-card.stage-new { border-left-color: #e5481b; }
+.ofl-card.stage-preparing { border-left-color: #f59e0b; }
+.ofl-card.stage-pickup { border-left-color: #16a34a; }
+.ofl-card.is-new { background: #fff7ed; box-shadow: 0 0 0 2px rgba(255, 122, 61, .45); animation: oflUp .45s cubic-bezier(.22, 1, .36, 1) both, oflGlow 1.6s ease-in-out 3; }
+.ofl-card.is-leaving { opacity: 0; max-height: 0; margin: -5px 0; border-width: 0; transform: translateX(40px); pointer-events: none; transition: opacity .3s, transform .4s cubic-bezier(.5, 0, 1, .6), max-height .4s .1s, margin .4s .1s; }
+.ofl-card-top { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px 9px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+.ofl-dot { width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; flex: 0 0 9px; }
+.stage-new .ofl-dot { background: #e5481b; animation: oflBlink 1.2s ease-in-out infinite; }
+.stage-preparing .ofl-dot { background: #f59e0b; }
+.stage-pickup .ofl-dot { background: #16a34a; }
+.ofl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ofl-line1 { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 14px; color: #111827; }
+.ofl-new { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 1px 7px; border-radius: 999px; background: #e5481b; color: #fff; animation: oflBlink 1s ease-in-out infinite; }
+.ofl-stage { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.ofl-stage.s-new { background: #ffedd5; color: #c2410c; }
+.ofl-stage.s-preparing { background: #fef3c7; color: #b45309; }
+.ofl-stage.s-pickup { background: #dcfce7; color: #166534; }
+.ofl-line2 { font-size: 12px; color: #6b7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ofl-age { font-size: 11.5px; font-weight: 700; color: #6b7280; white-space: nowrap; }
+.ofl-age.warm { color: #d97706; }
+.ofl-age.hot { color: #dc2626; animation: oflBlink 1.4s ease-in-out infinite; }
+.ofl-chev { color: #9ca3af; display: inline-flex; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.ofl-card.is-open .ofl-chev { transform: rotate(180deg); }
+.ofl-bar { position: relative; margin-top: -3px; height: 3px; background: #f1f3f5; }
+.ofl-bar span { display: block; height: 100%; background: #16a34a; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+
+.ofl-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.22, 1, .36, 1); }
+.ofl-card.is-open .ofl-more { grid-template-rows: 1fr; }
+.ofl-more-in { overflow: hidden; min-height: 0; }
+.ofl-items { list-style: none; margin: 0; padding: 8px 12px 4px; display: flex; flex-direction: column; gap: 6px; }
+.ofl-items li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; padding: 5px 8px; border-radius: 8px; background: #f9fafb; transition: background .2s; }
+.ofl-items li:hover { background: #f3f4f6; }
+.ofl-qty { font-weight: 800; color: #e5481b; min-width: 26px; }
+.ofl-dish { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #111827; font-weight: 600; }
+.ofl-dish small { display: block; font-weight: 400; color: #6b7280; font-size: 11.5px; }
+.ofl-ist { font-size: 11px; font-weight: 700; color: #6b7280; white-space: nowrap; }
+.it-completed .ofl-dish { text-decoration: line-through; color: #9ca3af; }
+.it-completed .ofl-ist { color: #16a34a; }
+.it-preparing .ofl-ist { color: #d97706; }
+.it-pickup .ofl-ist { color: #16a34a; }
+
+@keyframes oflPop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes oflBump { 0% { transform: scale(1); } 30% { transform: scale(1.28) rotate(-10deg); } 55% { transform: scale(.92) rotate(6deg); } 80% { transform: scale(1.06) rotate(-3deg); } 100% { transform: scale(1); } }
+@keyframes oflRing { from { transform: scale(1); opacity: .7; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes oflSway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg) translateY(-1px); } }
+@keyframes oflSheetIn { from { opacity: 0; transform: translateY(24px) scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes oflSheetOut { to { opacity: 0; transform: translateY(18px) scale(.9); } }
+@keyframes oflUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes oflGlow { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 122, 61, .45); } 50% { box-shadow: 0 0 0 6px rgba(255, 122, 61, .18); } }
+@keyframes oflBlink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+@media (max-width: 520px) { .ofl-sheet { width: calc(100vw - 24px); max-height: 74vh; } }
+@media print { .ofl-root { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ofl-root *, .ofl-root *::before, .ofl-root *::after { animation: none !important; transition: none !important; } }
+
+/* 3D buttons (Button3D) inside the sheet — compact */
+.ofl-sheet .ofl-b3 { margin-top: 0; }
+.ofl-sheet .ofl-b3 .front { padding: 5px 11px; font-size: 12px; font-weight: 700; gap: 6px; align-items: center; }
+.ofl-sheet .ofl-b3 .front b { background: rgba(0, 0, 0, .12); border-radius: 999px; padding: 0 7px; font-size: 11px; line-height: 18px; }
+.ofl-sheet .ofl-b3.active .front b { background: rgba(255, 255, 255, .28); }
+.ofl-head-tools { align-items: flex-start; }
+.ofl-sheet .ofl-b3-ic .front { width: 34px; height: 30px; padding: 0; justify-content: center; font-size: 14px; }
+.ofl-sheet .ofl-open { display: flex; margin: 6px 12px 12px auto; }
+.ofl-sheet .ofl-open .front { padding: 7px 16px; font-size: 12.5px; }
+.ofl-filters { padding-bottom: 12px; }
+.ofl-lottie { width: 44px; height: 44px; display: block; pointer-events: none; }
+
+/* the Support chat launcher lives bottom-right on ticket pages — sit above it there */
+body:has(.fc-root) .ofl-root[data-side="right"][data-default="1"] { bottom: 96px; }
+
+/* specificity guards against the global 3D-button sizing */
+.ofl-sheet .ofl-b3.ofl-b3-ic .front, .ofl-sheet .ofl-b3.ofl-b3-ic .front.close-padding { width: 34px; height: 30px; padding: 0; min-width: 0; justify-content: center; align-items: center; font-size: 14px; }
+.ofl-sheet .ofl-b3.ofl-chip .front { padding: 5px 9px; gap: 5px; }
+.ofl-filters { gap: 7px; }
+
+/* dock: [split-count capsule] + launcher; the capsule sits on the inner side of the screen */
+.ofl-dock { display: flex; align-items: center; gap: 10px; }
+.ofl-root[data-side="left"] .ofl-dock { flex-direction: row-reverse; }
+.ofl-fab { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ofl-fab.is-dragging { cursor: grabbing; transform: scale(1.12); box-shadow: 0 18px 36px rgba(0, 0, 0, .35); transition: box-shadow .2s; }
+.ofl-root.is-dragging { opacity: .96; }
+
+.ofl-split { display: inline-flex; align-items: center; gap: 6px; border: 0; background: #fff; border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; color: #4b5563; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 18px rgba(17, 24, 39, .18), 0 1px 3px rgba(17, 24, 39, .12); animation: oflSplitIn .45s cubic-bezier(.34, 1.56, .64, 1) both; transition: transform .2s; }
+.ofl-split:hover { transform: translateY(-1px) scale(1.03); }
+.ofl-split i { font-style: normal; color: #cbd5e1; }
+.ofl-split b { font-size: 14px; }
+.ofl-split .sp-n b { color: #e5481b; }
+.ofl-split .sp-c b { color: #d97706; }
+.ofl-split .sp-r b { color: #16a34a; }
+.ofl-root[data-side="left"] .ofl-split { animation-name: oflSplitInL; }
+.ofl-split.urg-1 { box-shadow: 0 6px 18px rgba(217, 119, 6, .35), 0 0 0 2px #fbbf24; }
+.ofl-split.urg-2 { box-shadow: 0 6px 18px rgba(220, 38, 38, .4), 0 0 0 2px #f87171; animation: oflSplitIn .45s cubic-bezier(.34, 1.56, .64, 1) both, oflShake 1.4s ease-in-out .6s infinite; }
+
+/* urgency: the launcher itself warms up — amber after 15 min, red after 30 min — and its ring pulses faster */
+.ofl-fab { --ring-c: #ff7a3d; --ring-d: 1.8s; }
+.ofl-fab.urg-1 { --ring-c: #f59e0b; --ring-d: 1.2s; background: linear-gradient(145deg, #fbbf24, #d97706); box-shadow: 0 8px 22px rgba(217, 119, 6, .45), 0 2px 6px rgba(0, 0, 0, .18); }
+.ofl-fab.urg-2 { --ring-c: #ef4444; --ring-d: .7s; background: linear-gradient(145deg, #f87171, #b91c1c); box-shadow: 0 8px 22px rgba(185, 28, 28, .5), 0 2px 6px rgba(0, 0, 0, .2); }
+.ofl-fab.ring::before, .ofl-fab.ring::after { border-color: var(--ring-c); animation-duration: var(--ring-d); }
+.ofl-fab.ring::after { animation-delay: calc(var(--ring-d) / 2); }
+.ofl-fab.urg-2 .ofl-fab-ic { animation: oflShake 1s ease-in-out infinite; }
+
+@keyframes oflSplitIn { from { opacity: 0; transform: translateX(16px) scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes oflSplitInL { from { opacity: 0; transform: translateX(-16px) scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes oflShake { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-8deg); } 30% { transform: rotate(7deg); } 45% { transform: rotate(-5deg); } 60% { transform: rotate(3deg); } 75% { transform: none; } }
+@media (max-width: 420px) { .ofl-split { padding: 6px 10px; font-size: 11.5px; } }
+
+/* parked near the top: the sheet opens downward instead of running off the screen */
+.ofl-root[data-down="1"] { flex-direction: column-reverse; }
+.ofl-root[data-down="1"] .ofl-sheet { transform-origin: top right; }
+.ofl-root[data-down="1"][data-side="left"] .ofl-sheet { transform-origin: top left; }
+.ofl-root[data-down="1"] .ofl-sheet.is-in { animation-name: oflSheetInDown; }
+.ofl-root[data-down="1"] .ofl-sheet.is-out { animation-name: oflSheetOutDown; }
+@keyframes oflSheetInDown { from { opacity: 0; transform: translateY(-24px) scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes oflSheetOutDown { to { opacity: 0; transform: translateY(-18px) scale(.9); } }
+
+/* the sheet has ONE fixed size — room for 4 orders — whether it holds 0 orders or 40; more than 4 scroll inside the list */
+.ofl-sheet { height: auto; }
+/* exactly four collapsed cards (4 x 66px + 3 x 9px gaps + 10px padding top/bottom); fewer or none keeps this height, more scrolls */
+.ofl-list { flex: 0 1 auto; box-sizing: border-box; height: 311px; min-height: 0; padding: 10px 12px; }
+.ofl-card-top { height: 64px; box-sizing: border-box; }
+.ofl-list { overflow-y: auto; overscroll-behavior: contain; }
+.ofl-empty { margin: auto; }
+.ofl-head { padding-bottom: 4px; }
+
+/* dashboard chart tooltips follow the pointer all over the page (and can get stuck) — never show them above the order sheet */
+body:has(.ofl-root:hover) .dx-tip-float, body:has(.ofl-root:hover) .dx-tip:not(.dx-tip-static), body:has(.ofl-root:hover) .recharts-tooltip-wrapper { display: none !important; }

@@ -27,6 +27,7 @@ import "./Ingredients.css";
 import "./ModalCSS.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const EMPTY_FORM = {
   id: "",
   name: "",
@@ -196,6 +197,7 @@ const Ingredients = ({ adminData, setAdminData, onAdd, onUpdate, onDelete, toCam
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

@@ -38,6 +38,9 @@ import { toTitleCase } from "../../utils/formUtils";
 
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 const SLOT_GROUPS = [
   { label: "Breakfast", key: "BF", short: "BF", start: "07:00", end: "10:00" },
   { label: "Brunch", key: "BR", short: "Br", start: "10:00", end: "12:00" },
@@ -119,7 +122,7 @@ const PreDishPicker = ({ menuData, selectedItems, setSelectedItems, guests }) =>
     setSelectedItems(prev => prev.map(i => ({
       ...i, totalPrice: (i.unitPrice || i.price || 0) * guestCount,
     })));
-  }, [guestCount]);
+  }, [guestCount, setSelectedItems]);
 
   const isSelected = (id) => selectedItems.some(i => i.id === id);
 
@@ -238,6 +241,7 @@ const AddPreBookingModal = ({ onClose, onSaved, toast }) => {
 
   useEffect(() => {
     api.get("/categories", { params: venueParam() }).then(res => setMenuData(res.data)).catch(() => setMenuData([]));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setF = (k, v) => { setForm(p => ({ ...p, [k]: v })); setErrors(p => ({ ...p, [k]: "" })); };
@@ -611,7 +615,7 @@ const PreBookings = ({ adminData, setAdminData, filters, patchFilters, onResetFi
   });
 
 
-  const data = adminData?.preBookings || [];
+  const data = adminData?.preBookings || EMPTY_ARR;
 
   const toggleSet = (setter, val) =>
     setter(prev => { const next = new Set(prev); next.has(val) ? next.delete(val) : next.add(val); return next; });
@@ -772,6 +776,7 @@ const PreBookings = ({ adminData, setAdminData, filters, patchFilters, onResetFi
       {/* HEADER */}
       <div className="evt-header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

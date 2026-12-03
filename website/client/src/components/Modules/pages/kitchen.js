@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useInterval } from "../../ui/kit.js";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title } from "./parts/kit.js";
 
 const TICKETS = [["T4", ["Butter chicken", "Garlic naan"], 0], ["T9", ["Paneer tikka", "Mint lemonade"], 14], ["T2", ["Margherita"], 31], ["T6", ["Veg biryani", "Raita"], 7], ["T11", ["Pasta arrabbiata", "Garlic bread"], 22], ["TA", ["Cold coffee"], 41]];
 const heat = (s) => (s < 20 ? ["#db270c", "On pace"] : s < 40 ? ["#f22c0e", "Slow"] : ["#ef4444", "Late"]);

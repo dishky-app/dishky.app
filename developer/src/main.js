@@ -18,6 +18,7 @@ import "./styles.css";
 import "./details.css";
 import "./tickets/tickets.css";
 import "./responsive.css";
+import "./inputGuard";
 
 // Every input: max 100 characters / 5 words; every textarea: max 500 characters.
 installInputLimits();

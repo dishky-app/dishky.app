@@ -20,6 +20,7 @@ import { installActionColumnAlign } from "./utils/alignActionColumns";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './tooltipMotion.css'; // smooth enter / exit for every tooltip
 import installTooltipMotion from './tooltipMotion';
+import './inputGuard';
 import * as bootstrap from 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 // Every input: max 100 characters / 5 words; every textarea: max 500 characters.

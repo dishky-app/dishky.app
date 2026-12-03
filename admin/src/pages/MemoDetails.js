@@ -37,6 +37,7 @@ import "./IngredientDetails.css";
 import "./Memos.css";
 import "./ModalCSS.css";
 import { toTitleCase } from "../utils/formUtils";
+import { goBack } from "../utils/goBack";
 
 const EVIDENCE_ICON = { Photo: "📷", Video: "🎥", PDF: "📄", Document: "📄", Other: "📎" };
 
@@ -457,7 +458,7 @@ const MemoDetails = ({ adminData }) => {
     return (
       <div className="details-container">
         <div className="details-header">
-          <button className="back-btn" onClick={() => navigate("/memos")} />
+          <button className="back-btn" onClick={() => goBack(navigate, "/memos")} />
           <h2>Memo Not Found</h2>
         </div>
       </div>
@@ -476,7 +477,7 @@ const MemoDetails = ({ adminData }) => {
   return (
     <div className="details-container">
       <div className="details-header">
-        <button className="back-btn" onClick={() => navigate("/memos")} />
+        <button className="back-btn" onClick={() => goBack(navigate, "/memos")} />
         <div>
           <h2>{memo.id} — {memo.title}</h2>
           <div className="memo-header-meta">

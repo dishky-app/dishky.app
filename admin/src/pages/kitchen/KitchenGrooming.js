@@ -26,6 +26,7 @@ import "./KitchenGrooming.css";
 import { fmtDate as sharedFmtDate } from "../../utils/dateUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 /*
   DATA SHAPE (grooming in db.json):
   {
@@ -212,6 +213,7 @@ export default function KitchenGrooming({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

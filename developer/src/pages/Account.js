@@ -76,7 +76,7 @@ export default function Account() {
   const [again, setAgain] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [, setDone] = useState(false);
   const [editing, setEditing] = useState(false);
 
   const submit = async (e) => {

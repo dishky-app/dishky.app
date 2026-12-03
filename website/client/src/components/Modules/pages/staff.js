@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Send } from "lucide-react";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal } from "./parts/kit.js";
 
 const TEAM = [["Asha", "Floor manager", "#f22c0e"], ["Ravi", "Head chef", "#ef4444"], ["Mina", "Server", "#f5553c"], ["Dev", "Cashier", "#f6705c"], ["Priya", "Line cook", "#e4290c"], ["Sam", "Host", "#f5573f"]];
 const COLS = [["Owner plan", ["Review monthly view", "Approve new menu"]], ["Today", ["Open at 10:00", "Staff briefing", "Evening reservations"]], ["Training", ["Allergen basics", "Table service steps"]]];

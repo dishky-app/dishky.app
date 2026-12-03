@@ -203,7 +203,6 @@ const ScratchCard = ({ coupon, onDone }) => {
   const revealedRef = useRef(false);
   const [revealed, setRevealed] = useState(false);
   const [pct, setPct] = useState(0);
-  const [copied, setCopied] = useState(false);
   const [animIn, setAnimIn] = useState(false);
 
   useEffect(() => {
@@ -341,12 +340,14 @@ const ScratchCard = ({ coupon, onDone }) => {
     const canvas = canvasRef.current;
     canvas.setPointerCapture(e.pointerId);
     scratch(getPos(e));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onPointerMove = useCallback((e) => {
     e.preventDefault();
     if (!isPointerDown.current) return;
     scratch(getPos(e));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onPointerUp = useCallback(() => {
@@ -469,7 +470,7 @@ const EventsPage = ({ handleBack, handleHome, currentUser, skeleton = false }) =
   const [showEnroll, setShowEnroll] = useState(false);
   const [filterType, setFilterType] = useState("all");
   const [submitState, setSubmitState] = useState("idle");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [, setErrorMsg] = useState("");
   const [formErrors, setFormErrors] = useState({});
   const [coupon, setCoupon] = useState(null);
   const [showAddGuest, setShowAddGuest] = useState(false);
@@ -502,11 +503,13 @@ const EventsPage = ({ handleBack, handleHome, currentUser, skeleton = false }) =
       finally { setLoading(false); }
     };
     fetch_();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (skeleton) return;
     api.get("/eventBookings").then(r => setAllBookings(r.data || [])).catch(() => { });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -520,6 +523,7 @@ const EventsPage = ({ handleBack, handleHome, currentUser, skeleton = false }) =
       });
       setAllDishes(list);
     }).catch(() => { });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // FIX: use currentUserId (string|null) not currentUser (object) to avoid infinite re-render

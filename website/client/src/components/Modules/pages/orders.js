@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useInterval } from "../../ui/kit.js";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Features, Journey, Stats, Gaps, Uses, Steps, Faq, Reveal } from "./parts/kit.js";
 
 const ST = ["New", "Cooking", "Ready", "Served"];
 const WHO = ["Table 4 · 2 items", "Table 9 · 3 items", "Takeaway · 1 item", "Table 2 · 4 items", "Table 6 · 2 items", "Table 11 · 3 items"];

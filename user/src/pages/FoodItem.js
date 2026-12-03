@@ -19,6 +19,8 @@ import ModalTransition from "./shared/ModalTransition";
 import "./shared/ModalTransition.css";
 import { FALLBACK_IMAGE, handleImgFallback } from "../App";
 
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
+
 /* ─── Constants ───────────────────────────────────────────── */
 const STEP = 10;
 const MIN_GRAMS = STEP;
@@ -109,7 +111,7 @@ const FoodItem = ({ handleHome, foodData, updateBagItem, onToggleFavourite, addT
   const [selectedVariant, setSelectedVariant] = useState(null);
   const favouriteId = `${wishlistDish.id}_${selectedSize || "regular"}`;
   const [ingredientQuantities, setIngredientQuantities] = useState({});
-  const [selectedOrder, setSelectedOrder] = useState([]);
+  const [, setSelectedOrder] = useState([]);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showFavouriteForm, setShowFavouriteForm] = useState(false);
   const [showRemoveFavouriteConfirm, setShowRemoveFavouriteConfirm] = useState(false);
@@ -130,7 +132,7 @@ const FoodItem = ({ handleHome, foodData, updateBagItem, onToggleFavourite, addT
   const sizeMultiplier = Number(selectedSizeObj?.priceMultiplier ?? 1);
 
   /* ── Variant ── */
-  const dishVariants = dish?.variants || effectiveDish?.variants || [];
+  const dishVariants = dish?.variants || effectiveDish?.variants || EMPTY_ARR;
 
   const selectedVariantObj = useMemo(() => (
     dishVariants.find(v => v.name === selectedVariant) || null

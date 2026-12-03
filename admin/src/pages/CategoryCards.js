@@ -31,6 +31,7 @@ import CollapseSection from "../components/CollapseSection";
 import { allowTextInput, sortArray } from "../App";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 import "../Common.css"; // shared page shell (.inner-page/.header/.table-wrapper) — Offers.css depends on this
 import "./Offers.css"; // reuses the shared admin list/modal + status-badge styling
 import "./ModalCSS.css"; // shared modal shell + form-field styling (.modal-overlay/.admin-modal/.mat)
@@ -238,6 +239,7 @@ const CategoryCards = () => {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

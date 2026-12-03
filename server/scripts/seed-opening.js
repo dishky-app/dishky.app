@@ -15,7 +15,6 @@ require("dotenv").config();
 const readline = require("readline");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : d; };
-const flag = (n) => args.includes(`--${n}`);
 const ask = (q, hidden) => new Promise((res) => {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
   if (hidden) rl._writeToOutput = (s) => { if (s.includes(q)) rl.output.write(s); else rl.output.write("*"); };

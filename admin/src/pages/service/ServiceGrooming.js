@@ -26,6 +26,7 @@ import "./ServiceGrooming.css";
 import { fmtDate as sharedFmtDate } from "../../utils/dateUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 /*
   DATA SHAPE (serviceGrooming in db.json):
   {
@@ -203,6 +204,7 @@ export default function ServiceGrooming({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

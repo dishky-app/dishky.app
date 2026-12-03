@@ -37,6 +37,9 @@ import { fmtTime, fmtDateTime, fmtDate } from "../../utils/dateUtils";
 import { toTitleCase } from "../../utils/formUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 /* ─── All 5 slot groups ─── */
 const SLOT_GROUPS = [
   { label: "Breakfast", key: "BF", short: "BF", start: "07:00", end: "10:00" },
@@ -237,6 +240,7 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
       } catch { /* fallback to defaults */ }
     };
     loadPrefs();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /* ── Create modal ── */
@@ -251,7 +255,7 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
   /* ── Table pref image upload inside create form ── */
   const [tablePrefImageFile, setTablePrefImageFile] = useState(null);
 
-  const data = adminData?.reservations || [];
+  const data = adminData?.reservations || EMPTY_ARR;
   const tables = (adminData?.tables?.[0]?.list || []).map(Number).sort((a, b) => a - b);
   const staff = adminData?.staff || [];
 
@@ -582,6 +586,7 @@ const Reservations = ({ adminData, setAdminData, filters, patchFilters, onResetF
       {/* ── HEADER ── */}
       <div className="evt-header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

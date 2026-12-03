@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Demo } from "../demos/index.js";
 import { Window } from "../ui/kit.js";
 import { artFor } from "../ui/Art.js";

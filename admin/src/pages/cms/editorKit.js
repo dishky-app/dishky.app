@@ -72,7 +72,7 @@ export function useHistory(initial) {
 }
 
 /* ── canvas ───────────────────────────────────────────────── */
-export const Canvas = forwardRef(function Canvas({ fetchHtml, deps, device, selected, onSelect, onPage, onMove, onList, sandbox = "allow-scripts" }, ref) {
+export const Canvas = forwardRef(function Canvas({ fetchHtml, deps, device, selected, onSelect, onPage, onMove, onList, onLayer, sandbox = "allow-scripts" }, ref) {
   const frames = [useRef(null), useRef(null)];
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
@@ -107,6 +107,7 @@ export const Canvas = forwardRef(function Canvas({ fetchHtml, deps, device, sele
       const i = frames.findIndex((f) => f.current && f.current.contentWindow === e.source);
       if (i < 0 || !e.data) return;
       if (e.data.cmsSelect) onSelect(e.data.cmsSelect);
+      else if (e.data.cmsLayer) { const l = e.data.cmsLayer; if (l.select) onSelect(l.select); else if (onLayer) onLayer(l); }
       else if (e.data.cmsPage && onPage) onPage(e.data.cmsPage);
       else if (e.data.cmsMove && onMove) onMove(e.data.cmsMove);
       else if (e.data.cmsList && onList) onList(e.data.cmsList);
@@ -117,7 +118,7 @@ export const Canvas = forwardRef(function Canvas({ fetchHtml, deps, device, sele
     return () => window.removeEventListener("message", h);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { post(activeRef.current, { cmsHighlight: selected || "", scroll: true }); }, [selected]);
+  useEffect(() => { post(activeRef.current, { cmsHighlight: selected || "", scroll: true }); }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="cms-canvas-stage">
@@ -163,7 +164,7 @@ export function FontSelect({ label, value, onChange, fonts, placeholder = "Templ
 
 /** the right-hand "Selected text" tool */
 export function SelectedPanel({ path, def, value, style, fonts, listCtx, link, onLink, alt, onAlt, merge, noBlock, onText, onStyle, onList, onDelete, onDeselect, onUpload }) {
-  if (!path) return <div className="cms-empty"><div>👆</div><b>Click any text on the page</b><p>Then change its words, colour and font here. Use the <b>Content</b> tab for working hours, menu and offers.</p></div>;
+  if (!path) return <div className="cms-empty"><b>Click any text on the page</b><p>Then change its words, colour and font here. Use the <b>Content</b> tab for working hours, menu and offers.</p></div>;
   if (!def) return <div className="cms-empty"><b>This text can't be edited here</b><Mini onClick={onDeselect}>Clear selection</Mini></div>;
   if (def.type === "image") return (
     <div className="cms-sel-panel">
@@ -174,7 +175,7 @@ export function SelectedPanel({ path, def, value, style, fonts, listCtx, link, o
         <div className="cms-listbox">
           <span className="cms-ctl-label">{listCtx.label} · item {listCtx.index + 1} of {listCtx.length}</span>
           <div className="cms-listbtns">
-            <Button3D variant="cancel" disabled={listCtx.length >= listCtx.max} onClick={() => onList("duplicate")}>⧉ Duplicate</Button3D>
+            <Button3D variant="cancel" disabled={listCtx.length >= listCtx.max} onClick={() => onList("duplicate")}>Duplicate</Button3D>
             <Button3D variant="danger" onClick={() => onList("delete")}>Delete</Button3D>
           </div>
         </div>
@@ -203,10 +204,10 @@ export function SelectedPanel({ path, def, value, style, fonts, listCtx, link, o
         <div className="cms-listbox">
           <span className="cms-ctl-label">{listCtx.label} · item {listCtx.index + 1} of {listCtx.length}</span>
           <div className="cms-listbtns">
-            <Button3D variant="cancel" disabled={listCtx.index === 0} onClick={() => onList("up")}>↑ Up</Button3D>
-            <Button3D variant="cancel" disabled={listCtx.index >= listCtx.length - 1} onClick={() => onList("down")}>↓ Down</Button3D>
+            <Button3D variant="cancel" disabled={listCtx.index === 0} onClick={() => onList("up")}>Up</Button3D>
+            <Button3D variant="cancel" disabled={listCtx.index >= listCtx.length - 1} onClick={() => onList("down")}>Down</Button3D>
             <Button3D variant="cancel" disabled={listCtx.length >= listCtx.max} onClick={() => onList("add")}>+ Add after</Button3D>
-            <Button3D variant="cancel" disabled={listCtx.length >= listCtx.max} onClick={() => onList("duplicate")}>⧉ Duplicate</Button3D>
+            <Button3D variant="cancel" disabled={listCtx.length >= listCtx.max} onClick={() => onList("duplicate")}>Duplicate</Button3D>
             <Button3D variant="danger" onClick={() => onList("delete")}>Delete</Button3D>
           </div>
         </div>

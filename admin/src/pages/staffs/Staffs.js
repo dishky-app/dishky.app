@@ -44,6 +44,7 @@ import { toTitleCase } from "../../utils/formUtils";
 
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
 const EMPTY_FORM = {
   id: "",
   name: "",
@@ -382,6 +383,7 @@ export default function Staffs({
           {/* HEADER */}
           <div className="header">
             <div className="header-title-row">
+              <PageBack />
               <div className="header-collapse-col">
                 <button
                   type="button"

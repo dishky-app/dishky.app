@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Gift, Crown, Star, Cake, Percent } from "lucide-react";
+import { Crown, Star, Cake, Percent } from "lucide-react";
 import Count from "../ui/Count.js";
 
 const TIERS = [

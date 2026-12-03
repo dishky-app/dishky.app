@@ -38,8 +38,12 @@ import ShortageOverview from "./waste/ShortageOverview";
 import { useTabLiquid } from "../hooks/useTabLiquid";
 import { useDashboardData, DxTip, TipBox, ChartTip, SalesSplitTip, profitOf, ClosingCard, OpeningCard, MemosCard, TicketsCard, MemosExpand, TicketsExpand, ClosingExpand, OpeningExpand, ShortageExpand } from "./DashboardInsights";
 import "./DashboardInsights.css";
+import DashboardChecklist from "./DashboardChecklist";
+import PageBack from "../components/PageBack";
 
 import { usePageState } from "../utils/pageState";
+
+const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 const COLORS = ["#ff9f43", "#54a0ff", "#FFD700", "#1dd1a1", "#00FFFF", "#e93c3c", "#FFFF00", "#FF8AFF"];
 const STAFF_PALETTE = ["#4361ee", "#06d6a0", "#ffd166", "#ef476f", "#7209b7", "#4cc9f0", "#f72585", "#3a0ca3"];
 
@@ -141,7 +145,7 @@ function TrendExpandChart({ rows, months, yearText, inr, share, fmtDay, onPick, 
   return (
     <div className="dx-trend">
       <span className="dx-year-badge">{yearText}</span>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer debounce={200} width="100%" height="100%">
         <LineChart data={rows} margin={{ top: 30, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="#e3e3e3" />
           <XAxis dataKey="date" interval={0} height={48} tickLine={false} axisLine={{ stroke: "#e5e7eb" }} tick={renderTick} padding={{ left: 10, right: 10 }} />
@@ -166,7 +170,7 @@ function StockGroupChart({ title, hint, color, rows, tooltip }) {
           <div className="dx-stock-chart">
             <div className="dx-stock-bars">
               <div className="dx-stock-bars-in" style={{ height: Math.max(rows.length * 30 + 12, 60) }}>
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer debounce={200} width="100%" height="100%">
                 <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 40, left: 0, bottom: 4 }} barCategoryGap={6}>
                   <CartesianGrid horizontal={false} stroke="#f0f1f3" />
                   <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} hide />
@@ -289,8 +293,8 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
   const expanded = ex.expanded;
   useEffect(() => { ex.reset(); }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ingredients = adminData.ingredients || [];
-  const staff = adminData.staff || [];
+  const ingredients = adminData.ingredients || EMPTY_ARR;
+  const staff = adminData.staff || EMPTY_ARR;
   const [activeIndex, setActiveIndex] = useState(null);
   const [activeSalIdx, setActiveSalIdx] = useState(null);
   const today = todayStr();
@@ -325,7 +329,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
     }
     setDatePreset(preset);
     setRangeTouched(true);
-  }, [today]);
+  }, [today, setDatePreset, setFromDate, setToDate]);
 
   // ── Helpers
 
@@ -361,6 +365,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
       o.items.forEach(i => { m[k].sales += resolveRevenue(i); m[k].items += Number(i.quantity ?? 0); });
     });
     return m;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseFilteredOrders]);
   const totalSales = baseFilteredOrders.reduce((sum, o) => sum + o.items.reduce((s, i) => s + resolveRevenue(i), 0), 0);
   const totalOrders = baseFilteredOrders.length;
@@ -381,6 +386,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
       for (const c of adminData.categories) { if (c.id === id) { label = c.name; break; } const s = (c.subCategories || []).find(s => s.id === id); if (s) { label = s.name; break; } }
       return { name: label, value: Number(((v / grand) * 100).toFixed(1)), amount: roundTo(v, 2), items: itemsMap[id] || 0, orders: ordersMap[id] || 0 };
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseFilteredOrders, adminData.categories]);
 
   // Stock figures come from several writers (Ingredients form, Stocks page, the inventory ledger projection), so
@@ -394,7 +400,9 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
     return { name: ing.name, stock: rem, stockMax: mx, hasMax, percent: pct, unit: ing.unit || ing.stockUnit || "kg" };
   }).sort((a, b) => (a.hasMax === b.hasMax ? a.percent - b.percent : a.hasMax ? -1 : 1)), [ingredients]);
   const getStockColor = (v, hasMax = true) => !hasMax ? "#9ca3af" : v >= 60 ? "#1dd1a1" : v >= 35 ? "#ff9f43" : "#ee5253";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const dailyRevenue = useMemo(() => { const map = {}, cnt = {}, itm = {}; baseFilteredOrders.forEach(o => { cnt[o.date] = (cnt[o.date] || 0) + 1; o.items.forEach(i => { map[o.date] = (map[o.date] || 0) + resolveRevenue(i); itm[o.date] = (itm[o.date] || 0) + resolveQty(i); }); }); return Object.entries(map).sort(([a], [b]) => new Date(a) - new Date(b)).map(([date, revenue]) => ({ date, revenue, orders: cnt[date] || 0, items: itm[date] || 0 })); }, [baseFilteredOrders]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const monthlyRevenue = useMemo(() => { const map = {}; baseFilteredOrders.forEach(o => { const month = format(new Date(o.date), "yyyy-MM"); o.items.forEach(i => { map[month] = (map[month] || 0) + resolveRevenue(i); }); }); return Object.entries(map).sort(([a], [b]) => new Date(a) - new Date(b)).map(([month, revenue]) => ({ month, revenue })); }, [baseFilteredOrders]);
   const revenueTrendData = useMemo(() => dailyRevenue.map(d => { const mk = d.date.slice(0, 7); const md = monthlyRevenue.find(m => m.month === mk); return { date: d.date, dailyRevenue: d.revenue, monthlyRevenue: md ? md.revenue : 0, orders: d.orders, items: d.items }; }), [dailyRevenue, monthlyRevenue]);
 
@@ -440,6 +448,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
     totalSalaryBill: staffStats.reduce((s, x) => s + x.salary, 0),
     totalAdvance: staffStats.reduce((s, x) => s + x.advance, 0),
     avgAttendance: staffStats.length > 0 ? Math.round(staffStats.reduce((s, x) => s + x.attPct, 0) / staffStats.length) : 0,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [staffStats]);
 
   const attendanceBarData = staffStats.map(s => ({ name: s.name.split(" ")[0], fullName: s.name, role: s.role, present: s.present, leave: s.leave, absent: s.absent, tracked: s.tracked, pct: s.attPct }));
@@ -534,7 +543,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
             { label: "Avg per order", num: true, render: (r) => inr(r.orders ? r.amount / r.orders : 0) },
           ]} rows={rows}>
           {rows.length === 0 ? <NoChartData message="No category sales data" loading={loadSales} /> : (
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer debounce={200} width="100%" height="100%">
               <PieChart>
                 <Pie data={rows} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius="46%" outerRadius="86%" paddingAngle={1} stroke="#fff" label={({ name, value }) => (value >= 4 ? `${name} ${value}%` : "")} labelLine={false}
                   onClick={(data) => { if (data && data.name) ex.setFocus({ id: data.name, label: data.name }); }} style={{ cursor: "pointer" }}>
@@ -587,7 +596,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
             { label: "Attendance", num: true, render: (r) => <Pill color={tone3(r.pct)}>{r.pct}%</Pill> },
           ]} rows={rows}>
           {rows.length === 0 ? <NoChartData /> : (
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer debounce={200} width="100%" height="100%">
               <BarChart data={rows} margin={{ top: 10, right: 20, left: 0, bottom: 0 }} style={{ cursor: "pointer" }} onClick={(st) => { const p = st && st.activePayload && st.activePayload[0]; if (p) ex.setFocus({ id: p.payload.fullName, label: p.payload.fullName }); }}>
                 <CartesianGrid vertical={false} stroke="#e3e3e3" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#555" }} interval={0} />
@@ -620,7 +629,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
             { label: "Net payable", num: true, render: (r) => <span className={r.net < 0 ? "dx-bad" : ""}>{inr(r.net)}</span> },
           ]} rows={rows}>
           {rows.length === 0 ? <NoChartData /> : (
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer debounce={200} width="100%" height="100%">
               <PieChart>
                 <Pie data={rows} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius="46%" outerRadius="86%" paddingAngle={1} stroke="#fff" label={({ name, percent }) => (percent >= 0.04 ? `${name} ${Math.round(percent * 100)}%` : "")} labelLine={false} style={{ cursor: "pointer" }} onClick={(d) => { if (d && d.fullName) ex.setFocus({ id: d.fullName, label: d.fullName }); }}>
                   {rows.map((d, i) => <Cell key={i} fill={d.color} />)}
@@ -648,7 +657,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
             { label: "Compliance", num: true, render: (r) => <Pill color={tone3(r.value)}>{r.value}%</Pill> },
           ]} rows={rows}>
           {rows.length === 0 ? <NoChartData /> : (
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer debounce={200} width="100%" height="100%">
               <BarChart data={rows} margin={{ top: 10, right: 20, left: 0, bottom: 0 }} style={{ cursor: "pointer" }} onClick={(st) => { const p = st && st.activePayload && st.activePayload[0]; if (p) ex.setFocus({ id: p.payload.fullName, label: p.payload.fullName }); }}>
                 <CartesianGrid vertical={false} stroke="#e3e3e3" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#555" }} interval={0} />
@@ -754,6 +763,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
           <div className="justify">
             <div className="ae-header-actions">
               <div className="header-title-row">
+                <PageBack />
                 <button
                   type="button"
                   className="header-collapse-btn"
@@ -776,6 +786,9 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
                 <button className={`app-tab-pill ${activeTab === "memos" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("memos")}>
                   Complaints & Memos
                 </button>
+                <button className={`app-tab-pill ${activeTab === "checklist" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("checklist")}>
+                  Checklist
+                </button>
                 <button className={`app-tab-pill ${activeTab === "closing" ? "active" : ""}`} disabled={!!expanded} onClick={() => !expanded && setActiveTab("closing")}>
                   Closing
                 </button>
@@ -792,7 +805,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
                   Work Plan
                 </button>
               </div>
-              {activeTab !== "workplan" && <Button3D onClick={handleExport}>Export</Button3D>}
+              {activeTab !== "workplan" && activeTab !== "checklist" && <Button3D onClick={handleExport}>Export</Button3D>}
             </div>
           </div>
           <CollapseSection collapsed={headerCollapsed || !["sales", "memos", "closing", "waste", "shortage"].includes(activeTab)}>
@@ -879,7 +892,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
                 {categorySales.length === 0 ? <NoChartData message="No category sales data" loading={loadSales} /> : (
                   <>
                     <div className="dx-chart-fill dx-pie-box">
-                      <ResponsiveContainer width="100%" height="100%">
+                      <ResponsiveContainer debounce={200} width="100%" height="100%">
                         <PieChart>
                           <Pie data={categorySales} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius="52%" outerRadius="82%" isAnimationActive animationBegin={100} animationDuration={800} animationEasing="cubic-bezier(0.4,0,0.2,1)" activeIndex={activeIndex} activeShape={renderActiveShape} onMouseEnter={(_, i) => setActiveIndex(i)} onMouseLeave={() => setActiveIndex(null)}
                             onClick={(data, _i, e) => { if (data && data.name) ex.open("category", e, { id: data.name, label: data.name }); }}>
@@ -907,7 +920,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
               <div className="chart-card line">
                 <div className="chart-header"><h4>Revenue Trend</h4><div className="dx-head-right"><span className="dx-period">{rangeLabel}</span><ExpandBtn label="Revenue Trend" onClick={(e) => ex.open("trend", e)} /></div></div>
                 {revenueTrendData.length === 0 ? <NoChartData message="No revenue data for selected period" loading={loadSales} /> : (
-                  <div className="dx-chart-fill"><ResponsiveContainer width="100%" height="100%">
+                  <div className="dx-chart-fill"><ResponsiveContainer debounce={200} width="100%" height="100%">
                     <LineChart data={revenueTrendData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }} style={{ cursor: "pointer" }} onClick={(st, e) => { const d = st && st.activeLabel; if (d) ex.open("trend", e, { id: String(d).slice(0, 7), label: `${MON[Number(String(d).slice(5, 7)) - 1]} ${String(d).slice(0, 4)}`, date: d }); }}>
                       <CartesianGrid vertical={false} stroke="#e3e3e3" />
                       <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#777" }} tickFormatter={(d) => sharedFmtDateOnly(d)} />
@@ -931,7 +944,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
                   {stockData.length === 0 ? (
                     <NoChartData message="No stock data available" loading={loadStock} />
                   ) : (
-                    <ResponsiveContainer
+                    <ResponsiveContainer debounce={200}
                       width="100%"
                       height={Math.max(stockData.length * 22, 100)}
                     >
@@ -975,6 +988,13 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
             <MemosCard memos={dx.memos} fromDate={fromDate} toDate={toDate} navigate={navigate} onExpand={(e, f) => ex.open("memos", e, f)} />
             <TicketsCard tickets={dx.tickets} fromDate={fromDate} toDate={toDate} navigate={navigate} onExpand={(e, f) => ex.open("tickets", e, f)} />
           </div>
+        </div>
+      )}
+
+      {/* CHECKLIST TAB — every opening / closing item, checked vs unchecked */}
+      {activeTab === "checklist" && (
+        <div className="dashboard-scroll">
+          <DashboardChecklist />
         </div>
       )}
 
@@ -1085,7 +1105,7 @@ const SalesDashboard = ({ adminData, setAdminData, orders = [] }) => {
                 </div>
                 {salaryPieData.length === 0 ? <NoChartData loading={loadStaff} /> : (
                   <div className="sc-salary-wrap">
-                    <div className="sc-salary-pie"><ResponsiveContainer width="100%" height="100%">
+                    <div className="sc-salary-pie"><ResponsiveContainer debounce={200} width="100%" height="100%">
                       <PieChart>
                         <Pie data={salaryPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52} outerRadius={82} isAnimationActive animationDuration={700} activeIndex={activeSalIdx} activeShape={<SalaryActiveShape />} style={{ cursor: "pointer" }} onClick={(d, _i, e) => { if (d && d.fullName) ex.open("salary", e, { id: d.fullName, label: d.fullName }); }} onMouseEnter={(_, i) => setActiveSalIdx(i)} onMouseLeave={() => setActiveSalIdx(null)}>
                           {salaryPieData.map((d, i) => <Cell key={i} fill={d.color} />)}

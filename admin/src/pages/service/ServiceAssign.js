@@ -26,6 +26,9 @@ import "./ServiceAssign.css";
 import { toTitleCase } from "../../utils/formUtils";
 
 import { usePageState } from "../../utils/pageState";
+import PageBack from "../../components/PageBack";
+
+const EMPTY_OBJ = {};
 const nowFmt = () => sharedFmtTime(`${String(new Date().getHours()).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`);
 
 /*
@@ -51,7 +54,7 @@ export default function ServiceAssign({ adminData, setAdminData }) {
   // ── Hooks
 
   const { toast } = useToast();
-  const tasks = adminData.tasks?.service || {};
+  const tasks = adminData.tasks?.service || EMPTY_OBJ;
   const tomorrow = getTomorrowKey();
   const tomorrowFmt = getTomorrowFormatted();
 
@@ -203,6 +206,7 @@ export default function ServiceAssign({ adminData, setAdminData }) {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

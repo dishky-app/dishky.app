@@ -43,7 +43,7 @@ export default function ShortageOverview({ closings, loading, onOpen }) {
         <div className="waste-grid">
           <div className="waste-card waste-chart wide">
             <h4>Shortage per day</h4>
-            <ResponsiveContainer width="100%" height={240}>
+            <ResponsiveContainer debounce={200} width="100%" height={240}>
               <BarChart data={d.rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#f0f1f3" />
                 <XAxis dataKey="date" tickFormatter={(x) => `${String(x).slice(8, 10)}-${String(x).slice(5, 7)}`} tick={{ fontSize: 11 }} interval="preserveStartEnd" minTickGap={18} />
@@ -57,7 +57,7 @@ export default function ShortageOverview({ closings, loading, onOpen }) {
           </div>
           <div className="waste-card waste-chart">
             <h4>Cash vs tally</h4>
-            <ResponsiveContainer width="100%" height={200}>
+            <ResponsiveContainer debounce={200} width="100%" height={200}>
               <PieChart><Pie data={split} dataKey="value" nameKey="name" innerRadius={48} outerRadius={80} paddingAngle={2} isAnimationActive animationDuration={500}>{split.map((x) => <Cell key={x.name} fill={x.color} />)}</Pie><Tooltip content={<Tip />} /></PieChart>
             </ResponsiveContainer>
             <ul className="waste-legend">{split.map((x) => <li key={x.name}><i style={{ background: x.color }} />{x.name}<b>{money(x.value)}</b></li>)}</ul>

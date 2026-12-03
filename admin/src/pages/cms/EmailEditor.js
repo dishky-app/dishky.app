@@ -13,7 +13,9 @@ import { Canvas, SelectedPanel, applyListAction, fieldDefAt, getAt, listContext,
 import { ImageToolsProvider, replaceUrl } from "./ImageTools";
 import { ShortcutsModal, Tour } from "./SiteTools";
 import { CheckPanel, DesignPanel, SaveAsModal, SendPanel, VersionsModal, printHtml } from "./EmailTools";
-import { Check, Pills, Tabs, useConfirm, BackBtn } from "./ui";
+import { BackBtn, Check, Group, Tabs, useConfirm } from "./ui";
+import { buildEmailGroups } from "./sections";
+import "../Common.css";
 import "./Cms.css";
 
 const errMsg = (e, d) => (e && e.response && e.response.data && e.response.data.error) || d;
@@ -49,18 +51,22 @@ function Editor({ replaceRef }) {
   const content = hist.state;
   const [savedJson, setSavedJson] = useState("");
   const [tab, setTab] = useState("selected");
+  const [grp, setGrp] = useState("header"); // open group of the All fields tab (Header · Hero · Body · Button · Footer)
   const [selected, setSelected] = useState("");
-  const [device, setDevice] = useState("plain"); // plain (desktop) | mobile
+  const [device] = useState("plain"); // plain (desktop) | mobile
   const [meta, setMeta] = useState({});
-  const [client, setClient] = useState(""); // "" | gmail | outlook | dark (inbox preview)
+  const [focus, setFocus] = useState(null);
+  const [client] = useState(""); // "" | gmail | outlook | dark (inbox preview)
   const [modal, setModal] = useState("");
   const [autoAt, setAutoAt] = useState(null);
   const [autosave, setAutosave] = useState(() => { try { return localStorage.getItem("cms-autosave") !== "off"; } catch { return true; } });
   const [to, setTo] = useState("");
   const [busy, setBusy] = useState("");
   const canvas = useRef(null);
+  const copying = useRef(false); // a gallery template is never changed: the first save makes our own copy, once
 
   useEffect(() => {
+    copying.current = false;
     (async () => {
       try {
         const [t, m] = await Promise.all([api.get(`/cms-admin/emails/${id}`, { silent: true }), api.get("/cms-admin/templates", { silent: true })]);
@@ -101,6 +107,7 @@ function Editor({ replaceRef }) {
     const first = (c2.items.find((f) => f.type !== "list" && f.type !== "image") || c2.items[0] || {}).key;
     if (act === "delete") setSelected(""); else if (first) { setSelected(`${list}.${index + (act === "duplicate" ? 1 : act === "up" ? -1 : 1)}.${first}`); setTab("selected"); }
   };
+  const onLayer = ({ list, index, patch }) => { if (list !== "images") return; set((c) => ({ ...c, images: (c.images || []).map((im, i) => (i === index ? { ...im, ...patch } : im)) }), `layer:${index}`); };
   const onList = (action) => {
     if (!ctx) return;
     set((c) => applyListAction(c, ctx, action));
@@ -110,10 +117,14 @@ function Editor({ replaceRef }) {
   const [autoErr, setAutoErr] = useState(false);
   const save = useCallback(async (quiet) => {
     if (!content) return;
+    if (!String(id).startsWith("my_")) { if (copying.current) return; copying.current = true; }
     if (!quiet) setBusy("save");
-    try { const { data } = await api.put(`/cms-admin/emails/${id}`, { content, snapshot: quiet !== true }, { silent: true }); setTpl(data); const c = { ...data.content, styles: data.content.styles || {}, links: data.content.links || {} }; setSavedJson(JSON.stringify(c)); if (quiet === true) setAutoAt(new Date()); else toast.success("Template saved"); }
+    try {
+      const { data } = await api.put(`/cms-admin/emails/${id}`, { content, snapshot: quiet !== true }, { silent: true });
+      if (data.copied && data.id !== id) { toast.success(quiet === true ? "Saved a copy in Recents" : "Saved as a copy in Recents — the original template is unchanged"); navigate(`/email-templates/${data.id}/edit`, { replace: true }); if (!quiet) setBusy(""); return; }
+      setTpl(data); const c = { ...data.content, styles: data.content.styles || {}, links: data.content.links || {} }; setSavedJson(JSON.stringify(c)); if (quiet === true) setAutoAt(new Date()); else toast.success("Template saved"); }
     catch (e) { if (quiet !== true) toast.error(errMsg(e, "Could not save")); else setAutoErr(true); } if (!quiet) setBusy("");
-  }, [content, id, toast]);
+  }, [content, id, toast]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { replaceRef.current = (a, b) => hist.set((c) => replaceUrl(c, a, b)); });
   /* autosave — an e-mail template is private to you, so saving as you type is safe */
   useEffect(() => {
@@ -132,17 +143,22 @@ function Editor({ replaceRef }) {
     try { await api.delete(`/cms-admin/emails/${id}`, { silent: true, confirmed: true }); toast.success("Template deleted"); navigate("/email-templates", { replace: true }); }
     catch (e) { toast.error(errMsg(e, "Could not delete")); }
   };
-  const reset = async () => {
-    if (!(await ask({ title: "Restore the original?", message: "Your wording, colours and links go back to the template's original.", confirmLabel: "Restore" }))) return;
-    setBusy("reset");
-    try { const { data } = await api.delete(`/cms-admin/emails/${id}`, { silent: true, confirmed: true }); setTpl(data); const c = { ...data.content, styles: {}, links: {} }; hist.reset(c); setSavedJson(JSON.stringify(c)); setSelected(""); toast.success("Original restored"); }
-    catch (e) { toast.error(errMsg(e, "Could not reset")); } setBusy("");
-  };
   const exportHtml = async () => (await api.post(`/cms-admin/emails/${id}/export`, { content }, { responseType: "text", silent: true })).data;
   const copyHtml = async () => { try { const h = await exportHtml(); await navigator.clipboard.writeText(h); toast.success("HTML copied — paste it into your email tool"); } catch { toast.error("Could not copy"); } };
   const download = async () => { try { const h = await exportHtml(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([h], { type: "text/html" })); a.download = `${id}.html`; a.click(); URL.revokeObjectURL(a.href); } catch { toast.error("Could not download"); } };
   const pdf = async () => { try { printHtml(await exportHtml()); toast.info("Choose “Save as PDF” as the printer"); } catch { toast.error("Could not prepare the PDF"); } };
-  const duplicate = () => saveAs(`${tpl.name.replace(/ copy( \d+)?$/, "")} copy`);
+  const toggleLive = async () => {
+    setBusy("live");
+    try {
+      let tid = id;
+      if (!isMine) { const { data } = await api.put(`/cms-admin/emails/${id}`, { content, snapshot: true }, { silent: true }); tid = data.id; }
+      else if (dirty) await api.put(`/cms-admin/emails/${id}`, { content, snapshot: true }, { silent: true });
+      const { data: d } = await api.post(`/cms-admin/emails/${tid}/live`, { live: !(isMine && tpl.live) }, { silent: true });
+      toast.success(d.live ? "Live — it now shows under Live templates" : "Moved back to Recents");
+      if (tid !== id) { copying.current = true; navigate(`/email-templates/${tid}/edit`, { replace: true }); } else { setTpl(d); setSavedJson(JSON.stringify({ ...d.content, styles: d.content.styles || {}, links: d.content.links || {} })); }
+    } catch (e) { toast.error(errMsg(e, "Could not update")); }
+    setBusy("");
+  };
   const sendTest = async () => {
     setBusy("test");
     try { await api.post(`/cms-admin/emails/${id}/test`, { to, content }, { silent: true }); toast.success(`Test email sent to ${to}`); }
@@ -170,22 +186,22 @@ function Editor({ replaceRef }) {
   return (
     <div className="cms-ed">
       <div className="cms-ed-top">
-        <div className="cms-ed-l"><BackBtn onClick={back} title="Back to email templates" /><div className="cms-ed-title"><b>{tpl.icon} {tpl.name}</b><small>{tpl.category}{tpl.customised ? " · customised" : ""}</small></div></div>
+        <div className="cms-ed-l"><BackBtn onClick={back} title="Back to email templates" /><div className="cms-ed-title"><b>{tpl.name}</b><small>{tpl.category} · {isMine ? (tpl.live ? "Live" : "Recent") : "Original template — your first edit saves a copy"}</small></div></div>
         <div className="cms-ed-c">
-          <Button3D variant="cancel" iconOnly title="Undo (Ctrl+Z)" tooltipPlacement="bottom" disabled={!hist.canUndo} onClick={hist.undo}>↶</Button3D>
-          <Button3D variant="cancel" iconOnly title="Redo (Ctrl+Y)" tooltipPlacement="bottom" disabled={!hist.canRedo} onClick={hist.redo}>↷</Button3D>
-          <Pills className="cms-seg-text" label="Screen size" items={[["plain", "Desktop"], ["mobile", "Mobile"]]} value={device} onChange={setDevice} />
-          <Pills className="cms-seg-text" label="Inbox preview" items={[["", "Standard"], ["gmail", "Gmail"], ["outlook", "Outlook"], ["dark", "Dark mode"]]} value={client} onChange={setClient} />
+          <Button3D variant="cancel" title="Undo (Ctrl+Z)" tooltipPlacement="bottom" disabled={!hist.canUndo} onClick={hist.undo}>Undo</Button3D>
+          <Button3D variant="cancel" title="Redo (Ctrl+Y)" tooltipPlacement="bottom" disabled={!hist.canRedo} onClick={hist.redo}>Redo</Button3D>
+          {/* <Pills className="cms-seg-text" label="Screen size" items={[["plain", "Desktop"], ["mobile", "Mobile"]]} value={device} onChange={setDevice} />
+          <Pills className="cms-seg-text" label="Inbox preview" items={[["", "Standard"], ["gmail", "Gmail"], ["outlook", "Outlook"], ["dark", "Dark mode"]]} value={client} onChange={setClient} /> */}
         </div>
         <div className="cms-ed-r">
           <Check className="cms-autochk" checked={autosave} onChange={toggleAutosave}>Autosave</Check>
-          <span className={`cms-autosave${autoErr ? " err" : ""}`}>{autoErr && dirty ? "⚠ Autosave failed — check your connection, then press Save" : dirty ? (autosave ? "Saving…" : "Unsaved changes") : autoAt ? `Autosaved ${autoAt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : "All changes saved"}</span>
-          <Button3D variant="cancel" iconOnly title="Keyboard shortcuts (?)" tooltipPlacement="bottom" onClick={() => setModal("shortcuts")}>⌨</Button3D>
-          {tpl.customised && !isMine && <Button3D variant="cancel" disabled={!!busy} onClick={reset}>Reset</Button3D>}
+          <span className={`cms-autosave${autoErr ? " err" : ""}`}>{autoErr && dirty ? "Autosave failed — check your connection, then press Save" : dirty ? (autosave ? "Saving…" : "Unsaved changes") : autoAt ? `Autosaved ${autoAt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : "All changes saved"}</span>
+          <Button3D variant="cancel" title="Keyboard shortcuts (?)" tooltipPlacement="bottom" onClick={() => setModal("shortcuts")}>Shortcuts</Button3D>
           {isMine && <Button3D variant="danger" disabled={!!busy} onClick={deleteMine}>Delete</Button3D>}
           <Button3D variant="cancel" onClick={() => setModal("versions")}>Versions</Button3D>
-          {isMine && <Button3D variant="cancel" disabled={!!busy} onClick={duplicate}>Duplicate</Button3D>}
-          <Button3D variant="cancel" onClick={() => setModal("saveas")}>Save as my template</Button3D>
+          {/* {isMine && <Button3D variant="cancel" disabled={!!busy} onClick={duplicate}>Duplicate</Button3D>}
+          <Button3D variant="cancel" onClick={() => setModal("saveas")}>Save as new copy</Button3D> */}
+          <Button3D variant={isMine && tpl.live ? "cancel" : "save"} disabled={!!busy} onClick={toggleLive}>{isMine && tpl.live ? "Take off live" : "Put live"}</Button3D>
           <Button3D variant="cancel" onClick={copyHtml}>Copy HTML</Button3D>
           <Button3D variant="cancel" onClick={download}>Download</Button3D>
           <Button3D variant="cancel" onClick={pdf}>PDF</Button3D>
@@ -193,13 +209,21 @@ function Editor({ replaceRef }) {
         </div>
       </div>
       <div className="cms-ed-body">
-        <div className="cms-ed-work"><Canvas ref={canvas} fetchHtml={fetchHtml} deps={[key, client]} device={device} selected={selected} onSelect={(p) => { setSelected(p); setTab("selected"); }} onList={onCanvasList} /></div>
+        <div className="cms-ed-work"><Canvas ref={canvas} fetchHtml={fetchHtml} deps={[key, client]} device={device} selected={selected} onSelect={(p) => { const m = /^images\.(\d+)\./.exec(p); setSelected(p); if (m) { setTab("design"); setFocus({ key: "images", index: +m[1], n: Date.now() }); } else setTab("selected"); }} onList={onCanvasList} onLayer={onLayer} /></div>
         <aside className="cms-ed-tools">
           <Tabs tabs={[["selected", "Selected"], ["content", "All fields"], ["design", "Design"], ["check", "Check"], ["send", "Send"]]} value={tab} onChange={setTab} />
           <div className="cms-ed-pane">
             {tab === "selected" && <SelectedPanel merge path={selected} def={def} value={value} style={style} fonts={fonts} listCtx={ctx} link={link} onLink={onLink} onText={onText} onStyle={onStyle} onList={onList} onUpload={upload} onDelete={def && value ? deleteEl : null} onDeselect={() => setSelected("")} />}
-            {tab === "design" && <DesignPanel tpl={tpl} content={content} onChange={(v, k) => set({ ...v, styles: content.styles, links: content.links }, k)} onUpload={upload} themes={meta.themes} tags={meta.tags} toast={toast} />}
-            {tab === "content" && <FieldEditor fields={tpl.schema.filter((f) => f.group !== "design")} value={content} onChange={(v) => set({ ...v, styles: content.styles, links: content.links }, "all")} onUpload={upload} />}
+            {tab === "design" && <DesignPanel tpl={tpl} content={content} onChange={(v, k) => set({ ...v, styles: content.styles, links: content.links }, k)} onUpload={upload} themes={meta.themes} tags={meta.tags} toast={toast} focus={focus} />}
+            {tab === "content" && (
+              <div className="cms-grps">
+                {buildEmailGroups(tpl.schema.filter((f) => f.group !== "design")).map((g) => (
+                  <Group key={g.id} title={g.label} hint={g.hint} open={grp === g.id} onToggle={() => setGrp(grp === g.id ? "" : g.id)}>
+                    <FieldEditor fields={g.fields} value={content} onChange={(v) => set({ ...v, styles: content.styles, links: content.links }, "all")} onUpload={upload} />
+                  </Group>
+                ))}
+              </div>
+            )}
             {tab === "check" && <CheckPanel id={id} content={content} />}
             {tab === "send" && <SendPanel id={id} content={content} to={to} setTo={setTo} sendTest={sendTest} busy={busy} />}
             {tab === "content" && <Check className="cms-setting" checked={autosave} onChange={toggleAutosave}>Autosave as I type</Check>}

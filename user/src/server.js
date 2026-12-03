@@ -21,7 +21,6 @@ app.post("/print/kot", (req, res) => {
 
     const device = new escpos.Network(PRINTER_IP, PRINTER_PORT);
     const printer = new escpos.Printer(device);
-    const message = "hello";
 
     device.open(() => {
       printer

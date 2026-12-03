@@ -9,7 +9,6 @@ process.env.SETTINGS_ENCRYPTION_KEY = "test-key-test-key-test-key-test-key";
 process.env.PUBLIC_SITE_URL = "http://site.test";
 process.env.ADMIN_APP_URL = "http://admin.test";
 const mongoose = require("mongoose");
-const http = require("http");
 
 async function boot() {
   const dbName = `dishky_e2e_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;

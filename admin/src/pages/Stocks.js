@@ -28,6 +28,7 @@ import { FilterBar } from "../components/FilterBar";
 import "./Stocks.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 const toTwoDecimals = (value) =>
   Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
@@ -298,6 +299,7 @@ const Stocks = ({ adminData, setAdminData, handleSort, sortConfig }) => {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

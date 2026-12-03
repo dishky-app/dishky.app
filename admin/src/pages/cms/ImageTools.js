@@ -107,7 +107,7 @@ function LibraryModal({ api, toast, tools, onPick, onReplace, onClose }) {
     <CmsModal wide title="Image library" onClose={onClose} footer={<Button3D variant="cancel" onClick={onClose}>Close</Button3D>}>
       <div className="cms-lib-top"><span className="cms-muted">{onPick ? "Click an image to use it." : "Your uploaded images."} Images are cropped and resized when you upload.</span><Button3D onClick={() => choose(null)} disabled={!!busy}>{busy === "new" ? "Uploading…" : "+ Upload image"}</Button3D></div>
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-no-crop="1" onChange={picked} />
-      {rows === null ? <p className="cms-muted">Loading…</p> : rows.length === 0 ? <div className="cms-empty"><div>🖼️</div><b>No images yet</b><p>Upload your first photo — logo, dishes, your place.</p></div> : (
+      {rows === null ? <p className="cms-muted">Loading…</p> : rows.length === 0 ? <div className="cms-empty"><b>No images yet</b><p>Upload your first photo — logo, dishes, your place.</p></div> : (
         <div className="cms-lib-grid">
           {rows.map((a) => (
             <div className={`cms-lib-tile${busy === a.id ? " busy" : ""}`} key={a.id}>

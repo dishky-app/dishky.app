@@ -50,8 +50,11 @@ function SupplierDetails() {
   const bankRows = (doc) => {
     const b = doc.bank || {};
     const rows = [];
+    // eslint-disable-next-line react/jsx-key -- [label, value] tuples, not a rendered list
     if (bank && bank.accountNumber) rows.push(["Account number", <span className="inv-acct">{bank.accountNumber}</span>]);
+    // eslint-disable-next-line react/jsx-key -- [label, value] tuples, not a rendered list
     else if (b.hasAccountNumber) rows.push(["Account number", <span className="inv-acct">{b.accountLast4 ? `•••• •••• ${b.accountLast4}` : "On file"}</span>]);
+    // eslint-disable-next-line react/jsx-key -- [label, value] tuples, not a rendered list
     if (bank && bank.passbook) rows.push(["Passbook", <FilePreviewLink href={bank.passbook.data} download={bank.passbook.name} label={bank.passbook.name} />]);
     return rows.length ? { Bank: rows } : {};
   };

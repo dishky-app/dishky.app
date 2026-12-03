@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Journey, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, Photo, pad } from "./parts/kit.js";
+import { mk, mute, line, Sec, Block, HeroText, heroPad, TryDemo, Stats, Gaps, Uses, Steps, Faq, Title, Reveal, Photo, pad } from "./parts/kit.js";
 import { journeyScenes } from "../ModuleBlocks.js";
 
 function Rule({ t }) {

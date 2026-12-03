@@ -17,11 +17,23 @@ import email_promo_offer from "./thumbs/email-promo-offer.jpg";
 import email_reservation_confirmed from "./thumbs/email-reservation-confirmed.jpg";
 import email_thank_you from "./thumbs/email-thank-you.jpg";
 import email_we_miss_you from "./thumbs/email-we-miss-you.jpg";
+import email_black_friday_feast from "./thumbs/email-black-friday-feast.jpg";
+import email_win_back_journey from "./thumbs/email-win-back-journey.jpg";
 import email_weekend_special from "./thumbs/email-weekend-special.jpg";
 import email_welcome_subscriber from "./thumbs/email-welcome-subscriber.jpg";
 import site_brew_bean from "./thumbs/site-brew-bean.jpg";
 import site_fire_smoke from "./thumbs/site-fire-smoke.jpg";
 import site_green_plate from "./thumbs/site-green-plate.jpg";
+import site_midnight_velvet from "./thumbs/site-midnight-velvet.jpg";
+import site_harvest_table from "./thumbs/site-harvest-table.jpg";
+import site_lantern_house from "./thumbs/site-lantern-house.jpg";
+import site_coral_shack from "./thumbs/site-coral-shack.jpg";
+import site_maison_lumiere from "./thumbs/site-maison-lumiere.jpg";
+import site_casa_fiesta from "./thumbs/site-casa-fiesta.jpg";
+import site_neon_ramen from "./thumbs/site-neon-ramen.jpg";
+import site_olive_grove from "./thumbs/site-olive-grove.jpg";
+import site_pressed_juice from "./thumbs/site-pressed-juice.jpg";
+import site_chai_adda from "./thumbs/site-chai-adda.jpg";
 import site_napoli from "./thumbs/site-napoli.jpg";
 import site_ocean_catch from "./thumbs/site-ocean-catch.jpg";
 import site_saffron from "./thumbs/site-saffron.jpg";
@@ -49,6 +61,8 @@ const THUMBS = {
   "email-reservation-confirmed": email_reservation_confirmed,
   "email-thank-you": email_thank_you,
   "email-we-miss-you": email_we_miss_you,
+  "email-black-friday-feast": email_black_friday_feast,
+  "email-win-back-journey": email_win_back_journey,
   "email-weekend-special": email_weekend_special,
   "email-welcome-subscriber": email_welcome_subscriber,
   "site-brew-bean": site_brew_bean,
@@ -61,6 +75,16 @@ const THUMBS = {
   "site-sushi-zen": site_sushi_zen,
   "site-sweet-crumbs": site_sweet_crumbs,
   "site-urban-bites": site_urban_bites,
+  "site-midnight-velvet": site_midnight_velvet,
+  "site-harvest-table": site_harvest_table,
+  "site-lantern-house": site_lantern_house,
+  "site-coral-shack": site_coral_shack,
+  "site-maison-lumiere": site_maison_lumiere,
+  "site-casa-fiesta": site_casa_fiesta,
+  "site-neon-ramen": site_neon_ramen,
+  "site-olive-grove": site_olive_grove,
+  "site-pressed-juice": site_pressed_juice,
+  "site-chai-adda": site_chai_adda,
 };
 export const siteThumb = (id) => THUMBS[`site-${id}`];
 export const emailThumb = (id) => THUMBS[`email-${id}`];

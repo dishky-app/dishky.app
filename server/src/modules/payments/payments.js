@@ -86,10 +86,10 @@ const paymentSchema = new mongoose.Schema(
     currency: { type: String, default: "INR" },
 
     // Razorpay-side identifiers
-    razorpayQrId: { type: String, required: true, index: true }, // qr_... (QR Codes API) or plink_... (payment-link fallback) — what the webhook is matched against
-    source: { type: String, enum: ["qr", "link"], default: "qr" }, // which Razorpay product produced this record
+    razorpayQrId: { type: String, default: "", index: true }, // qr_... (QR Codes API) or plink_... (payment-link fallback) — what the webhook is matched against
+    source: { type: String, enum: ["qr", "link", "gateway"], default: "qr" }, // which Razorpay product produced this record
     qrImageUrl: { type: String, default: "" }, // hosted QR image to display on-screen; empty for "link" records (the panel draws the QR from qrImageContent)
-    qrImageContent: { type: String, required: true }, // upi://pay?... string (or payment-link URL) — what the QR encodes on screen and on the printer
+    qrImageContent: { type: String, default: "" }, // upi://pay?... string (or payment-link URL) — what the QR encodes on screen and on the printer
     razorpayPaymentId: { type: String, default: null }, // pay_... — set once the webhook reports a captured payment
     method: { type: String, default: null }, // e.g. "upi" — from the webhook's payment entity
     vpa: { type: String, default: null }, // payer's VPA, from the webhook's payment entity (informational only)
@@ -201,7 +201,7 @@ async function setOrderPaymentStatus(getModel, emitChange, orderId, paymentStatu
     const updated = await OrderModel.findOneAndUpdate(
       { id: orderId },
       { $set: { paymentStatus } },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
     if (updated) {
       delete updated._id;
@@ -503,6 +503,44 @@ function buildRouter({ requireAuth, requirePerm, logAudit, emitChange, getModel,
     } catch (err) {
       console.error("GET /payments", err);
       res.status(500).json({ error: safeErrorMessage(err) });
+    }
+  });
+
+  // POST /payments/import — pulls the last N days of payments straight from Razorpay (incl. failed attempts and payments
+  // taken outside the app) and adds the ones this panel doesn't know yet; known ones are refreshed. Safe to run repeatedly.
+  router.post("/import", ...paymentsRead, async (req, res) => {
+    try {
+      const razorpay = await getRazorpayClient(req);
+      if (!razorpay) return res.status(503).json({ error: "Razorpay is not set up for this restaurant.", code: "PAYMENT_GATEWAY_NOT_CONFIGURED" });
+      const days = Math.min(90, Math.max(1, parseInt(req.body && req.body.days, 10) || 30));
+      const from = Math.floor((Date.now() - days * 864e5) / 1000), to = Math.floor(Date.now() / 1000);
+      const venueId = req.admin?.roleGroup === "Super Admin" ? (asPlainString(req.query.venueId) || null) : req.admin?.venueId || null;
+      let added = 0, updated = 0, scanned = 0;
+      for (let skip = 0; skip < 1000; skip += 100) {
+        const page = await razorpay.payments.all({ from, to, count: 100, skip });
+        const items = (page && page.items) || [];
+        for (const e of items) {
+          scanned++;
+          let local = await Payment.findOne({ razorpayPaymentId: e.id });
+          const isNew = !local;
+          if (!local) {
+            local = new Payment({ id: newPaymentId(e.id), orderId: (e.notes && (e.notes.orderId || e.notes.order_id)) || e.order_id || "—", amount: rupees(e.amount) || 0, currency: e.currency || "INR", razorpayQrId: e.qr_code_id || e.id, source: "gateway", status: "PENDING", venueId, createdBy: "razorpay-import", events: [{ event: "imported", status: "PENDING", note: "Imported from Razorpay", at: new Date() }] });
+          }
+          applyPaymentEntity(local, e);
+          if (e.status === "captured" || e.status === "refunded") { local.status = "PAID"; local.failureReason = null; local.confirmedAt = local.confirmedAt || (e.created_at ? new Date(e.created_at * 1000) : new Date()); }
+          else if (e.status === "failed") { local.status = "FAILED"; local.failureReason = e.error_description || local.failureReason || "Payment failed"; }
+          local.lastSyncedAt = new Date();
+          if (isNew) local.createdAt = e.created_at ? new Date(e.created_at * 1000) : undefined;
+          await local.save();
+          isNew ? added++ : updated++;
+        }
+        if (items.length < 100) break;
+      }
+      emitChange && emitChange("payments", "updated", { imported: added });
+      res.json({ scanned, added, updated, days });
+    } catch (err) {
+      console.error("POST /payments/import", err?.error || err);
+      res.status(500).json({ error: err?.error?.description || safeErrorMessage(err) });
     }
   });
 

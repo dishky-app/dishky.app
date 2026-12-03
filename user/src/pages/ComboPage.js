@@ -15,6 +15,8 @@ import cartIcon from "../assets/icons/cart.png";
 import { useAfterLoader } from "../components/Skeleton";
 import "../components/Skeleton.css";
 
+const EMPTY_GROUPS = { groups: [] };
+
 /* ─── Animations ──────────────────────────────────────────── */
 const pageVariant = {
   hidden: { opacity: 0, y: 24, scale: 0.985 },
@@ -1088,7 +1090,7 @@ const ComboPage = ({ foodData, addToBag, updateBagItem, handleBack, handleHome, 
   const activeSection = phaseTypeKey ? sectionByKey(phaseTypeKey) : { groups: [], categories: [] };
   const phaseCategories = activeSection.categories || [];
   const phaseActiveCategoryId = phaseTypeKey ? getActiveCategory(phaseTypeKey) : null;
-  const activeCategoryObj = phaseTypeKey ? getActiveCategoryObj(phaseTypeKey) : { groups: [] };
+  const activeCategoryObj = phaseTypeKey ? getActiveCategoryObj(phaseTypeKey) : EMPTY_GROUPS;
   const activeGroupId = phaseTypeKey ? getActiveGroup(phaseTypeKey) : null;
   const activeItems = useMemo(() => (
     (activeCategoryObj.groups || []).find(g => g.id === activeGroupId)?.items || []

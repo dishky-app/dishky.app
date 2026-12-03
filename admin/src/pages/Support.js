@@ -35,6 +35,7 @@ import "./Support.css";
 import "./ModalCSS.css";
 
 import { usePageState } from "../utils/pageState";
+import PageBack from "../components/PageBack";
 // Backwards compatible: App.js can keep importing { SupportList, SupportDetail } from "./pages/Support".
 export { SupportDetail } from "./SupportDetails";
 
@@ -70,7 +71,7 @@ export function SupportList() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { const t = setTimeout(() => setDebouncedSearch(search), 250); return () => clearTimeout(t); }, [search]);
+  useEffect(() => { const t = setTimeout(() => setDebouncedSearch(search), 250); return () => clearTimeout(t); }, [search, setDebouncedSearch]);
 
   // Infinite scroll: tickets are fetched 25 at a time as the end of the table scrolls into view; changing a filter starts again.
   const list = useServerInfinite(async (page, limit) => {
@@ -90,9 +91,9 @@ export function SupportList() {
   });
   const { rows, total, loaded, busy, loadingMore, hasMore, sentinelRef, containerRef } = list;
   const load = list.refresh;
-  useEffect(() => { if (list.error) toast.error(list.error); /* eslint-disable-next-line */ }, [list.error]);
+  useEffect(() => { if (list.error) toast.error(list.error); /* eslint-disable-next-line */ }, [list.error, toast]);
 
-  useEffect(() => { api.get("/support/meta").then((r) => setMeta(r.data)).catch((e) => { toast.error(errMsg(e, "Failed to load")); }); /* eslint-disable-next-line */ }, []);
+  useEffect(() => { api.get("/support/meta").then((r) => setMeta(r.data)).catch((e) => { toast.error(errMsg(e, "Failed to load")); }); /* eslint-disable-next-line */ }, [toast]);
   useEffect(() => {
     const onTicket = () => load();
     socket.on("support:ticket", onTicket);
@@ -138,6 +139,7 @@ export function SupportList() {
       {/* HEADER */}
       <div className="header">
         <div className="header-title-row">
+          <PageBack />
           <div className="header-collapse-col">
             <button
               type="button"

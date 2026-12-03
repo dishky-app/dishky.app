@@ -34,7 +34,7 @@
  */
 
 import React, {
-  createContext, useContext, useState, useCallback, useRef, useEffect
+  createContext, useContext, useState, useCallback, useRef, useEffect, useMemo
 } from "react";
 import "./Toast.css";
 import { onApiResult } from "./api";
@@ -118,7 +118,7 @@ const Toast = ({
 
   const dismiss = useCallback(() => {
     setExiting(true);
-    setTimeout(() => onDismiss(id), 300);
+    setTimeout(() => onDismiss(id), 500); // 0.24s slide out + 0.28s collapse (Toast.css)
   }, [id, onDismiss]);
 
   const isBooking = type === "booking";
@@ -126,6 +126,8 @@ const Toast = ({
   const todayDate = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
 
   return (
+    <div className={`bs-toast-wrap${exiting ? " is-exiting" : ""}`}>
+    <div className="bs-toast-clip">
     <div
       className={`bs-toast bs-toast-${isBooking ? "booking" : type} ${exiting ? "bs-toast-exit" : "bs-toast-enter"}`}
       role="alert"
@@ -158,6 +160,8 @@ const Toast = ({
           style={{ animationDuration: `${durationMs / 1000}s` }}
         />
       )}
+    </div>
+    </div>
     </div>
   );
 };
@@ -237,7 +241,8 @@ export const ToastProvider = ({ children }) => {
 
   const closeConfirm = useCallback(() => setConfirmState(null), []);
 
-  const toast = {
+  // stable identity, so pages can list `toast` in effect dependencies without re-running them on every toast
+  const toast = useMemo(() => ({
     success: (msg, duration) => push("success", msg, duration),
     error: (msg, duration) => push("error", msg, duration),
     warning: (msg, duration) => push("warning", msg, duration),
@@ -258,10 +263,11 @@ export const ToastProvider = ({ children }) => {
      */
     booking: (msg, onNavigate, duration = "long") =>
       push("booking", msg, duration, { onNavigate }),
-  };
+  }), [push]);
+  const ctxValue = useMemo(() => ({ toast }), [toast]);
 
   return (
-    <ToastCtx.Provider value={{ toast }}>
+    <ToastCtx.Provider value={ctxValue}>
       {children}
       <div className="bs-toast-container" aria-label="Notifications">
         {toasts.map(t => (

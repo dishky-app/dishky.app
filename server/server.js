@@ -468,6 +468,7 @@ const SINGLETON_COLLECTIONS = [
   "serviceMise",
   "comboSectionConfig",
   "categoryCards",
+  "kdsSettings",
 ];
 
 /* ─────────────────────────────────────────
@@ -1085,6 +1086,174 @@ app.post("/orders/:id/bill-printed", requireAdminAuth, async (req, res) => {
     res.json({ success: true, sessionsExpired: expired });
   } catch (err) {
     console.error("POST /orders/:id/bill-printed", err.message);
+    res.status(500).json({ error: safeErrorMessage(err) });
+  }
+});
+
+/* ─────────────────────────────────────────
+   POST /orders/items/status — Kitchen Display System (KDS) item updates.
+
+   The legacy Orders page saves a dish's status by PUT-ing the WHOLE order,
+   addressed by array index, so two screens updating different dishes of
+   one order could overwrite each other (last write wins). This endpoint
+   changes ONLY the named dishes, atomically, using compare-and-set on the
+   dish's current status: a change applies only if the dish is still in the
+   `from` status the screen saw, otherwise it is reported back as a conflict
+   and the screen simply refreshes. Many dishes (a whole batch) can be
+   moved in one request.
+
+   body: { to, changes: [{ orderId, itemIndex, from, targetMin? }] }
+   Cancelling is NOT done here — it keeps its existing reason-capturing flow.
+───────────────────────────────────────── */
+const KDS_FORWARD = { placed: "preparing", preparing: "service pickup", "service pickup": "completed" };
+const KDS_BACKWARD = { preparing: "placed", "service pickup": "preparing", completed: "service pickup" };
+
+function deriveOrderStatusServer(items, currentStatus) {
+  if (String(currentStatus || "").toLowerCase() === "cancelled") return "cancelled";
+  const active = (items || []).filter((i) => String(i.status || "placed").toLowerCase() !== "cancelled");
+  if (active.length === 0) return "cancelled";
+  if (active.every((i) => i.status === "completed")) return "completed";
+  if (active.some((i) => i.status === "preparing" || i.status === "service pickup")) return "preparing";
+  return "placed";
+}
+
+app.post("/orders/items/status", requireAdminAuth, requirePerm("orders", "write"), async (req, res) => {
+  try {
+    const to = String(req.body?.to || "").toLowerCase().trim();
+    const changes = Array.isArray(req.body?.changes) ? req.body.changes : [];
+    if (!changes.length || changes.length > 200) return res.status(400).json({ error: "changes must contain 1-200 entries" });
+    if (!Object.values(KDS_FORWARD).includes(to) && !Object.values(KDS_BACKWARD).includes(to)) {
+      return res.status(400).json({ error: "Invalid target status" });
+    }
+
+    const Model = getModel("orders");
+    const applied = [];
+    const conflicts = [];
+    const updatedOrders = new Map(); // orderId -> final order document, returned so the screen shows server truth
+    const byOrder = new Map();
+    for (const c of changes) {
+      const orderId = String(c?.orderId ?? "");
+      const idx = Number(c?.itemIndex);
+      const from = String(c?.from || "placed").toLowerCase().trim();
+      if (!orderId || !Number.isInteger(idx) || idx < 0 || idx > 999) return res.status(400).json({ error: "Invalid change entry" });
+      const legalForward = KDS_FORWARD[from] === to;
+      const legalBackward = KDS_BACKWARD[from] === to;
+      if (!legalForward && !legalBackward) { conflicts.push({ orderId, itemIndex: idx, reason: "illegal-transition" }); continue; }
+      if (!byOrder.has(orderId)) byOrder.set(orderId, []);
+      byOrder.get(orderId).push({ idx, from, backward: legalBackward, targetMin: Math.min(120, Math.max(1, Number(c?.targetMin) || 7)) });
+    }
+
+    const nowIso = new Date().toISOString();
+    for (const [orderId, entries] of byOrder) {
+      let latest = null;
+      for (const e of entries) {
+        const key = `items.${e.idx}`;
+        const statusMatch = e.from === "placed"
+          ? { $or: [{ [`${key}.status`]: "placed" }, { [`${key}.status`]: { $exists: false } }, { [`${key}.status`]: null }] }
+          : { [`${key}.status`]: e.from };
+        const filter = { $and: [{ ...scopeFilter(req), id: orderId, status: { $ne: "cancelled" } }, statusMatch] };
+
+        const $set = { [`${key}.status`]: to };
+        const $unset = {};
+        if (to === "preparing") {
+          if (e.backward) { $unset[`${key}.pickupAt`] = ""; $unset[`${key}.readyAt`] = ""; $unset[`${key}.pickupStatus`] = ""; }
+          else $set[`${key}.startedAt`] = nowIso;
+        } else if (to === "placed") {
+          $unset[`${key}.startedAt`] = "";
+        } else if (to === "service pickup") {
+          if (e.backward) { $unset[`${key}.servedAt`] = ""; }
+          else {
+            $set[`${key}.pickupAt`] = nowIso;
+            $set[`${key}.readyAt`] = nowIso;
+            // on-time / late is judged against the dish's own target, measured from when it was ordered
+            const doc = await Model.findOne({ ...scopeFilter(req), id: orderId }).select({ items: 1, createdAt: 1 }).lean();
+            const item = doc?.items?.[e.idx];
+            const start = new Date(item?.createdAt || doc?.createdAt || nowIso).getTime();
+            $set[`${key}.pickupStatus`] = Date.now() - start <= e.targetMin * 60000 ? "on_time" : "late";
+          }
+        } else if (to === "completed") {
+          $set[`${key}.servedAt`] = nowIso;
+        }
+        const update = Object.keys($unset).length ? { $set, $unset } : { $set };
+        const doc = await Model.findOneAndUpdate(filter, update, { returnDocument: "after" }).lean();
+        if (doc) { latest = doc; applied.push({ orderId, itemIndex: e.idx }); }
+        else conflicts.push({ orderId, itemIndex: e.idx, reason: "changed-elsewhere" });
+      }
+      if (!latest) continue;
+      const newStatus = deriveOrderStatusServer(latest.items, latest.status);
+      if (newStatus !== latest.status) {
+        latest = await Model.findOneAndUpdate({ ...scopeFilter(req), id: orderId }, { $set: { status: newStatus } }, { returnDocument: "after" }).lean();
+      }
+      const result = stripMeta(latest);
+      updatedOrders.set(orderId, result);
+      emitChange("orders", "updated", result);
+      // keep the order copy embedded on the customer record in step (best effort, same as the Orders page)
+      if (result.userId) {
+        getModel("users").updateOne({ id: result.userId, "orders.id": result.id }, { $set: { "orders.$": result } }).catch(() => { });
+      }
+    }
+    if (applied.length) {
+      logAudit(req, { action: "update", resource: "orders", targetId: applied.map((a) => a.orderId).join(","), after: { kds: true, to, count: applied.length } });
+    }
+    res.json({ applied, conflicts, orders: [...updatedOrders.values()] });
+  } catch (err) {
+    console.error("POST /orders/items/status", err.message);
+    res.status(500).json({ error: safeErrorMessage(err) });
+  }
+});
+
+/* ─────────────────────────────────────────
+   POST /orders/items/flag — Kitchen Display: tell the floor about a problem with a dish (or clear it).
+
+   type "cant_make": the kitchen cannot make this dish (out of stock, equipment…). It does NOT cancel anything — the
+                     bill is untouched; service tells the guest, then cancels the dish on the Orders page as usual.
+   type "remake":    a ready dish was sent back (cold / wrong / missing) and must be cooked again.
+   flag: null clears the flag.
+
+   body: { flag: { type, reason? } | null, targets: [{ orderId, itemIndex }] }
+───────────────────────────────────────── */
+const KDS_FLAG_TYPES = new Set(["cant_make", "remake"]);
+
+app.post("/orders/items/flag", requireAdminAuth, requirePerm("orders", "write"), async (req, res) => {
+  try {
+    const targets = Array.isArray(req.body?.targets) ? req.body.targets : [];
+    if (!targets.length || targets.length > 100) return res.status(400).json({ error: "targets must contain 1-100 entries" });
+    const rawFlag = req.body?.flag;
+    let flag = null;
+    if (rawFlag) {
+      const type = String(rawFlag.type || "");
+      if (!KDS_FLAG_TYPES.has(type)) return res.status(400).json({ error: "Invalid flag type" });
+      flag = { type, reason: String(rawFlag.reason || "").trim().slice(0, 80), at: new Date().toISOString() };
+    }
+
+    const Model = getModel("orders");
+    const updated = new Map();
+    for (const t of targets) {
+      const orderId = String(t?.orderId ?? "");
+      const idx = Number(t?.itemIndex);
+      if (!orderId || !Number.isInteger(idx) || idx < 0 || idx > 999) return res.status(400).json({ error: "Invalid target" });
+      const key = `items.${idx}.kitchenFlag`;
+      const filter = { ...scopeFilter(req), id: orderId, status: { $ne: "cancelled" }, [`items.${idx}`]: { $exists: true } };
+      const update = flag ? { $set: { [key]: flag } } : { $unset: { [key]: "" } };
+      const doc = await Model.findOneAndUpdate(filter, update, { returnDocument: "after" }).lean();
+      if (doc) updated.set(orderId, doc);
+    }
+
+    const orders = [];
+    for (const doc of updated.values()) {
+      const result = stripMeta(doc);
+      orders.push(result);
+      emitChange("orders", "updated", result);
+      if (result.userId) {
+        getModel("users").updateOne({ id: result.userId, "orders.id": result.id }, { $set: { "orders.$": result } }).catch(() => { });
+      }
+    }
+    if (orders.length) {
+      logAudit(req, { action: "update", resource: "orders", targetId: orders.map((o) => o.id).join(","), after: { kdsFlag: flag ? flag.type : "cleared", count: targets.length } });
+    }
+    res.json({ orders });
+  } catch (err) {
+    console.error("POST /orders/items/flag", err.message);
     res.status(500).json({ error: safeErrorMessage(err) });
   }
 });

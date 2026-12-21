@@ -20,7 +20,6 @@ import "../components/CustomDropdown.css";
 import usePopupAnimation, { MODAL_ANIM_EXIT_DURATION } from "../hooks/usePopupAnimation";
 
 import closeIcon from "../icon/close-icon.png";
-import { EmptyRow } from "../App";
 import { formatDisplayDate } from "../App";
 import { formatIndianTime } from "../App";
 import { fmtDateTime } from "../utils/dateUtils";
@@ -29,7 +28,6 @@ import useInfiniteScroll from "../components/useInfiniteScroll";
 import { useToast } from "../useToast";
 import InfiniteScrollLoader, { InfiniteScrollOverlay } from "../components/InfiniteScrollLoader";
 import Button3D from "../components/Button3D";
-import CollapseChevron from "../components/CollapseChevron";
 import CollapseSection from "../components/CollapseSection";
 import { useAuth } from "../context/AuthContext";
 import { printBill as sendBillToPrinter, printKot as sendKotToPrinter } from "../printUtils";
@@ -39,6 +37,7 @@ import "./ModalCSS.css";
 import "../Common.css";
 
 import PageBack from "../components/PageBack";
+import { StatusBadge, PaymentBadge, statusSlug, shortOrderId, rupees, isDineInOrder, dishProgress } from "./orderUi";
 
 const EMPTY_ARR = []; // stable fallback, so `x || EMPTY_ARR` keeps the same identity between renders (hook dependencies)
 const SEVEN_MIN = 7 * 60 * 1000;
@@ -766,7 +765,6 @@ const BillLayout = React.memo(({
 });
 
 const ItemTimer = React.memo(({ item, order }) => {
-
   const [, setTick] = useState(0);
 
   const isDone =
@@ -779,66 +777,81 @@ const ItemTimer = React.memo(({ item, order }) => {
     return () => clearInterval(interval);
   }, [isDone]);
 
-  if (isDone) return "—";
-
+  if (isDone) return <span className="ord-muted">—</span>;
   if (item.pickupStatus) return null; // handled by pickupStatus block above
 
   const start = item.createdAt
     ? new Date(item.createdAt).getTime()
     : getCreatedTime(order);
 
-  if (isNaN(start)) return "—";
+  if (isNaN(start)) return <span className="ord-muted">—</span>;
 
   const elapsed = Date.now() - start;
 
+  // Icon + words + colour: lateness is never shown by colour alone.
   if (elapsed <= SEVEN_MIN) {
     return (
-      <span style={{ color: "#2e7d32", fontWeight: 600 }}>
-        {formatDuration(SEVEN_MIN - elapsed)}
+      <span className="ord-timer ord-timer--ok" title="Time left to serve this dish on time">
+        <i aria-hidden="true">◷</i>{formatDuration(SEVEN_MIN - elapsed)} left
       </span>
     );
   }
-
   return (
-    <span style={{ color: "#d32f2f", fontWeight: 600 }}>
-      +{formatDuration(elapsed - SEVEN_MIN)}
+    <span className="ord-timer ord-timer--late" title="This dish has taken longer than the 7-minute target">
+      <i aria-hidden="true">⚠</i>{formatDuration(elapsed - SEVEN_MIN)} late
     </span>
   );
 });
 
+
 /**
- * OrderActionsMenu — the Orders table row's "⋮" actions menu, rebuilt to
- * match the same custom-dropdown look used elsewhere in the admin panel
- * (Dishes page's "Select Ingredient" popup / CustomDropdown component):
- * a centered dimmed-backdrop overlay with a rounded popup card, portal-
- * rendered to document.body so it always sits above the table regardless
- * of scroll position. Unlike CustomDropdown (single-value picker), this
- * renders arbitrary actions — including disabled and danger-styled ones —
- * so it's a dedicated small component rather than reusing CustomDropdown
- * directly.
+ * OrderActionsMenu — the Orders table row's actions menu: a centered dimmed-backdrop popup (same look as the
+ * CustomDropdown popups elsewhere in the admin panel), portal-rendered to document.body. Real buttons, so it works
+ * with the keyboard: it takes focus when opened, Esc or a click on the backdrop closes it, and an action that is
+ * unavailable says why instead of just fading out.
  */
 const OrderActionsMenu = ({ title, items, onClose }) => {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") closeRef.current(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    const first = document.querySelector(".ord-menu .ord-menu-item:not(:disabled)");
+    if (first) first.focus();
+  }, []);
+
   return createPortal(
-    <div className="cdd-overlay">
-      <div className="cdd-popup" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="cdd-overlay" onMouseDown={() => closeRef.current()}>
+      <div
+        className="cdd-popup ord-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title || "Order actions"}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         {title && <div className="cdd-popup-title">{title}</div>}
-        <div className="cdd-options">
+        <div className="cdd-options" role="menu">
           {items.map((item, i) => (
-            <div
+            <button
               key={i}
-              className={[
-                "cdd-option",
-                item.danger ? "cdd-option-danger" : "",
-                item.disabled ? "cdd-option-disabled" : "",
-              ].filter(Boolean).join(" ")}
+              type="button"
+              role="menuitem"
+              disabled={item.disabled}
+              className={["cdd-option", "ord-menu-item", item.danger ? "cdd-option-danger" : ""].filter(Boolean).join(" ")}
               onClick={() => {
                 if (item.disabled) return;
                 onClose();
                 item.onClick();
               }}
             >
-              {item.label}
-            </div>
+              <span>{item.label}</span>
+              {item.disabled && item.note ? <small>{item.note}</small> : null}
+            </button>
           ))}
         </div>
         <button type="button" className="cdd-close-btn" onClick={onClose}>
@@ -850,6 +863,34 @@ const OrderActionsMenu = ({ title, items, onClose }) => {
   );
 };
 
+
+const timeAgo = (ms) => {
+  if (!Number.isFinite(ms) || ms < 0) return "";
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h} h ${m % 60} min ago` : "";
+};
+
+const dishNames = (items, status) =>
+  items
+    .filter((i) => normalizeStatus(i.status) === status)
+    .map((i) => {
+      const q = Number(i.qty ?? i.quantity ?? 1) || 1;
+      return q > 1 ? `${i.dishName} ×${q}` : i.dishName;
+    });
+
+const NameList = ({ names }) => {
+  const shown = names.slice(0, 3).join(", ");
+  return <>{shown}{names.length > 3 ? ` +${names.length - 3} more` : ""}</>;
+};
+
+/**
+ * OrderRow — one order as a card: WHERE it is (table / take away, customer, time), HOW FAR it is (status, dishes ready,
+ * what is still pending) and WHAT TO DO next (the total, payment, one obvious button, the rest under "More").
+ * The dishes open underneath with the same per-dish actions as before.
+ */
 const OrderRow = React.memo(({
   order,
   isActive,
@@ -862,174 +903,195 @@ const OrderRow = React.memo(({
   setAdminData,
   toast,
   isMenuOpen,
-  onMenuAction
+  onMenuAction,
+  orderRefs,
+  nowMs,
+  kitchenManual
 }) => {
   const isPaymentCompleted = normalizePaymentStatus(order) === "completed";
   const isOrderCancelled = normalizeStatus(order.status) === "cancelled";
+  const isOpenOrder = orderStatus !== "completed" && orderStatus !== "cancelled";
+  const progress = dishProgress(order.items);
+  const itemsId = `order-items-${order.id}`;
+  const whyLocked = isOrderCancelled ? "Order is cancelled" : isPaymentCompleted ? "Order is already paid" : "";
+  const dine = isDineInOrder(order);
+  const hasTable = order.tableNo != null && order.tableNo !== "";
+  const createdMs = getCreatedTime(order);
+  const ago = isOpenOrder ? timeAgo(nowMs - createdMs) : "";
+
+  const cooking = dishNames(order.items, "preparing");
+  const notStarted = dishNames(order.items, "placed");
+  const readyNames = dishNames(order.items, "service pickup");
+
+  // the one thing most likely to be done next with this order
+  const primary = isOrderCancelled
+    ? { label: "View details", run: () => navigate(`/orders/${order.id}`) }
+    : !isPaymentCompleted
+      ? { label: "Collect payment", run: () => onMenuAction("paymentStatus", order) }
+      : { label: "Print bill", run: () => onMenuAction("print", order) };
+
+  const togglePriority = async (e) => {
+    e.stopPropagation();
+    const previousOrder = order;
+    const updatedOrder = { ...order, priority: !order.priority };
+
+    // 1. INSTANT UI UPDATE
+    setAdminData(prev => ({
+      ...prev,
+      orders: prev.orders.map(o => (o.id === order.id ? updatedOrder : o))
+    }));
+
+    // 2. BACKEND UPDATE
+    try {
+      await persistOrderEverywhere(updatedOrder);
+    } catch (err) {
+      toast.error("Failed to update priority");
+      console.error("Failed to update priority", err);
+      // Roll back the optimistic flip so the star never disagrees with what the server saved.
+      setAdminData(prev => ({
+        ...prev,
+        orders: prev.orders.map(o => (o.id === order.id ? previousOrder : o))
+      }));
+    }
+  };
+
   return (
-    <React.Fragment>
-      <tr
-        ref={undefined}
-        className={`order-main-row ${order.priority ? "priority-row" : ""}`}
+    <article
+      ref={(el) => { if (el) orderRefs.current[order.id] = el; else delete orderRefs.current[order.id]; }}
+      className={`ord-card ord-card--${statusSlug(orderStatus)}${order.priority && isOpenOrder ? " is-priority" : ""}${isActive ? " is-open" : ""}`}
+      aria-label={`Order ${shortOrderId(order.id)}, ${dine ? (hasTable ? `table ${order.tableNo}` : "dine in") : "take away"}`}
+    >
+      <div
+        className="ord-card-main"
         onClick={(e) => {
-          if (e.target.closest(".options-btn")) return;
+          if (e.target.closest("button, a, input")) return;
           onToggle(order.id);
         }}
       >
-        <td>
-          <span className="clickable" onClick={() => navigate(`/orders/${order.id}`)}>{order.id}</span>
-        </td>
-        <td>{formatDisplayDate(order.date)}</td>
-        <td>{formatIndianTime(order.date, order.time)}</td>
-        <td>{order.userName}</td>
-        <td>{order.mode ? order.mode.toUpperCase() : "TAKE AWAY"}</td>
-        <td>{order.tableNo != null ? order.tableNo : "---"}</td>
-        <td>{order.items.length}</td>
-        <td>₹{Math.round(order.resolvedTotal)}</td>
-        <td onClick={(e) => e.stopPropagation()}>
-          {orderStatus !== "completed" && orderStatus !== "cancelled" ? (
-            <input
-              type="checkbox"
-              checked={order.priority || false}
-              onChange={async (e) => {
-                const previousOrder = order;
-                const updatedOrder = {
-                  ...order,
-                  priority: e.target.checked
-                };
-
-                // 1. INSTANT UI UPDATE
-                setAdminData(prev => ({
-                  ...prev,
-                  orders: prev.orders.map(o =>
-                    o.id === order.id ? updatedOrder : o
-                  )
-                }));
-
-                // 2. BACKEND UPDATE
-                try {
-                  await persistOrderEverywhere(updatedOrder);
-                } catch (err) {
-                  toast.error("Failed to update priority");
-                  console.error("Failed to update priority", err);
-                  // Roll back the optimistic flip — without this the
-                  // checkbox stayed showing the new value even though the
-                  // server never actually saved it, silently disagreeing
-                  // with the backend until the next reload/socket sync.
-                  setAdminData(prev => ({
-                    ...prev,
-                    orders: prev.orders.map(o =>
-                      o.id === order.id ? previousOrder : o
-                    )
-                  }));
-                }
-              }}
-            />
-          ) : (
-            "---"
-          )}
-        </td>
-        <td>
-          <div className={`status status-${normalizeStatus(orderStatus).replace(/\s+/g, "-")}`}>
-            {orderStatus}
-          </div>
-        </td>
-        <td className="payment-status-cell" onClick={(e) => e.stopPropagation()}>
-          <div className="payment-status-cell-inner">
-            <div className={`status status-${normalizePaymentStatus(order)}`}>
-              {normalizePaymentStatus(order) === "completed" ? "Completed" : "Pending"}
-            </div>
-          </div>
-        </td>
-        <td className="icon-width">
-          <div className="bill-actions">
-            <button
-              className="options-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOptionsClick(order.id);
-              }}
-            >
-              ⋮
+        {/* WHERE */}
+        <div className="ord-zone ord-zone--where">
+          <span className={`ord-where ${dine ? "is-dine" : "is-take"}`}>
+            {dine ? (hasTable ? `Table ${order.tableNo}` : "Dine in") : "Take away"}
+          </span>
+          <div className="ord-idline">
+            <button type="button" className="ord-id-link" title="Open order details" onClick={(e) => { e.stopPropagation(); navigate(`/orders/${order.id}`); }}>
+              Order #{shortOrderId(order.id)}
             </button>
+          </div>
+          <div className="ord-meta">
+            {order.userName ? <span>{order.userName}</span> : null}
+            {order.attenderName ? <span>Waiter: {order.attenderName}</span> : null}
+            <span>{formatIndianTime(order.date, order.time)}{ago ? ` · ${ago}` : ""}</span>
+          </div>
+        </div>
+
+        {/* HOW FAR */}
+        <div className="ord-zone ord-zone--progress">
+          <div className="ord-badge-row">
+            <StatusBadge status={orderStatus} />
+            {isOpenOrder ? (
+              <button
+                type="button"
+                className={`ord-star${order.priority ? " on" : ""}`}
+                aria-pressed={!!order.priority}
+                aria-label={order.priority ? `Remove priority from order ${order.id}` : `Mark order ${order.id} as priority`}
+                title={order.priority ? "Priority order — click to remove" : "Mark as priority (shown first)"}
+                onClick={togglePriority}
+              >
+                <span aria-hidden="true">★</span>
+                <span className="ord-star-text">{order.priority ? "Priority" : "Prioritise"}</span>
+              </button>
+            ) : null}
+          </div>
+
+          {isOrderCancelled ? (
+            <p className="ord-pending">Cancelled{order.cancelReason ? ` — ${order.cancelReason}` : ""}</p>
+          ) : (
+            <>
+              <div className="ord-dishes" title={`${progress.done} of ${progress.total} dishes ready or served`}>
+                <span className="ord-dishes-text"><b>{progress.done}</b> of {progress.total} dishes ready</span>
+                <span className="ord-bar" role="presentation"><span style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></span>
+              </div>
+              {progress.total > 0 && progress.done === progress.total ? (
+                <p className="ord-pending ord-pending--ready">{orderStatus === "completed" ? "All dishes served" : "All dishes are ready to serve"}</p>
+              ) : (
+                <ul className="ord-pending-list">
+                  {readyNames.length > 0 && <li className="is-ready"><i aria-hidden="true">✔</i><span><b>Ready to serve:</b> <NameList names={readyNames} /></span></li>}
+                  {cooking.length > 0 && <li className="is-cooking"><i aria-hidden="true">◔</i><span><b>Cooking:</b> <NameList names={cooking} /></span></li>}
+                  {notStarted.length > 0 && <li className="is-new"><i aria-hidden="true">●</i><span><b>Not started:</b> <NameList names={notStarted} /></span></li>}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* WHAT NEXT */}
+        <div className="ord-zone ord-zone--money">
+          <div className="ord-money">
+            <span className="ord-total">{rupees(order.resolvedTotal)}</span>
+            <PaymentBadge order={order} />
+          </div>
+          <div className="ord-actions bill-actions">
+            <button type="button" className="ord-primary" onClick={(e) => { e.stopPropagation(); primary.run(); }}>
+              {primary.label}
+            </button>
+            <button
+              type="button"
+              className="options-btn ord-more"
+              aria-haspopup="dialog"
+              aria-expanded={isMenuOpen}
+              aria-label={`More actions for order ${order.id}`}
+              onClick={(e) => { e.stopPropagation(); onOptionsClick(order.id); }}
+            >
+              More <span aria-hidden="true">▾</span>
+            </button>
+
             {isMenuOpen && (
               <OrderActionsMenu
-                title={`Order ${order.id}`}
+                title={`Order #${shortOrderId(order.id)}`}
                 onClose={() => onOptionsClick(order.id)}
                 items={[
-                  {
-                    label: "Edit",
-                    disabled: isOrderCancelled || isPaymentCompleted,
-                    onClick: () => onMenuAction("edit", order),
-                  },
-                  {
-                    label: "Preview",
-                    disabled: isOrderCancelled,
-                    onClick: () => onMenuAction("preview", order),
-                  },
-                  {
-                    label: "Print",
-                    disabled: isOrderCancelled,
-                    onClick: () => onMenuAction("print", order),
-                  },
-                  {
-                    label: "Print KOT",
-                    disabled: isOrderCancelled,
-                    onClick: () => onMenuAction("printKot", order),
-                  },
-                  {
-                    label: "Payment Status",
-                    disabled: isOrderCancelled,
-                    onClick: () => onMenuAction("paymentStatus", order),
-                  },
-                  {
-                    label: "Add Discount",
-                    disabled: isOrderCancelled || isPaymentCompleted,
-                    onClick: () => onMenuAction("discount", order),
-                  },
-                  {
-                    label: "Cancel Order",
-                    danger: true,
-                    disabled: isOrderCancelled || isPaymentCompleted,
-                    onClick: () => onMenuAction("cancel", order),
-                  },
+                  { label: "Edit order", disabled: isOrderCancelled || isPaymentCompleted, note: whyLocked, onClick: () => onMenuAction("edit", order) },
+                  { label: "Preview bill", disabled: isOrderCancelled, note: whyLocked, onClick: () => onMenuAction("preview", order) },
+                  { label: "Print bill", disabled: isOrderCancelled, note: whyLocked, onClick: () => onMenuAction("print", order) },
+                  { label: "Print kitchen ticket (KOT)", disabled: isOrderCancelled, note: whyLocked, onClick: () => onMenuAction("printKot", order) },
+                  { label: "Payment status", disabled: isOrderCancelled, note: whyLocked, onClick: () => onMenuAction("paymentStatus", order) },
+                  { label: "Add discount", disabled: isOrderCancelled || isPaymentCompleted, note: whyLocked, onClick: () => onMenuAction("discount", order) },
+                  { label: "Full order details", onClick: () => navigate(`/orders/${order.id}`) },
+                  { label: "Cancel order", danger: true, disabled: isOrderCancelled || isPaymentCompleted, note: whyLocked, onClick: () => onMenuAction("cancel", order) },
                 ]}
               />
             )}
           </div>
-        </td>
-      </tr>
+        </div>
+      </div>
 
-      <tr className={`order-sub-row ${isActive ? "open" : ""}`}>
-        <td colSpan={12}>
-          <div className="order-sub-content">
-            {normalizeStatus(order.status) === "cancelled" && order.cancelReason && (
-              <div
-                className="cancel-reason-banner"
-                style={{
-                  background: "#fff0ee",
-                  border: "1px solid #f5b7b1",
-                  color: "#c0392b",
-                  borderRadius: "8px",
-                  padding: "8px 12px",
-                  marginBottom: "10px",
-                  fontSize: "14px"
-                }}
-              >
-                <strong>Cancellation Reason:</strong> {order.cancelReason}
-              </div>
-            )}
+      <button
+        type="button"
+        className="ord-toggle"
+        aria-expanded={isActive}
+        aria-controls={itemsId}
+        onClick={() => onToggle(order.id)}
+      >
+        <span className="ord-chevron" aria-hidden="true" />
+        {isActive ? "Hide dishes" : `Show ${order.items.length} ${order.items.length === 1 ? "dish" : "dishes"}`}
+      </button>
+
+      <div className={`order-sub-row ${isActive ? "open" : ""}`}>
+        <div className="order-sub-content" id={itemsId} role="region" aria-label={`Dishes in order ${order.id}`} aria-hidden={!isActive}>
+          <div className="order-sub-inner">
             <table className="order-items-table">
               <thead>
                 <tr>
-                  <th>Dish</th>
-                  <th>Notes</th>
-                  <th>Qty</th>
-                  <th>Timer</th>
-                  <th>Status</th>
-                  <th>Action</th>
+                  <th scope="col">Dish</th>
+                  <th scope="col">Notes</th>
+                  <th scope="col">Qty</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
+
               <tbody>
                 {order.items.map((item, idx) => {
                   const itemStatus = normalizeStatus(item.status);
@@ -1039,50 +1101,67 @@ const OrderRow = React.memo(({
                     itemStatus !== "service pickup" &&
                     normalizeStatus(order.status) !== "cancelled" &&
                     normalizePaymentStatus(order) !== "completed";
+                  const canMarkReady = order.status === "preparing" && item.status === "preparing";
 
                   return (
                     <tr key={idx} className={itemStatus === "cancelled" ? "order-item-cancelled" : ""}>
-                      <td>
-                        <span
-                          className={item.categoryId === "combo" ? "combo-item" : "clickable"}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            if (item.categoryId === "combo") return;
-                            navigate(
-                              `/dishes/${item.categoryId}/${item.dishId || "__custom__"}`,
-                              { state: { fromOrder: true, orderItem: item } }
-                            );
-                          }}
-                        >
-                          {item.dishName}
-                        </span>
+                      <td data-label="Dish">
+                        {item.categoryId === "combo" ? (
+                          <span className="combo-item ord-dish-name">{item.dishName}</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="ord-dish-name ord-dish-link"
+                            title="Open this dish"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(
+                                `/dishes/${item.categoryId}/${item.dishId || "__custom__"}`,
+                                { state: { fromOrder: true, orderItem: item } }
+                              );
+                            }}
+                          >
+                            {item.dishName}
+                          </button>
+                        )}
                       </td>
-                      <td>{item.notes ? item.notes : "-----------"}</td>
-                      <td>{item.qty ?? item.quantity}</td>
-                      <td>
+
+                      <td data-label="Notes">
+                        {item.notes ? <span className="ord-note"><i aria-hidden="true">✎</i>{item.notes}</span> : <span className="ord-muted">No notes</span>}
+                      </td>
+
+                      <td data-label="Qty"><b className="ord-qty">×{item.qty ?? item.quantity}</b></td>
+
+                      <td data-label="Time">
                         {item.pickupStatus === "on_time" && (
-                          <span style={{ color: "#2e7d32", fontWeight: 600 }}>On Time</span>
+                          <span className="ord-timer ord-timer--ok"><i aria-hidden="true">✔</i>On time</span>
                         )}
                         {item.pickupStatus === "late" && (
-                          <span style={{ color: "#d32f2f", fontWeight: 600 }}>Late Order</span>
+                          <span className="ord-timer ord-timer--late"><i aria-hidden="true">⚠</i>Late</span>
                         )}
                         {!item.pickupStatus && <ItemTimer item={item} order={order} />}
                       </td>
-                      <td>
-                        <div className={`status status-${itemStatus.replace(/\s+/g, "-")}`}>
-                          {item.status}
-                        </div>
-                      </td>
-                      <td>
+
+                      <td data-label="Status"><StatusBadge status={itemStatus} /></td>
+
+                      <td data-label="Action">
                         <div className="order-item-actions">
-                          {order.status === "preparing" && item.status === "preparing" && (
-                            <Button3D style={{ boxSizing: "border-box" }}
+                          {canMarkReady && (
+                            <Button3D
+                              style={{ boxSizing: "border-box" }}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onPickup({ orderId: order.id, itemIndex: idx, item });
-                              }}>Order Pickup</Button3D>
+                              }}
+                            >
+                              Mark ready
+                            </Button3D>
                           )}
+
+                          {itemStatus === "placed" && !isOrderCancelled && (
+                            <span className="ord-muted ord-hint">{kitchenManual ? "Waiting for the kitchen to start" : "Starts automatically"}</span>
+                          )}
+
                           {isCancellable && (
                             <Button3D
                               variant="cancel"
@@ -1091,9 +1170,10 @@ const OrderRow = React.memo(({
                                 onCancelItem({ order, itemIndex: idx, item });
                               }}
                             >
-                              Cancel
+                              Cancel dish
                             </Button3D>
                           )}
+
                           {itemStatus === "cancelled" && (
                             <span className="order-item-cancelled-label">Cancelled</span>
                           )}
@@ -1105,9 +1185,9 @@ const OrderRow = React.memo(({
               </tbody>
             </table>
           </div>
-        </td>
-      </tr>
-    </React.Fragment>
+        </div>
+      </div>
+    </article>
   );
 });
 
@@ -1123,20 +1203,12 @@ const Orders = ({ adminData, setAdminData }) => {
   // ── Hooks
 
   const [sortConfig, setSortConfig] = useState({ key: "id", direction: "desc" });
-  const handleSort = useCallback((key) => {
-    setSortConfig(prev => {
-      if (prev.key === key) {
-        return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
-      }
-      return { key, direction: "asc" };
-    });
-  }, []);
   const { toast } = useToast();
   const navigate = useNavigate();
   const orders = adminData.orders || EMPTY_ARR;
   const [activeOrderIds, setActiveOrderIds] = useState([]);
   const [pickupConfirm, setPickupConfirm] = useState(null);
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("live");   // "live" | "unpaid" | "completed" | "cancelled" | "all"
   const [modeFilter, setModeFilter] = useState("all");
   const [orderSearch, setOrderSearch] = useState("");
   const [originalBill, setOriginalBill] = useState(null);
@@ -1259,7 +1331,12 @@ const Orders = ({ adminData, setAdminData }) => {
     outClass: "modal-anim-out",
   });
   const [editableBill, setEditableBill] = useState(null);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 30000);   // keeps "6 min ago" honest
+    return () => clearInterval(id);
+  }, []);
   const [cancelItemReason, setCancelItemReason] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [cancelReasonOption, setCancelReasonOption] = useState("");
@@ -1363,7 +1440,7 @@ const Orders = ({ adminData, setAdminData }) => {
     }));
   }, [orders, resolveItemTotal]);
 
-  const filteredOrders = useMemo(() => {
+  const baseFilteredOrders = useMemo(() => {
     const from = new Date(fromDate);
     from.setHours(0, 0, 0, 0);
 
@@ -1386,9 +1463,6 @@ const Orders = ({ adminData, setAdminData }) => {
         return true;
       })();
 
-      const matchesStatus =
-        statusFilter === "all" ||
-        normalizeStatus(order.status) === statusFilter;
 
       const orderMode = (order.mode || "take away").toLowerCase();
 
@@ -1404,9 +1478,37 @@ const Orders = ({ adminData, setAdminData }) => {
         String(order.tableNo ?? "").includes(q)
       );
 
-      return withinDate && withinTime && matchesStatus && matchesMode && matchesSearch;
+      return withinDate && withinTime && matchesMode && matchesSearch;
     });
-  }, [normalizedOrders, fromDate, toDate, fromTime, toTime, statusFilter, modeFilter, orderSearch]);
+  }, [normalizedOrders, fromDate, toDate, fromTime, toTime, modeFilter, orderSearch]);
+
+  // The tabs: what the person is trying to do, not raw database statuses.
+  //   Live = being cooked or waiting to be served · Unpaid = not paid yet (and not cancelled) · Completed · Cancelled · All
+  const matchesView = (order, view) => {
+    const st = normalizeStatus(order.status);
+    switch (view) {
+      case "all": return true;
+      case "live": return st !== "completed" && st !== "cancelled";
+      case "unpaid": return st !== "cancelled" && normalizePaymentStatus(order) !== "completed";
+      case "completed": return st === "completed";
+      case "cancelled": return st === "cancelled";
+      default: return st === view; // an older status value passed in by a link
+    }
+  };
+
+  // Everything except the tab — so each tab can show how many orders it holds for the current period / type / search.
+  const statusCounts = useMemo(() => {
+    const c = { all: baseFilteredOrders.length, live: 0, unpaid: 0, completed: 0, cancelled: 0 };
+    baseFilteredOrders.forEach(o => { ["live", "unpaid", "completed", "cancelled"].forEach(v => { if (matchesView(o, v)) c[v] += 1; }); });
+    return c;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseFilteredOrders]);
+
+  const filteredOrders = useMemo(
+    () => baseFilteredOrders.filter(o => matchesView(o, statusFilter)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [baseFilteredOrders, statusFilter]
+  );
 
   const sortedOrders = useMemo(() => {
     const data = [...filteredOrders];
@@ -1514,6 +1616,22 @@ const Orders = ({ adminData, setAdminData }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setAdminData]);
 
+  // Kitchen Display "chefs control the status" switch (venue-wide). When on, this page must NOT auto-start dishes after
+  // 1 minute or auto-complete them after 1 minute — the kitchen does that. Unset / unreachable → the original automatic
+  // behaviour is unchanged.
+  const [kitchenManual, setKitchenManual] = useState(false);
+  const manualFlowRef = useRef(false);
+  useEffect(() => {
+    let cancelled = false;
+    const apply = (v) => { manualFlowRef.current = !!v; setKitchenManual(!!v); };
+    api.get("/kdsSettings")
+      .then((r) => { if (!cancelled) apply(r.data?.manualFlow); })
+      .catch(() => { /* no access to the setting → keep the automatic behaviour */ });
+    const onChange = (evt) => { if (evt?.resource === "kdsSettings" && evt.payload) apply(evt.payload.manualFlow); };
+    socket.on("data-change", onChange);
+    return () => { cancelled = true; socket.off("data-change", onChange); };
+  }, []);
+
   useEffect(() => {
 
     if (!isOrdersPage) return;
@@ -1531,12 +1649,12 @@ const Orders = ({ adminData, setAdminData }) => {
 
           const items = order.items.map(item => {
 
-            if (item.status === "placed" && Date.now() - start >= ONE_MIN) {
+            if (!manualFlowRef.current && item.status === "placed" && Date.now() - start >= ONE_MIN) {
               orderChanged = true;
               return { ...item, status: "preparing" };
             }
 
-            if (item.status === "service pickup" && item.pickupAt) {
+            if (!manualFlowRef.current && item.status === "service pickup" && item.pickupAt) {
               const pickupStart = new Date(item.pickupAt).getTime();
 
               if (!isNaN(pickupStart) && Date.now() - pickupStart >= ONE_MIN) {
@@ -1602,7 +1720,7 @@ const Orders = ({ adminData, setAdminData }) => {
 
     if (location.state.resetFilters) { setFromTime(""); setToTime(""); setOrderSearch(""); }   // jump-to-row: nothing may hide the target
     if (mode) setModeFilter(mode);
-    if (status) setStatusFilter(status);
+    if (status) setStatusFilter(["placed", "preparing", "service pickup"].includes(status) ? "live" : status);
     if (fd) setFromDate(fd);
     if (td) setToDate(td);
 
@@ -2141,27 +2259,44 @@ const Orders = ({ adminData, setAdminData }) => {
     }));
   };
 
+  // "filters" = period, time, type and search. The tabs are navigation, not filters.
+  const filtersActive = Boolean(orderSearch.trim()) || modeFilter !== "all" || Boolean(fromTime) || Boolean(toTime) || datePreset !== "today";
+  const clearFilters = () => {
+    setOrderSearch("");
+    setModeFilter("all");
+    setFromTime("");
+    setToTime("");
+    applyPreset("today");
+  };
+
+  const SORTS = [
+    { value: "id:desc", label: "Newest first" },
+    { value: "id:asc", label: "Oldest first" },
+    { value: "total:desc", label: "Highest total" },
+    { value: "total:asc", label: "Lowest total" },
+    { value: "status:asc", label: "Not started first" },
+  ];
+
+  const TABS = [
+    { key: "live", label: "Live", hint: "Being cooked or waiting to be served" },
+    { key: "unpaid", label: "Unpaid", hint: "Not paid yet" },
+    { key: "completed", label: "Completed", hint: "Fully served" },
+    { key: "cancelled", label: "Cancelled", hint: "Cancelled orders" },
+    { key: "all", label: "All", hint: "Every order in this period" },
+  ];
+
+  const moreFiltersActive = Boolean(fromTime) || Boolean(toTime) || datePreset === "custom";
+
   return (
     <div className="orders-page">
       <div className="orders-header">
         <div className="orders-header-div">
           <div className="header-title-row">
             <PageBack />
-            <div className="header-collapse-col">
-              <button
-                type="button"
-                className="header-collapse-btn"
-                onClick={() => setHeaderCollapsed(prev => !prev)}
-                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title={headerCollapsed ? "Expand header" : "Collapse header"}
-                aria-expanded={!headerCollapsed}
-              >
-                <CollapseChevron collapsed={headerCollapsed} />
-              </button>
-            </div>
             <div className="header-title-col">
               <div className="header-title-with-count">
                 <h2 className="orders-title">Orders</h2>
-                <span className="result-count">{sortedOrders.length} order(s)</span>
+                <span className="result-count" aria-live="polite">{sortedOrders.length} {sortedOrders.length === 1 ? "order" : "orders"}</span>
               </div>
             </div>
           </div>
@@ -2170,57 +2305,79 @@ const Orders = ({ adminData, setAdminData }) => {
           </Button3D>
         </div>
 
-        <CollapseSection collapsed={headerCollapsed}>
+        <div className="ord-tabs" role="tablist" aria-label="Which orders to show">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === t.key}
+              title={t.hint}
+              className={`ord-tab ord-tab--${t.key}${statusFilter === t.key ? " active" : ""}`}
+              onClick={() => setStatusFilter(t.key)}
+            >
+              <span>{t.label}</span>
+              <b>{statusCounts[t.key] || 0}</b>
+            </button>
+          ))}
+        </div>
+
+        <div className="ord-toolbar">
+          <div className="orders-search-wrapper ord-search">
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search order, table, customer or dish"
+              aria-label="Search orders by order ID, table, customer or dish"
+              value={orderSearch}
+              onChange={e => setOrderSearch(allowTextInput(orderSearch, e.target.value, 100, 5))}
+            />
+            {orderSearch && (
+              <button type="button" className="orders-search-clear" aria-label="Clear search" onClick={() => setOrderSearch("")}>✕</button>
+            )}
+          </div>
+
+          <div className="ord-seg" role="group" aria-label="Order type">
+            {[["all", "All types"], ["dine in", "Dine in"], ["take away", "Take away"]].map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={modeFilter === v} className={modeFilter === v ? "on" : ""} onClick={() => setModeFilter(v)}>{label}</button>
+            ))}
+          </div>
+
+          <div className="ord-seg" role="group" aria-label="Period">
+            {[["today", "Today"], ["week", "This week"], ["month", "This month"], ["lastMonth", "Last month"]].map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={datePreset === v} className={datePreset === v ? "on" : ""} onClick={() => applyPreset(v)}>{label}</button>
+            ))}
+          </div>
+
+          <label className="ord-sort-select">
+            <span>Sort</span>
+            <select
+              value={`${sortConfig.key}:${sortConfig.direction}`}
+              onChange={(e) => { const [key, direction] = e.target.value.split(":"); setSortConfig({ key, direction }); }}
+            >
+              {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            className={`ord-more-filters${showMoreFilters || moreFiltersActive ? " on" : ""}`}
+            aria-expanded={showMoreFilters}
+            onClick={() => setShowMoreFilters(v => !v)}
+          >
+            Dates &amp; time{moreFiltersActive ? " •" : ""} <span aria-hidden="true">{showMoreFilters ? "▴" : "▾"}</span>
+          </button>
+
+          {filtersActive && (
+            <button type="button" className="ord-clear" onClick={clearFilters}>Reset filters</button>
+          )}
+        </div>
+
+        <CollapseSection collapsed={!showMoreFilters}>
           <div className="filter-bar">
             <div className="filter-groups">
               <div className="filter-group">
-                <div className="orders-search-wrapper">
-                  <input
-                    className="search-input"
-                    placeholder=" Search by order ID, customer, dish…"
-                    value={orderSearch}
-                    onChange={e => setOrderSearch(allowTextInput(orderSearch, e.target.value, 100, 5))}
-                  />
-                  {orderSearch && (
-                    <button className="orders-search-clear" onClick={() => setOrderSearch("")}>✕</button>
-                  )}
-                </div>
-              </div>
-
-              <div className="filter-group">
-                <span className="filter-group-label">Period</span>
-                <button
-                  type="button"
-                  className={`filter-pill${datePreset === "today" ? " active" : ""}`}
-                  onClick={() => applyPreset("today")}
-                >
-                  Today
-                </button>
-                <button
-                  type="button"
-                  className={`filter-pill${datePreset === "week" ? " active" : ""}`}
-                  onClick={() => applyPreset("week")}
-                >
-                  This Week
-                </button>
-                <button
-                  type="button"
-                  className={`filter-pill${datePreset === "month" ? " active" : ""}`}
-                  onClick={() => applyPreset("month")}
-                >
-                  This Month
-                </button>
-                <button
-                  type="button"
-                  className={`filter-pill${datePreset === "lastMonth" ? " active" : ""}`}
-                  onClick={() => applyPreset("lastMonth")}
-                >
-                  Last Month
-                </button>
-              </div>
-
-              <div className="filter-group">
-                <span className="filter-group-label">Date</span>
+                <span className="filter-group-label">Date range</span>
                 <div className="orders-div-group">
                   <CustomDatePicker
                     label="From"
@@ -2237,168 +2394,78 @@ const Orders = ({ adminData, setAdminData }) => {
                   />
                 </div>
               </div>
-              
               <div className="filter-group">
-              <span className="filter-group-label">Time</span>
-              <TimeRangeGroup
-                from={fromTime}
-                to={toTime}
-                onChangeFrom={setFromTime}
-                onChangeTo={setToTime}
-                groupClass="orders-div-group"
-                fromLabel=""
-                toLabel=""
-                pickerLabels
-                pickerFromLabel="From"
-                pickerToLabel="To"
-              />
-              </div>
-
-              <div className="filter-group">
-                <span className="filter-group-label">Mode</span>
-                <div className="orders-div-group">
-                <CustomDropdown
-                  value={modeFilter}
-                  onChange={(val) => setModeFilter(val || "all")}
-                  options={[
-                    { value: "all", label: "All Modes" },
-                    { value: "dine in", label: "dine in" },
-                    { value: "take away", label: "take away" }
-                  ]}
-                  placeholder={null}
+                <span className="filter-group-label">Time of day</span>
+                <TimeRangeGroup
+                  from={fromTime}
+                  to={toTime}
+                  onChangeFrom={setFromTime}
+                  onChangeTo={setToTime}
+                  groupClass="orders-div-group"
+                  fromLabel=""
+                  toLabel=""
+                  pickerLabels
+                  pickerFromLabel="From"
+                  pickerToLabel="To"
                 />
-                </div>
-              </div>
-
-              <div className="filter-group">
-                <span className="filter-group-label">Status</span>
-                <div className="orders-div-group">
-                <CustomDropdown
-                  value={statusFilter}
-                  onChange={(val) => setStatusFilter(val || "all")}
-                  options={[
-                    { value: "all", label: "All Status" },
-                    { value: "placed", label: "placed" },
-                    { value: "preparing", label: "preparing" },
-                    { value: "service pickup", label: "service pickup" },
-                    { value: "completed", label: "completed" },
-                    { value: "cancelled", label: "cancelled" }
-                  ]}
-                  placeholder={null}
-                />
-                </div>
               </div>
             </div>
           </div>
         </CollapseSection>
-
       </div>
 
-      <div className={`orders-table-wrapper${headerCollapsed ? " header-is-collapsed" : ""}`} ref={tableWrapperRef}>
-        <table className="orders-table">
-          <colgroup>
-            <col />
-            <col />
-            <col />
-            <col />
-            <col />
-            <col />
-            <col />
-            <col />
-            <col />
-            <col style={{ width: "120px" }} />
-            <col style={{ width: "120px" }} />
-            <col style={{ width: "60px" }} />
-          </colgroup>
-          <thead>
-            <tr>
-              <th
-                onClick={() => handleSort("id")}
-                className={sortConfig.key === "id" ? "sorted" : ""}
-              >
-                <span className="th-content sort-th">
-                  <span>Order ID</span>
-                  <span className="sort-arrow">
-                    {sortConfig.key === "id"
-                      ? sortConfig.direction === "asc" ? "▲" : "▼"
-                      : ""}
-                  </span>
-                </span>
-              </th>
-              <th
-                onClick={() => handleSort("date")}
-                className={sortConfig.key === "date" ? "sorted" : ""}
-              >
-                <span className="th-content sort-th">
-                  <span>Date</span>
-                  <span className="sort-arrow">
-                    {sortConfig.key === "date"
-                      ? sortConfig.direction === "asc" ? "▲" : "▼"
-                      : ""}
-                  </span>
-                </span>
-              </th>
-              <th>time of order</th>
-              <th>Customer Name</th>
-              <th>Mode</th>
-              <th>Table No</th>
-              <th>No of Items</th>
-              <th>Total</th>
-              <th>Priority</th>
-              <th
-                onClick={() => handleSort("status")}
-                className={sortConfig.key === "status" ? "sorted" : ""}
-              >
-                <span className="th-content sort-th">
-                  <span>Status</span>
-                  <span className="sort-arrow">
-                    {sortConfig.key === "status"
-                      ? sortConfig.direction === "asc"
-                        ? "▲"
-                        : "▼"
-                      : ""}
-                  </span>
-                </span>
-              </th>
-              <th className="payment-status-cell">Payment Status</th>
-              <th className="icon-width">Bill</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {sortedOrders.length === 0 ? (
-              <EmptyRow colSpan={12} message="No orders for selected date range" />
-            ) : (
-              sortedOrders.slice(0, displayLimit).map(order => {
-                const orderStatus = deriveOrderStatusFromItems(order.items, order.status);
-                return (
-                  <OrderRow
-                    key={order.id}
-                    colSpan={12}
-                    order={order}
-                    orderStatus={orderStatus}
-                    isActive={activeOrderIds.includes(order.id)}
-                    onToggle={toggleOrder}
-                    onPickup={setPickupConfirm}
-                    onCancelItem={cancelItemPopup.open}
-                    onOptionsClick={(id) => {
-                      setOpenMenuOrderId(prev => prev === id ? null : id);
-                    }}
-                    isMenuOpen={openMenuOrderId === order.id}
-                    onMenuAction={handleMenuAction}
-                    navigate={navigate}
-                    setAdminData={setAdminData}
-                    toast={toast}
-                  />
-                );
-              }))}
-            <InfiniteScrollLoader
-              sentinelRef={sentinelRef}
-              hasMore={hasMore}
-              colSpan={12}
-            />
-          </tbody>
-        </table>
+      <div className="orders-table-wrapper ord-list-wrap" ref={tableWrapperRef}>
+        {sortedOrders.length === 0 ? (
+          <div className="ord-empty">
+            <strong>
+              {filtersActive ? "No order matches these filters"
+                : statusFilter === "live" ? "No live orders right now"
+                : statusFilter === "unpaid" ? "Nothing is waiting for payment"
+                : "No orders here"}
+            </strong>
+            <span>
+              {filtersActive ? "Try a wider period or reset the filters."
+                : statusFilter === "all" ? "There are no orders in the selected period."
+                : "Orders show up here as soon as they are placed."}
+            </span>
+            <div className="ord-empty-actions">
+              {filtersActive && <button type="button" className="ord-link-btn" onClick={clearFilters}>Reset filters</button>}
+              {statusFilter !== "all" && <button type="button" className="ord-link-btn" onClick={() => setStatusFilter("all")}>Show all orders</button>}
+            </div>
+          </div>
+        ) : (
+          <div className="ord-list">
+            {sortedOrders.slice(0, displayLimit).map(order => {
+              const orderStatus = deriveOrderStatusFromItems(order.items, order.status);
+              return (
+                <OrderRow
+                  key={order.id}
+                  order={order}
+                  orderStatus={orderStatus}
+                  isActive={activeOrderIds.includes(order.id)}
+                  onToggle={toggleOrder}
+                  onPickup={setPickupConfirm}
+                  onCancelItem={cancelItemPopup.open}
+                  onOptionsClick={(id) => {
+                    setOpenMenuOrderId(prev => prev === id ? null : id);
+                  }}
+                  isMenuOpen={openMenuOrderId === order.id}
+                  onMenuAction={handleMenuAction}
+                  orderRefs={orderRefs}
+                  navigate={navigate}
+                  setAdminData={setAdminData}
+                  toast={toast}
+                  nowMs={nowMs}
+                  kitchenManual={kitchenManual}
+                />
+              );
+            })}
+          </div>
+        )}
+        <InfiniteScrollLoader
+          sentinelRef={sentinelRef}
+          hasMore={hasMore}
+        />
       </div>
       <InfiniteScrollOverlay isLoading={isLoadingMore} />
       {pickupConfirm && (
@@ -2409,8 +2476,11 @@ const Orders = ({ adminData, setAdminData }) => {
             className="pickup-modal"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3>Confirm Order Pickup</h3>
-            <p>Are you sure you want to mark this item as picked up?</p>
+            <h3>Mark dish as ready?</h3>
+            <p>
+              <strong>{pickupConfirm?.item?.dishName}</strong> ×{pickupConfirm?.item?.qty ?? pickupConfirm?.item?.quantity} in order {pickupConfirm?.orderId} will
+              move to “Ready for pickup”.
+            </p>
 
             {pickupConfirm?.item?.notes && (
               <div className="pickup-notes">
@@ -2428,7 +2498,7 @@ const Orders = ({ adminData, setAdminData }) => {
             )}
 
             <div className="pickup-actions">
-              <Button3D variant="cancel" onClick={() => setPickupConfirm(null)}>Cancel</Button3D>
+              <Button3D variant="cancel" onClick={() => setPickupConfirm(null)}>Not yet</Button3D>
 
               <Button3D onClick={() => {
                 const { orderId, itemIndex } = pickupConfirm;
@@ -2471,7 +2541,7 @@ const Orders = ({ adminData, setAdminData }) => {
                 }));
 
                 setPickupConfirm(null);
-              }}>Confirm</Button3D>
+              }}>Mark ready</Button3D>
             </div>
           </div>
         </div>
@@ -2485,7 +2555,7 @@ const Orders = ({ adminData, setAdminData }) => {
             className={`pickup-modal ${cancelOrderPopup.animClass}`}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3>Cancel Order {cancelOrderPopup.data?.id}</h3>
+            <h3>Cancel order {cancelOrderPopup.data?.id}?</h3>
             <p>Are you sure you want to cancel this order? Please select a reason.</p>
 
             <div className="cancel-reason-options" style={{ marginTop: "10px" }}>
@@ -2516,15 +2586,6 @@ const Orders = ({ adminData, setAdminData }) => {
                   value={cancelReason}
                   onChange={(e) => setCancelReason(allowTextInput(cancelReason, e.target.value, 100, 5))}
                   autoFocus
-                  style={{
-                    width: "100%",
-                    marginTop: "10px",
-                    padding: "8px",
-                    borderRadius: "6px",
-                    border: "1px solid #d1d5db",
-                    boxSizing: "border-box",
-                    fontFamily: "inherit"
-                  }}
                 />
               )}
             </div>
@@ -2599,15 +2660,6 @@ const Orders = ({ adminData, setAdminData }) => {
                   value={cancelItemReason}
                   onChange={(e) => setCancelItemReason(allowTextInput(cancelItemReason, e.target.value, 100, 5))}
                   autoFocus
-                  style={{
-                    width: "100%",
-                    marginTop: "10px",
-                    padding: "8px",
-                    borderRadius: "6px",
-                    border: "1px solid #d1d5db",
-                    boxSizing: "border-box",
-                    fontFamily: "inherit"
-                  }}
                 />
               )}
             </div>

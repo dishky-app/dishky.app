@@ -87,6 +87,7 @@ const MODULES = {
   combo: "Combo",
   combo_offers: "Combo Offers",
   comboSectionConfig: "Combo Section Config",
+  kdsSettings: "Kitchen Display Settings",
   favourites: "Favourites",
   offers: "Offers",
   chat: "Chat",
@@ -214,6 +215,10 @@ function defaultRows() {
   // orders — CH, SC full; SM, CAP view only
   for (const r of KITCHEN_ROLES) rows.push(row(r, "orders", true, true));
   for (const r of SERVICE_ROLES) rows.push(row(r, "orders", true, false));
+
+  // kitchen display settings (station / course / prep-time mapping) — kitchen roles edit, service roles read
+  for (const r of KITCHEN_ROLES) rows.push(row(r, "kdsSettings", true, true));
+  for (const r of SERVICE_ROLES) rows.push(row(r, "kdsSettings", true, false));
 
   // payments — same as orders: CH, SC full; SM, CAP view only
   for (const r of KITCHEN_ROLES) rows.push(row(r, "payments", true, true));

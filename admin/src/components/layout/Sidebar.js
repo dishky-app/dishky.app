@@ -89,6 +89,7 @@ import { clearPageState } from "../../utils/pageState";
 const BASE_MENU = [
   { label: "Dashboard", path: "/", icon: dashboardIcon },
   { label: "Orders", path: "/orders", icon: ordersIcon, module: "orders" },
+  // { label: "Kitchen Display", path: "/kitchen-display", icon: ordersIcon, module: "orders" },
   { label: "Payments", path: "/payments", icon: paymentsIcon, module: "payments" },
   { label: "Dishes", path: "/dishes", icon: dishesIcon, module: "categories" },
   { label: "Categories", path: "/categories", icon: categoriesIcon, module: "categories" },

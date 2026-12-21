@@ -1,8 +1,13 @@
 /* ═══════════════════════════════════════════════════════
    OrderDetails.css  —  Dishky Admin  —  OrderDetails page
-   Depends on Common.css
+   Depends on Common.css + orderUi.css (status / payment badges)
+   Everything is scoped to .od-* / .od-page so other pages are unaffected.
 ═══════════════════════════════════════════════════════ */
 
+.od-page :where(button, a):focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 8px; }
+.od-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Back button — same round chevron as the other details pages, now with a real hit area and label */
 .back-btn {
   width: 50px;
   height: 50px;
@@ -11,6 +16,7 @@
   border: none;
   cursor: pointer;
   position: relative;
+  flex: none;
 }
 
 .back-btn::after {
@@ -24,26 +30,110 @@
   border-bottom: 3px solid #111;
   transform: translateY(-50%) rotate(45deg);
 }
+.back-btn:hover { background: #f3f4f6; }
 
-/* TOTAL */
-.order-total {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--color-green);
-}
+/* ── Header ── */
+.od-page .od-header { flex-wrap: wrap; gap: 8px 16px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+.od-heading h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; word-break: break-all; }
+.od-heading p { margin: 2px 0 0; font-size: 14px; color: #4b5563; }
+.od-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.od-priority { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; font-size: 13px; font-weight: 700; }
+.od-priority i { font-style: normal; }
+
+.od-btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1.5px solid #111827; background: #111827; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.od-btn:hover { background: #1f2937; }
+.od-btn--ghost { background: #fff; color: #111827; border-color: #9ca3af; }
+.od-btn--ghost:hover { background: #f3f4f6; border-color: #374151; }
+
+/* ── Body ── */
+.od-page .od-body { gap: 16px; padding: 4px 2px 16px; }
+.od-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+.od-card-title { margin: 0; font-size: 16px; font-weight: 700; color: #111827; display: flex; align-items: center; gap: 8px; }
+.od-count { font-size: 13px; font-weight: 700; background: #f3f4f6; border-radius: 999px; padding: 1px 9px; color: #374151; }
+
+.od-alert { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; background: #fef2f2; border: 1px solid #fecaca; border-left: 5px solid #b42318; color: #7f1d1d; border-radius: 10px; padding: 12px 16px; font-size: 15px; }
+
+/* facts */
+.od-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 20px; margin: 0; }
+.od-facts > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.od-facts dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #4b5563; }
+.od-facts dd { margin: 0; font-size: 16px; font-weight: 600; color: #111827; word-break: break-word; display: flex; flex-direction: column; }
+.od-facts dd small { font-size: 13px; font-weight: 500; color: #4b5563; }
+
+/* progress */
+.od-progress { display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: #111827; }
+.od-progress-counts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* two columns: dishes | bill */
+.od-columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.od-bill { position: sticky; top: 8px; }
+
+/* items table */
+.od-table-wrap { overflow-x: auto; }
+.od-page .od-table { width: 100%; border-collapse: collapse; }
+.od-page .od-table th { padding: 10px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #374151; background: #f3f4f6; text-align: left; border-bottom: 1px solid #d1d5db; white-space: nowrap; }
+.od-page .od-table td { padding: 12px; font-size: 14px; color: #111827; vertical-align: middle; border-bottom: 1px solid #eef0f3; }
+.od-page .od-table tbody tr:last-child td { border-bottom: 0; }
+.od-page .od-table tbody tr:hover { background: #fafafa; }
+.od-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.od-strong { font-weight: 700; }
+.od-dish { display: flex; flex-direction: column; gap: 2px; }
+.od-dish small { font-size: 12px; color: #4b5563; text-transform: capitalize; }
+.od-dish-name, .od-dish-link { font-size: 15px; font-weight: 600; }
+.od-dish-link { background: none; border: 0; padding: 4px 0; min-height: 32px; font-family: inherit; color: #1d4ed8; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.od-dish-link:hover { color: #1e3a8a; }
+.od-note { display: inline-flex; gap: 6px; align-items: baseline; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 8px; padding: 3px 9px; font-size: 13px; font-weight: 600; }
+.od-note i { font-style: normal; }
+.od-status-cell { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.od-row-cancelled td { background: #f9fafb; color: #4b5563; }
+.od-row-cancelled .od-dish-name, .od-row-cancelled .od-dish-link, .od-row-cancelled .od-num { text-decoration: line-through; text-decoration-color: #b42318; color: #4b5563; }
+
+/* bill */
+.od-bill-lines { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.od-bill-lines > div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.od-bill-lines dt { color: #374151; display: flex; flex-direction: column; }
+.od-bill-lines dt small { font-size: 12px; color: #4b5563; }
+.od-bill-lines dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.od-discount dd { color: #14532d; }
+.od-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; border-top: 2px solid #111827; font-size: 16px; font-weight: 700; }
+.order-total { font-size: 28px; font-weight: 800; color: #15803d; font-variant-numeric: tabular-nums; }
+.od-fine { margin: -6px 0 0 !important; font-size: 12px; color: #4b5563; }
+.od-pay { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: #374151; padding-top: 10px; border-top: 1px solid #e5e7eb; }
+.od-split { padding-top: 10px; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 6px; }
+.od-split h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #374151; }
+.od-split p { font-size: 15px; }
+.od-split ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.od-split li { display: flex; justify-content: space-between; font-size: 15px; }
+
+.od-notfound { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
+.od-notfound h2 { margin: 0; }
+
 /* ═══════════════════════════════════════════
-   RESPONSIVE — 1080 / 992 / 768 / 578 / 480
+   RESPONSIVE
 ═══════════════════════════════════════════ */
-@media (max-width: 768px) {
+@media (max-width: 1080px) {
+  .od-columns { grid-template-columns: 1fr; }
+  .od-bill { position: static; }
+}
 
-  .back-btn {
-    width: 40px;
-    height: 40px;
-  }
+@media (max-width: 768px) {
+  .back-btn { width: 44px; height: 44px; }
+  .od-badges { margin-left: 0; width: 100%; }
+  .od-heading h2 { font-size: 22px; }
+
+  /* dishes become cards */
+  .od-table, .od-table tbody, .od-table tr, .od-table td { display: block; width: 100%; }
+  .od-table thead { display: none; }
+  .od-page .od-table tbody tr { padding: 10px 4px; border-bottom: 1px solid #e5e7eb; }
+  .od-page .od-table td { border: 0; padding: 4px 8px; display: flex; gap: 10px; align-items: center; justify-content: space-between; text-align: left; }
+  .od-page .od-table td::before { content: attr(data-label); flex: 0 0 70px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #4b5563; }
+  .od-page .od-table td.od-num { text-align: right !important; }
+  .od-page .od-table td:first-child .od-dish { align-items: flex-end; }
 }
 
 @media (max-width: 578px) {
-  .order-total {
-    font-size: 19px;
-  }
+  .order-total { font-size: 24px; }
+  .od-card { padding: 14px; }
 }
+
+@media (prefers-reduced-motion: reduce) { .od-page * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,26 @@
+/* orderUi.css — status / payment badges shared by the Orders and Order Details pages.
+   Every colour pair below has a contrast ratio above 4.5:1. Scoped to .ord-* so nothing else in the app changes. */
+.ord-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; border: 1px solid transparent;
+}
+.ord-pill i { font-style: normal; font-size: 12px; line-height: 1; }
+.ord-pill--placed { background: #dbeafe; color: #1e3a8a; border-color: #bfdbfe; }
+.ord-pill--preparing { background: #fef3c7; color: #78350f; border-color: #fde68a; }
+.ord-pill--service-pickup { background: #ccfbf1; color: #134e4a; border-color: #99f6e4; }
+.ord-pill--completed { background: #dcfce7; color: #14532d; border-color: #bbf7d0; }
+.ord-pill--cancelled { background: #e5e7eb; color: #374151; border-color: #d1d5db; }
+.ord-pill--paid { background: #dcfce7; color: #14532d; border-color: #bbf7d0; }
+.ord-pill--unpaid { background: #fff; color: #78350f; border-color: #f59e0b; }
+.ord-pill--unknown { background: #f3f4f6; color: #374151; }
+.ord-muted { color: #6b7280; }
+
+/* progress bar + timing chips (also used on the Orders page) */
+.ord-bar { display: block; height: 7px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+.ord-bar > span { display: block; height: 100%; border-radius: 999px; background: #16a34a; transition: width 0.3s ease; }
+.ord-bar--lg { height: 10px; width: 100%; }
+.ord-timer { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 3px 9px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ord-timer i { font-style: normal; }
+.ord-timer--ok { background: #dcfce7; color: #14532d; }
+.ord-timer--late { background: #fee2e2; color: #7f1d1d; }
+@media (prefers-reduced-motion: reduce) { .ord-bar > span { transition: none; } }

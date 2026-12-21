@@ -77,6 +77,7 @@ const Todo = lazy(() => import("./pages/Todo"));
 const Favourites = lazy(() => import("./pages/Favourites"));
 const FavouriteDetails = lazy(() => import("./pages/FavouriteDetails"));
 const Orders = lazy(() => import("./pages/Orders"));
+const KitchenDisplay = lazy(() => import("./pages/kds/KitchenDisplay"));
 const OrderDetails = lazy(() => import("./pages/OrderDetails"));
 const Offers = lazy(() => import("./pages/Offers"));
 const OfferDetails = lazy(() => import("./pages/OfferDetails"));
@@ -979,6 +980,11 @@ function App() {
                   sortConfig={sortConfig}
                 />
               }
+            />
+
+            <Route
+              path="/kitchen-display"
+              element={<KitchenDisplay adminData={adminData} setAdminData={setAdminData} />}
             />
 
             <Route path="/payments" element={<Payments />} />

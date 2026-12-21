@@ -10,6 +10,7 @@ import socket from "./socket";
 import { useToast } from "./useToast";
 
 import "./ThemeSettings.css";
+import FestivalSettings, { normalizeFestival } from "./FestivalSettings";
 import PageLoader from "./components/PageLoader";
 import CustomColorPicker, { hslaToHex, hexToHsla, hslaToRgbaString } from "./components/CustomColorPicker";
 import Button3D from "./components/Button3D";
@@ -447,6 +448,8 @@ const ThemeSettings = () => {
   const [lightTokens, setLightTokens] = useState({ ...LIGHT_DEFAULTS });
   const [darkTokens, setDarkTokens] = useState({ ...DARK_DEFAULTS });
   const [activePreset, setActivePreset] = useState("default");
+  const [festival, setFestival] = useState(() => normalizeFestival(null)); // festival decorations — saved together with the colours by "Save & Apply"
+  const [savedFestivalJson, setSavedFestivalJson] = useState(() => JSON.stringify(normalizeFestival(null)));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -490,6 +493,7 @@ const ThemeSettings = () => {
           Object.assign(dk, deriveEdgeColors(toHex(dk["--color-red"])));
           Object.assign(dk, deriveGreenEdgeColors(toHex(dk["--color-green"])));
         }
+        if (data?.festival) { const nf = normalizeFestival(data.festival); setFestival(nf); setSavedFestivalJson(JSON.stringify(nf)); }
         if (data?.activePreset) setActivePreset(data.activePreset);
         if (Array.isArray(data?.customPresets)) setCustomPresets(data.customPresets);
 
@@ -658,23 +662,14 @@ const ThemeSettings = () => {
     applyPreset(preset);
     presetModal.close(() => setShowPresetModal(false));
 
-    // Persist right away — adding/editing a theme shouldn't depend on the
-    // user remembering to also hit the page-level "Save & Apply" button.
-    // Reuses the same PATCH-upsert the top-level save button calls, with
-    // the just-applied tokens (preset.light/dark) so what's saved matches
-    // what's now showing.
+    // Only the preset LIST is stored here. The colours go live on the user panel
+    // exclusively through the header's "Save & Apply" button.
     try {
-      await api.patch("/theme", {
-        light: preset.light,
-        dark: preset.dark,
-        activePreset: preset.id,
-        customPresets: nextCustomPresets,
-        updatedAt: new Date().toISOString(),
-      });
-      socket.emit("theme-update", { light: preset.light, dark: preset.dark });
+      await api.patch("/theme", { customPresets: nextCustomPresets, updatedAt: new Date().toISOString() });
+      toast.success("Theme added to your list — press Save & Apply to publish it.");
     } catch (err) {
       console.error("Failed to save custom theme:", err);
-      toast.error("Theme applied, but saving it failed — try Save & Apply.");
+      toast.error("Couldn't store the theme in your list — try again.");
     }
   };
 
@@ -687,29 +682,8 @@ const ThemeSettings = () => {
     deletePresetModal.close(() => setDeletePresetTarget(null));
 
     try {
-      const payload = { customPresets: nextCustomPresets, updatedAt: new Date().toISOString() };
-      if (wasActive) {
-        const ltGreen = deriveGreenFromRed("#f33716", false);
-        const dkGreen = deriveGreenFromRed("#ff3a18", true);
-        payload.light = {
-          ...LIGHT_DEFAULTS,
-          "--color-green": ltGreen,
-          "--color-pale-green": derivePaleTint(ltGreen, false),
-          "--home-btn-filter": hexToFilter("#f33716"),
-          ...deriveEdgeColors("#f33716"),
-          ...deriveGreenEdgeColors(ltGreen),
-        };
-        payload.dark = {
-          ...DARK_DEFAULTS,
-          "--color-green": dkGreen,
-          "--color-pale-green": derivePaleTint(dkGreen, true),
-          "--home-btn-filter": hexToFilter("#ff3a18"),
-          ...deriveEdgeColors("#ff3a18"),
-          ...deriveGreenEdgeColors(dkGreen),
-        };
-        payload.activePreset = "default";
-      }
-      await api.patch("/theme", payload);
+      await api.patch("/theme", { customPresets: nextCustomPresets, updatedAt: new Date().toISOString() });
+      if (wasActive) toast.info("Theme deleted — press Save & Apply to publish the default colours.");
     } catch (err) {
       console.error("Failed to delete custom theme:", err);
       toast.error("Failed to delete theme from the server — try again.");
@@ -742,11 +716,17 @@ const ThemeSettings = () => {
   };
 
   // ── Save & broadcast ──────────────────────────────────────────────────────
+  const festivalDirty = JSON.stringify(festival) !== savedFestivalJson;
   const handleSave = async () => {
+    if (festival.autoStart && festival.autoEnd && festival.autoEnd < festival.autoStart) {
+      toast.error("The festival end date can't be before the start date.");
+      return;
+    }
     setSaving(true);
     const payload = {
       light: lightTokens,
       dark: darkTokens,
+      festival,
       activePreset,
       customPresets,
       updatedAt: new Date().toISOString(),
@@ -758,7 +738,8 @@ const ThemeSettings = () => {
       await api.patch("/theme", payload);
       // Broadcast full token sets so the user panel can apply
       // --home-btn-filter along with every other token.
-      socket.emit("theme-update", { light: lightTokens, dark: darkTokens });
+      socket.emit("theme-update", { light: lightTokens, dark: darkTokens, festival });
+      setSavedFestivalJson(JSON.stringify(festival));
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
@@ -802,6 +783,8 @@ const ThemeSettings = () => {
           </button>
         </div>
       </div>
+
+      <FestivalSettings value={festival} onChange={setFestival} dirty={festivalDirty} />
 
       <div className="ts-section">
         <div className="ts-section-title">Quick Presets</div>

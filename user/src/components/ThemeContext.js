@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import socket from "../socket";
 import api from "../api";
+import FestivalLayer from "../festival/FestivalLayer";
 
 // ─── Context ──────────────────────────────────────────────────────────────────
 const ThemeContext = createContext();
@@ -51,6 +52,8 @@ export const ThemeProvider = ({ children }) => {
   // Full token maps pushed from admin panel
   const [lightTokens, setLightTokens] = useState({});
   const [darkTokens, setDarkTokens] = useState({});
+  // Festival decorations (Diwali / Halloween / Christmas) — set in the admin Theme Settings.
+  const [festival, setFestival] = useState(null);
 
   // ── Apply a token map to :root CSS variables ──────────────────────────────
   // Always derives --edge-color-dark/light from --color-red so edge gradients
@@ -83,6 +86,8 @@ export const ThemeProvider = ({ children }) => {
         const res = await api.get("/public/theme");
         const saved = Array.isArray(res.data) ? res.data[0] : res.data;
         if (!saved) return;
+
+        setFestival(saved.festival || null);
 
         if (saved.light) setLightTokens(saved.light);
         if (saved.dark) setDarkTokens(saved.dark);
@@ -124,6 +129,10 @@ export const ThemeProvider = ({ children }) => {
     const handleThemeUpdate = (payload) => {
       if (!payload) return;
 
+      // Festival-only broadcasts must not wipe the colour tokens.
+      if ("festival" in payload) setFestival(payload.festival || null);
+      if (!payload.light && !payload.dark) return;
+
       setLightTokens(payload.light || {});
       setDarkTokens(payload.dark || {});
 
@@ -138,6 +147,8 @@ export const ThemeProvider = ({ children }) => {
 
   return (
     <ThemeContext.Provider value={{ theme }}>
+      {/* first in tree order → painted under the app, never over it */}
+      <FestivalLayer config={festival} />
       {children}
     </ThemeContext.Provider>
   );

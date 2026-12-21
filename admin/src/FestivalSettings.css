@@ -1,0 +1,77 @@
+/* Festival theme picker — Theme Settings page */
+.fs-section { margin-bottom: 20px; }
+.fs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.fs-title { border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+.fs-lead { margin: 0 0 18px; font-size: 13px; color: #666; line-height: 1.5; max-width: 640px; }
+.fs-status-pill { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f1f1f1; color: #777; }
+.fs-status-pill.is-live { background: #e7f8ee; color: #178a46; }
+.fs-status-pill.is-dirty { background: #fff3dc; color: #b26a00; }
+
+/* festival picker — poster-style tiles */
+.fs-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.fs-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: 22px 12px 16px; border-radius: 18px; border: 2px solid transparent; cursor: pointer; overflow: hidden;
+  background: #f6f6f7; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.fs-tile:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0, 0, 0, .1); }
+.fs-tile.is-active { border-color: #111; box-shadow: 0 10px 24px rgba(0, 0, 0, .14); }
+.fs-tile-emoji { width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, .85); display: grid; place-items: center; font-size: 34px; box-shadow: 0 4px 10px rgba(0, 0, 0, .08); margin-bottom: 8px; }
+.fs-tile-name { font-size: 16px; font-weight: 800; color: #111; }
+.fs-tile-tag { font-size: 12px; color: #666; }
+.fs-tile-badge { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; background: transparent; }
+.fs-tile.is-active .fs-tile-badge { background: #111; }
+.fs-tile--diwali { background: linear-gradient(160deg, #fff4dc, #ffd9a0 70%, #ffc46b); }
+.fs-tile--halloween { background: linear-gradient(160deg, #efe9ff, #cdbcff 65%, #ffb877); }
+.fs-tile--christmas { background: linear-gradient(160deg, #e9fbef, #b9ecc9 65%, #ffc2c2); }
+
+.fs-detail { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: #f7f7f8; border-left: 4px solid #d9d9dd; }
+.fs-detail--diwali { border-left-color: #f0a12b; background: #fffaf1; }
+.fs-detail--halloween { border-left-color: #8b5cf6; background: #f8f5ff; }
+.fs-detail--christmas { border-left-color: #1f9d55; background: #f3fbf6; }
+.fs-detail-text { margin: 0; font-size: 13px; line-height: 1.55; color: #444; }
+.fs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fs-chip { padding: 3px 10px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e8; font-size: 11.5px; font-weight: 600; color: #555; }
+
+.fs-options { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; transition: opacity .2s ease; }
+.fs-options.is-disabled { opacity: .5; pointer-events: none; }
+.fs-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.fs-card { padding: 16px; border-radius: 14px; background: #fafafb; border: 1px solid #efeff2; }
+.fs-label { font-size: 13px; font-weight: 800; color: #1a1a1a; margin-bottom: 12px; }
+.fs-label em { font-weight: 500; font-style: normal; color: #999; }
+
+/* intensity — segmented control with a sliding thumb */
+.fs-seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: #ececf0; border-radius: 12px; padding: 4px; }
+.fs-seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 9px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); transform: translateX(calc(var(--i, 1) * 100%)); transition: transform .22s cubic-bezier(.3, .8, .3, 1); }
+.fs-seg-btn { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 6px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 700; color: #555; }
+.fs-seg-btn small { font-size: 10.5px; font-weight: 500; color: #999; }
+.fs-seg-btn.is-active { color: #111; }
+
+/* schedule */
+.fs-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fs-date { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #666; min-width: 0; }
+.fs-dates-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+.fs-dates-foot small { font-size: 11.5px; color: #999; }
+.fs-clear { border: none; background: none; color: var(--color-red, #f33716); font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+.fs-error { margin-top: 8px; font-size: 12px; color: #dc2626; }
+
+/* toggles */
+.fs-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.fs-part { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; border: 1px solid #ececf0; background: #fff; cursor: pointer; }
+.fs-part input { position: absolute; opacity: 0; pointer-events: none; }
+.fs-switch { flex: 0 0 auto; width: 38px; height: 22px; border-radius: 999px; background: #d4d4d9; position: relative; transition: background .2s ease; }
+.fs-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s ease; }
+.fs-part.is-on .fs-switch { background: #22b45e; }
+.fs-part.is-on .fs-switch::after { transform: translateX(16px); }
+.fs-part input:focus-visible + .fs-switch { outline: 2px solid #111; outline-offset: 2px; }
+.fs-part-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fs-part-text b { font-size: 13px; color: #1a1a1a; }
+.fs-part-text small { font-size: 11.5px; color: #888; line-height: 1.35; }
+
+@media (max-width: 768px) {
+  .fs-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .fs-tiles { grid-template-columns: repeat(2, 1fr); }
+  .fs-dates { grid-template-columns: 1fr; }
+}

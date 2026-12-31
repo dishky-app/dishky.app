@@ -15,7 +15,6 @@
   },
   "scripts": {
     "dev": "vite",
-    "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "db": "json-server \"D:\\data\\db.json\" --port 5000 --max-body-size 50mb"
